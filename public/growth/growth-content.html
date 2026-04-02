@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Performance — QD Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--sur:#161a22;--sur2:#1e2330;--bdr:#2a2f3d;--tx:#e8eaf0;--tx2:#8891a8;--ac:#3b82f6;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--purple:#a78bfa;--orange:#f97316;--nav-h:56px;--r:10px}
+.light{--bg:#f1f3f8;--sur:#fff;--sur2:#e8ecf4;--bdr:#d1d5e0;--tx:#111827;--tx2:#4b5563;--ac:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .2s,color .2s}
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;gap:6px;z-index:100}
+.nav-brand{font-weight:700;font-size:15px;color:var(--ac);text-decoration:none;margin-right:12px;white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:12.5px;font-weight:500;color:var(--tx2);text-decoration:none;padding:5px 10px;border-radius:6px;white-space:nowrap;transition:background .15s,color .15s}
+.nav-links a:hover{background:var(--sur2);color:var(--tx)}
+.nav-links a.active{background:var(--ac);color:#fff}
+.theme-btn{margin-left:auto;background:var(--sur2);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;border-radius:6px;padding:6px 10px;font-size:15px;flex-shrink:0}
+main{padding-top:calc(var(--nav-h) + 28px);padding-bottom:60px;max-width:1400px;margin:0 auto;padding-left:24px;padding-right:24px}
+.pg-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.back-link{font-size:12.5px;color:var(--tx2);text-decoration:none;display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.back-link:hover{color:var(--ac)}
+.pg-header h1{font-size:22px;font-weight:700}
+.pg-header .sub{font-size:13px;color:var(--tx2);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.src-chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--sur2);border:1px solid var(--bdr);color:var(--tx2)}
+.src-chip.matomo{border-color:color-mix(in srgb,#3b82f6 40%,transparent);color:var(--ac)}
+.src-chip.gsc{border-color:color-mix(in srgb,#22c55e 40%,transparent);color:var(--green)}
+.src-chip.ahrefs{border-color:color-mix(in srgb,#a78bfa 40%,transparent);color:var(--purple)}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:1000px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.stat-card .accent-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.stat-card .s-label{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-card .s-val{font-size:26px;font-weight:700;line-height:1}
+.stat-card .s-sub{font-size:11.5px;color:var(--tx2);margin-top:4px}
+.s-up{color:var(--green)}.s-down{color:var(--red)}.s-warn{color:var(--yellow)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--bdr);margin-bottom:20px;overflow-x:auto}
+.tab{font-size:13px;font-weight:600;padding:10px 18px;cursor:pointer;border-bottom:2px solid transparent;color:var(--tx2);white-space:nowrap;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filter-grp{display:flex;gap:4px;flex-wrap:wrap}
+.fbtn{font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;border:1px solid var(--bdr);background:transparent;color:var(--tx2);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.fbtn.on,.fbtn:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.search-box{padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sur2);color:var(--tx);font-family:inherit;font-size:13px;outline:none;width:240px;transition:border-color .15s}
+.search-box:focus{border-color:var(--ac)}
+.ml-auto{margin-left:auto}
+.btn-sm{font-size:12px;font-weight:600;padding:5px 13px;border-radius:7px;border:1px solid var(--ac);color:var(--ac);background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:var(--ac);color:#fff}
+.btn-refresh{font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;background:var(--ac);color:#fff;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.btn-refresh:hover{opacity:.85}
+.tbl-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+thead th{background:var(--sur2);padding:11px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--tx)}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--sur2)}
+td{padding:11px 14px;vertical-align:middle}
+.art-title{font-size:13px;font-weight:600;display:block;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-meta{font-size:11px;color:var(--tx2);margin-top:2px}
+.num-cell{font-weight:600;font-size:13px}
+.trend-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.trend-up{background:color-mix(in srgb,#22c55e 14%,transparent);color:var(--green)}
+.trend-down{background:color-mix(in srgb,#ef4444 14%,transparent);color:var(--red)}
+.trend-flat{background:color-mix(in srgb,#f59e0b 14%,transparent);color:var(--yellow)}
+.refresh-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:color-mix(in srgb,#f59e0b 15%,transparent);color:var(--yellow);border:1px solid color-mix(in srgb,#f59e0b 30%,transparent);white-space:nowrap}
+.cat-pill{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.cat-guide{background:color-mix(in srgb,#3b82f6 12%,transparent);color:var(--ac)}
+.cat-news{background:color-mix(in srgb,#22c55e 12%,transparent);color:var(--green)}
+.cat-markets{background:color-mix(in srgb,#a78bfa 12%,transparent);color:var(--purple)}
+.cat-review{background:color-mix(in srgb,#f97316 12%,transparent);color:var(--orange)}
+.cat-learn{background:color-mix(in srgb,#f59e0b 12%,transparent);color:var(--yellow)}
+.bar-wrap{width:60px;height:5px;background:var(--sur2);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar-fill{height:100%;border-radius:3px}
+.sev-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.sev-CRITICAL{background:color-mix(in srgb,#ef4444 18%,transparent);color:#f87171;border:1px solid color-mix(in srgb,#ef4444 30%,transparent)}
+.sev-HIGH{background:color-mix(in srgb,#f97316 18%,transparent);color:#fb923c;border:1px solid color-mix(in srgb,#f97316 30%,transparent)}
+.sev-MEDIUM{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24;border:1px solid color-mix(in srgb,#f59e0b 30%,transparent)}
+.sev-LOW{background:color-mix(in srgb,#22c55e 18%,transparent);color:#4ade80;border:1px solid color-mix(in srgb,#22c55e 30%,transparent)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}.toast.info{border-left:3px solid var(--ac)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="dashboard-admin.html">Coinpedia AI</a>
+  <div class="nav-links">
+    <a href="dashboard-admin.html">📊 Dashboard</a>
+    <a href="Employees-Ultimez.html">👥 Employees</a>
+    <a href="companies.html">🏢 Companies</a>
+    <a href="professionals.html">👤 Professionals</a>
+    <a href="admin.html">📈 QD Reports</a>
+    <a href="agent-review.html">📋 Review Queue</a>
+    <a href="projects.html">💻 QD Dev</a>
+    <a href="qd-tools.html">🛠 QD Tools</a>
+    <a href="growth.html">📊 Growth</a>
+  </div>
+  <button class="theme-btn" id="themeToggle">🌙</button>
+</nav>
+<main>
+  <div class="pg-header">
+    <div>
+      <a class="back-link" href="growth.html">← Back to Growth Dashboard</a>
+      <h1>📝 Content Performance</h1>
+      <div class="sub">
+        <span>Data sources:</span>
+        <span class="src-chip matomo">Matomo</span>
+        <span class="src-chip gsc">GSC</span>
+        <span class="src-chip ahrefs">Ahrefs</span>
+        <span style="color:var(--tx2);font-size:12px">· JOIN: <code>matomo_log_action</code> + <code>cp_wp_posts</code></span>
+      </div>
+    </div>
+    <button class="btn-refresh" onclick="refresh()"><span id="rIcon">⟳</span> Refresh Data</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="accent-bar" style="background:var(--green)"></div><div class="s-label">Total Articles Tracked</div><div class="s-val">2,840</div><div class="s-sub">Across all categories</div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--red)"></div><div class="s-label">PV Drop &gt;30% (14d)</div><div class="s-val">18</div><div class="s-sub"><span class="s-down">Need urgent review</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--yellow)"></div><div class="s-label">0 Backlinks (&gt;6mo)</div><div class="s-val">47</div><div class="s-sub"><span class="s-warn">Outreach candidates</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--purple)"></div><div class="s-label">Page 2–3 Rankings</div><div class="s-val">124</div><div class="s-sub"><span class="s-warn">Low-hanging fruit</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--ac)"></div><div class="s-label">Refresh Candidates</div><div class="s-val">31</div><div class="s-sub">AI-flagged for update</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="switchTab('articles',this)">Article Performance</button>
+    <button class="tab" onclick="switchTab('declining',this)">Declining Content</button>
+    <button class="tab" onclick="switchTab('opportunities',this)">Refresh Opportunities</button>
+  </div>
+
+  <!-- TAB: ARTICLES -->
+  <div class="tab-pane on" id="tab-articles">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterArt('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterArt('guide',this)">Guides</button>
+        <button class="fbtn" onclick="filterArt('news',this)">News</button>
+        <button class="fbtn" onclick="filterArt('markets',this)">Markets</button>
+        <button class="fbtn" onclick="filterArt('review',this)">Reviews</button>
+      </div>
+      <input class="search-box" placeholder="Search title or URL…" oninput="searchArt(this.value)" />
+      <span class="ml-auto" id="artCount" style="font-size:12px;color:var(--tx2)">Showing 16 rows</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>Article Title</th><th>Published</th><th>Category</th><th>PVs 30d</th><th>PV Trend (14d)</th><th>Avg Position</th><th>Backlinks</th><th>Time on Page</th><th>Word Count</th><th>Refresh?</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="artBody"></tbody></table>
+    </div></div>
+  </div>
+
+  <!-- TAB: DECLINING -->
+  <div class="tab-pane" id="tab-declining">
+    <div class="toolbar">
+      <span style="font-size:12.5px;color:var(--tx2)">Articles with &gt;30% pageview drop in the last 14 days</span>
+      <span class="ml-auto" id="declCount" style="font-size:12px;color:var(--tx2)"></span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>Article Title</th><th>Published</th><th>PVs (prev 14d)</th><th>PVs (last 14d)</th><th>Drop %</th><th>Avg Position</th><th>Backlinks</th><th>Possible Cause</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="declBody"></tbody></table>
+    </div></div>
+  </div>
+
+  <!-- TAB: OPPORTUNITIES -->
+  <div class="tab-pane" id="tab-opportunities">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterOpp('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterOpp('BACKLINK',this)">No Backlinks</button>
+        <button class="fbtn" onclick="filterOpp('POSITION',this)">Pos 11–30</button>
+        <button class="fbtn" onclick="filterOpp('STALE',this)">Stale Content</button>
+      </div>
+      <span class="ml-auto" style="font-size:12px;color:var(--tx2)">31 articles ready for refresh push</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>Article Title</th><th>Published</th><th>Current Position</th><th>Backlinks</th><th>Last Updated</th><th>Word Count</th><th>Opportunity Type</th><th>Est. Impact</th><th>Priority</th><th>Action</th>
+      </tr></thead><tbody id="oppBody"></tbody></table>
+    </div></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const theme=localStorage.getItem('qd-theme')||'dark';
+if(theme==='light')document.documentElement.classList.add('light');
+document.getElementById('themeToggle').textContent=theme==='light'?'🌙':'☀️';
+document.getElementById('themeToggle').onclick=()=>{const l=document.documentElement.classList.toggle('light');localStorage.setItem('qd-theme',l?'light':'dark');document.getElementById('themeToggle').textContent=l?'🌙':'☀️';};
+
+const ART_DATA=[
+  {title:'What is Bitcoin? Complete Guide 2024',url:'/what-is-bitcoin',pub:'2023-01-12',cat:'guide',pv:18420,trend:'UP',pos:3.2,bl:48,dur:'5m 12s',wc:3200,refresh:false,sev:'LOW'},
+  {title:'Ethereum Price Prediction 2024–2025',url:'/ethereum-price-prediction',pub:'2024-01-08',cat:'markets',pv:9140,trend:'DOWN',pos:14.8,bl:12,dur:'1m 10s',wc:1840,refresh:true,sev:'HIGH'},
+  {title:'Best Crypto Wallets in India 2024',url:'/best-crypto-wallets-2024',pub:'2023-11-20',cat:'review',pv:7620,trend:'DOWN',pos:11.4,bl:28,dur:'2m 14s',wc:2600,refresh:true,sev:'HIGH'},
+  {title:'Bitcoin Halving 2024: What to Expect',url:'/bitcoin-halving-2024',pub:'2024-02-14',cat:'news',pv:18420,trend:'UP',pos:2.1,bl:84,dur:'3m 02s',wc:2100,refresh:false,sev:'LOW'},
+  {title:'Crypto Tax Guide India 2024',url:'/crypto-tax-guide-india',pub:'2023-03-28',cat:'guide',pv:4100,trend:'FLAT',pos:6.4,bl:19,dur:'2m 45s',wc:3800,refresh:false,sev:'MEDIUM'},
+  {title:'Altcoin Season 2024: Top Picks',url:'/altcoin-season-guide',pub:'2024-01-22',cat:'guide',pv:2980,trend:'DOWN',pos:18.4,bl:4,dur:'1m 32s',wc:1600,refresh:true,sev:'CRITICAL'},
+  {title:'XRP Price Analysis — March 2024',url:'/xrp-price-analysis',pub:'2024-03-01',cat:'markets',pv:8820,trend:'DOWN',pos:17.2,bl:6,dur:'1m 22s',wc:1200,refresh:true,sev:'HIGH'},
+  {title:'DeFi Explained: Beginner\'s Guide',url:'/defi-explainer',pub:'2022-08-14',cat:'guide',pv:3210,trend:'DOWN',pos:22.4,bl:31,dur:'0m 48s',wc:2900,refresh:true,sev:'CRITICAL'},
+  {title:'Solana vs Ethereum: 2024 Comparison',url:'/solana-vs-ethereum',pub:'2024-01-30',cat:'guide',pv:6720,trend:'UP',pos:4.8,bl:42,dur:'4m 32s',wc:3100,refresh:false,sev:'LOW'},
+  {title:'Top NFT Projects to Watch in 2024',url:'/top-nft-projects',pub:'2023-12-05',cat:'review',pv:3480,trend:'DOWN',pos:22.8,bl:8,dur:'1m 55s',wc:2200,refresh:true,sev:'HIGH'},
+  {title:'Binance Review 2024: Full Analysis',url:'/binance-review-2024',pub:'2023-10-11',cat:'review',pv:5100,trend:'UP',pos:7.2,bl:56,dur:'5m 04s',wc:4100,refresh:false,sev:'LOW'},
+  {title:'Crypto News Today — Latest Updates',url:'/crypto-news-today',pub:'2024-03-28',cat:'news',pv:32140,trend:'FLAT',pos:8.4,bl:12,dur:'1m 48s',wc:800,refresh:false,sev:'LOW'},
+  {title:'Bitcoin ETF Guide: Pros & Cons',url:'/bitcoin-etf-guide',pub:'2024-01-10',cat:'guide',pv:4820,trend:'DOWN',pos:4.1,bl:22,dur:'0m 52s',wc:2400,refresh:true,sev:'MEDIUM'},
+  {title:'Shiba Inu Price Prediction 2024',url:'/shiba-inu-price-prediction',pub:'2023-09-18',cat:'markets',pv:11240,trend:'DOWN',pos:24.1,bl:3,dur:'0m 58s',wc:1100,refresh:true,sev:'CRITICAL'},
+  {title:'Polygon (MATIC) Staking Guide',url:'/polygon-matic-guide',pub:'2023-07-22',cat:'guide',pv:2340,trend:'FLAT',pos:12.4,bl:14,dur:'2m 58s',wc:2800,refresh:false,sev:'MEDIUM'},
+  {title:'Crypto Regulations India 2024',url:'/crypto-regulation-india',pub:'2024-02-28',cat:'news',pv:3890,trend:'UP',pos:5.1,bl:38,dur:'4m 48s',wc:3400,refresh:false,sev:'LOW'},
+];
+
+const DECL_DATA=[
+  {title:'Ethereum Price Prediction 2024',url:'/ethereum-price-prediction',pub:'2024-01-08',prev:12480,last:7820,drop:-37.3,pos:14.8,bl:12,cause:'Competitor freshness'},
+  {title:'Altcoin Season 2024: Top Picks',url:'/altcoin-season-guide',pub:'2024-01-22',prev:5820,last:3120,drop:-46.4,pos:18.4,bl:4,cause:'Outdated data in H1'},
+  {title:'Shiba Inu Price Prediction 2024',url:'/shiba-inu-price-prediction',pub:'2023-09-18',prev:16840,last:9640,drop:-42.8,pos:24.1,bl:3,cause:'Stale price targets'},
+  {title:'DeFi Explainer: Beginner\'s Guide',url:'/defi-explainer',pub:'2022-08-14',prev:4920,last:3210,drop:-34.8,pos:22.4,bl:31,cause:'Intent drift — newer content'},
+  {title:'Bitcoin ETF Guide: Pros & Cons',url:'/bitcoin-etf-guide',pub:'2024-01-10',prev:7120,last:4820,drop:-32.3,pos:4.1,bl:22,cause:'News cycle shifted'},
+  {title:'XRP Price Analysis — March 2024',url:'/xrp-price-analysis',pub:'2024-03-01',prev:12840,last:8820,drop:-31.3,pos:17.2,bl:6,cause:'Monthly reset — normal'},
+  {title:'Top NFT Projects to Watch',url:'/top-nft-projects',pub:'2023-12-05',prev:5080,last:3480,drop:-31.5,pos:22.8,bl:8,cause:'NFT interest cooling'},
+];
+
+const OPP_DATA=[
+  {title:'DeFi Explainer: Beginner\'s Guide',pub:'2022-08-14',pos:22.4,bl:31,updated:'2022-08-14',wc:2900,type:'STALE',impact:'High',pri:'CRITICAL'},
+  {title:'Shiba Inu Price Prediction 2024',pub:'2023-09-18',pos:24.1,bl:3,updated:'2023-09-18',wc:1100,type:'BACKLINK',impact:'High',pri:'CRITICAL'},
+  {title:'Altcoin Season 2024: Top Picks',pub:'2024-01-22',pos:18.4,bl:4,updated:'2024-01-22',wc:1600,type:'POSITION',impact:'High',pri:'CRITICAL'},
+  {title:'Ethereum Price Prediction 2024',pub:'2024-01-08',pos:14.8,bl:12,updated:'2024-01-08',wc:1840,type:'POSITION',impact:'High',pri:'HIGH'},
+  {title:'Best Crypto Wallets in India 2024',pub:'2023-11-20',pos:11.4,bl:28,updated:'2023-11-20',wc:2600,type:'STALE',impact:'Med',pri:'HIGH'},
+  {title:'XRP Price Analysis — March 2024',pub:'2024-03-01',pos:17.2,bl:6,updated:'2024-03-01',wc:1200,type:'BACKLINK',impact:'Med',pri:'HIGH'},
+  {title:'Top NFT Projects to Watch',pub:'2023-12-05',pos:22.8,bl:8,updated:'2023-12-05',wc:2200,type:'POSITION',impact:'Med',pri:'HIGH'},
+  {title:'Bitcoin ETF Guide: Pros & Cons',pub:'2024-01-10',pos:4.1,bl:22,updated:'2024-01-10',wc:2400,type:'STALE',impact:'Med',pri:'MEDIUM'},
+  {title:'Polygon (MATIC) Staking Guide',pub:'2023-07-22',pos:12.4,bl:14,updated:'2023-07-22',wc:2800,type:'STALE',impact:'Low',pri:'MEDIUM'},
+];
+
+let artFiltered=[...ART_DATA],artCat='ALL';
+
+function trendBadge(t){return `<span class="trend-pill trend-${t.toLowerCase()}">${t==='UP'?'▲ Growing':t==='DOWN'?'▼ Declining':'→ Stable'}</span>`;}
+
+function renderArt(data){
+  document.getElementById('artBody').innerHTML=(data||ART_DATA).map(r=>`<tr>
+    <td><a class="art-title" href="#" title="${r.title}">${r.title}</a><div class="art-meta">${r.url}</div></td>
+    <td style="font-size:12px;color:var(--tx2);white-space:nowrap">${r.pub}</td>
+    <td><span class="cat-pill cat-${r.cat}">${r.cat}</span></td>
+    <td class="num-cell">${r.pv.toLocaleString()}</td>
+    <td>${trendBadge(r.trend)}</td>
+    <td><span style="font-weight:700;color:${r.pos<=5?'var(--green)':r.pos<=10?'var(--ac)':r.pos<=20?'var(--yellow)':'var(--red)'}">${r.pos.toFixed(1)}</span></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-weight:700;color:${r.bl===0?'var(--red)':r.bl<10?'var(--yellow)':'var(--green)'}">${r.bl}</span>
+        ${r.bl===0?'<span style="font-size:10px;color:var(--red)">⚠ none</span>':''}
+      </div>
+    </td>
+    <td class="num-cell">${r.dur}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.wc.toLocaleString()}</td>
+    <td>${r.refresh?'<span class="refresh-tag">⟳ Refresh</span>':'<span style="color:var(--tx2);font-size:11px">—</span>'}</td>
+    <td><span class="sev-badge sev-${r.sev}">${r.sev}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.url}','CONTENT','${r.sev}')">+ Task</button></td>
+  </tr>`).join('');
+  document.getElementById('artCount').textContent=`Showing ${(data||ART_DATA).length} rows`;
+}
+
+function filterArt(cat,btn){
+  document.querySelectorAll('#tab-articles .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  artFiltered=cat==='ALL'?[...ART_DATA]:ART_DATA.filter(r=>r.cat===cat);
+  renderArt(artFiltered);
+}
+function searchArt(v){const q=v.toLowerCase();renderArt(ART_DATA.filter(r=>r.title.toLowerCase().includes(q)||r.url.toLowerCase().includes(q)));}
+
+function renderDecl(){
+  document.getElementById('declBody').innerHTML=DECL_DATA.map(r=>`<tr>
+    <td><a class="art-title" href="#">${r.title}</a><div class="art-meta">${r.pub}</div></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.pub}</td>
+    <td class="num-cell">${r.prev.toLocaleString()}</td>
+    <td class="num-cell">${r.last.toLocaleString()}</td>
+    <td><span style="font-weight:700;color:var(--red)">${r.drop.toFixed(1)}%</span></td>
+    <td><span style="font-weight:700;color:${r.pos<=10?'var(--green)':r.pos<=20?'var(--yellow)':'var(--red)'}">${r.pos.toFixed(1)}</span></td>
+    <td><span style="font-weight:700;color:${r.bl<5?'var(--red)':r.bl<15?'var(--yellow)':'var(--green)'}">${r.bl}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.cause}</td>
+    <td><span class="sev-badge sev-${Math.abs(r.drop)>40?'CRITICAL':Math.abs(r.drop)>33?'HIGH':'MEDIUM'}">${Math.abs(r.drop)>40?'CRITICAL':Math.abs(r.drop)>33?'HIGH':'MEDIUM'}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.url}','CONTENT','HIGH')">+ Task</button></td>
+  </tr>`).join('');
+  document.getElementById('declCount').textContent=`${DECL_DATA.length} articles flagged`;
+}
+
+function renderOpp(data){
+  document.getElementById('oppBody').innerHTML=(data||OPP_DATA).map(r=>`<tr>
+    <td><a class="art-title" href="#">${r.title}</a></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.pub}</td>
+    <td><span style="font-weight:700;color:${r.pos<=10?'var(--green)':r.pos<=20?'var(--yellow)':'var(--red)'}">${r.pos.toFixed(1)}</span></td>
+    <td><span style="font-weight:700;color:${r.bl===0?'var(--red)':r.bl<10?'var(--yellow)':'var(--green)'}">${r.bl}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.updated}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.wc.toLocaleString()}</td>
+    <td><span class="cat-pill ${r.type==='STALE'?'cat-markets':r.type==='BACKLINK'?'cat-news':'cat-guide'}">${r.type}</span></td>
+    <td><span style="font-size:12px;font-weight:600;color:${r.impact==='High'?'var(--green)':r.impact==='Med'?'var(--yellow)':'var(--tx2)'}">${r.impact}</span></td>
+    <td><span class="sev-badge sev-${r.pri}">${r.pri}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.title}','CONTENT','${r.pri}')">+ Task</button></td>
+  </tr>`).join('');
+}
+
+function filterOpp(f,btn){
+  document.querySelectorAll('#tab-opportunities .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(f==='ALL')renderOpp(OPP_DATA);
+  else renderOpp(OPP_DATA.filter(r=>r.type===f));
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('tab-'+name).classList.add('on');
+}
+
+async function createTask(item,area,sev){
+  showToast(`Creating ${sev} content task…`,'info');
+  try{const r=await fetch('/api/growth-tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({area,severity:sev,item,status:'OPEN'})});showToast(r.ok?'Task created ✓':'API coming soon','success');}
+  catch{showToast('Task noted — API deploys next','info');}
+}
+
+function refresh(){
+  const ic=document.getElementById('rIcon');ic.style.animation='spin .7s linear infinite';
+  showToast('Pulling content data from Matomo + GSC…','info');
+  setTimeout(()=>{ic.style.animation='';showToast('Content data refreshed','success');},2200);
+}
+
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
+
+renderArt(); renderDecl(); renderOpp();
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>

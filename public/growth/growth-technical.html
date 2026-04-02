@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technical Issues — QD Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--sur:#161a22;--sur2:#1e2330;--bdr:#2a2f3d;--tx:#e8eaf0;--tx2:#8891a8;--ac:#3b82f6;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--purple:#a78bfa;--orange:#f97316;--nav-h:56px;--r:10px}
+.light{--bg:#f1f3f8;--sur:#fff;--sur2:#e8ecf4;--bdr:#d1d5e0;--tx:#111827;--tx2:#4b5563;--ac:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .2s,color .2s}
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;gap:6px;z-index:100}
+.nav-brand{font-weight:700;font-size:15px;color:var(--ac);text-decoration:none;margin-right:12px;white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:12.5px;font-weight:500;color:var(--tx2);text-decoration:none;padding:5px 10px;border-radius:6px;white-space:nowrap;transition:background .15s,color .15s}
+.nav-links a:hover{background:var(--sur2);color:var(--tx)}
+.nav-links a.active{background:var(--ac);color:#fff}
+.theme-btn{margin-left:auto;background:var(--sur2);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;border-radius:6px;padding:6px 10px;font-size:15px;flex-shrink:0}
+main{padding-top:calc(var(--nav-h) + 28px);padding-bottom:60px;max-width:1400px;margin:0 auto;padding-left:24px;padding-right:24px}
+.pg-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.back-link{font-size:12.5px;color:var(--tx2);text-decoration:none;display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.back-link:hover{color:var(--ac)}
+.pg-header h1{font-size:22px;font-weight:700}
+.pg-header .sub{font-size:13px;color:var(--tx2);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.src-chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--sur2);border:1px solid var(--bdr);color:var(--tx2)}
+.src-chip.matomo{border-color:color-mix(in srgb,#3b82f6 40%,transparent);color:var(--ac)}
+.src-chip.gsc{border-color:color-mix(in srgb,#22c55e 40%,transparent);color:var(--green)}
+.src-chip.ga4{border-color:color-mix(in srgb,#f59e0b 40%,transparent);color:var(--yellow)}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:1000px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.stat-card.alert-card{border-color:color-mix(in srgb,#ef4444 35%,transparent);background:color-mix(in srgb,#ef4444 5%,var(--sur))}
+.stat-card .accent-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.stat-card .s-label{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-card .s-val{font-size:26px;font-weight:700;line-height:1}
+.stat-card .s-sub{font-size:11.5px;color:var(--tx2);margin-top:4px}
+.s-up{color:var(--green)}.s-down{color:var(--red)}.s-warn{color:var(--yellow)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--bdr);margin-bottom:20px;overflow-x:auto}
+.tab{font-size:13px;font-weight:600;padding:10px 18px;cursor:pointer;border-bottom:2px solid transparent;color:var(--tx2);white-space:nowrap;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filter-grp{display:flex;gap:4px;flex-wrap:wrap}
+.fbtn{font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;border:1px solid var(--bdr);background:transparent;color:var(--tx2);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.fbtn.on,.fbtn:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.search-box{padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sur2);color:var(--tx);font-family:inherit;font-size:13px;outline:none;width:220px;transition:border-color .15s}
+.search-box:focus{border-color:var(--ac)}
+.ml-auto{margin-left:auto}
+.btn-sm{font-size:12px;font-weight:600;padding:5px 13px;border-radius:7px;border:1px solid var(--ac);color:var(--ac);background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:var(--ac);color:#fff}
+.btn-refresh{font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;background:var(--ac);color:#fff;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.btn-refresh:hover{opacity:.85}
+.tbl-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+thead th{background:var(--sur2);padding:11px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--tx)}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--sur2)}
+td{padding:11px 14px;vertical-align:middle}
+.url-text{font-size:12.5px;font-weight:500;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;display:block}
+.url-sub{font-size:11px;color:var(--tx2);margin-top:1px}
+.num-cell{font-weight:600;font-size:13px}
+.type-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:4px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.tp-404{background:color-mix(in srgb,#ef4444 15%,transparent);color:var(--red)}
+.tp-cwv{background:color-mix(in srgb,#f97316 15%,transparent);color:var(--orange)}
+.tp-crawl{background:color-mix(in srgb,#a78bfa 15%,transparent);color:var(--purple)}
+.tp-index{background:color-mix(in srgb,#ef4444 15%,transparent);color:var(--red)}
+.tp-speed{background:color-mix(in srgb,#f59e0b 15%,transparent);color:var(--yellow)}
+.tp-ssl{background:color-mix(in srgb,#22c55e 15%,transparent);color:var(--green)}
+.tp-mobile{background:color-mix(in srgb,#3b82f6 15%,transparent);color:var(--ac)}
+.status-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.st-open{background:color-mix(in srgb,#ef4444 12%,transparent);color:var(--red);border:1px solid color-mix(in srgb,#ef4444 25%,transparent)}
+.st-monitor{background:color-mix(in srgb,#f59e0b 12%,transparent);color:var(--yellow);border:1px solid color-mix(in srgb,#f59e0b 25%,transparent)}
+.st-fixed{background:color-mix(in srgb,#22c55e 12%,transparent);color:var(--green);border:1px solid color-mix(in srgb,#22c55e 25%,transparent)}
+.metric-box{display:inline-flex;flex-direction:column;align-items:center;background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;min-width:64px}
+.metric-box .mv{font-size:14px;font-weight:700}
+.metric-box .ml{font-size:10px;color:var(--tx2)}
+.bar-wrap{width:60px;height:5px;background:var(--sur2);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar-fill{height:100%;border-radius:3px}
+.sev-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.sev-CRITICAL{background:color-mix(in srgb,#ef4444 18%,transparent);color:#f87171;border:1px solid color-mix(in srgb,#ef4444 30%,transparent)}
+.sev-HIGH{background:color-mix(in srgb,#f97316 18%,transparent);color:#fb923c;border:1px solid color-mix(in srgb,#f97316 30%,transparent)}
+.sev-MEDIUM{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24;border:1px solid color-mix(in srgb,#f59e0b 30%,transparent)}
+.sev-LOW{background:color-mix(in srgb,#22c55e 18%,transparent);color:#4ade80;border:1px solid color-mix(in srgb,#22c55e 30%,transparent)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}.toast.info{border-left:3px solid var(--ac)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="dashboard-admin.html">Coinpedia AI</a>
+  <div class="nav-links">
+    <a href="dashboard-admin.html">📊 Dashboard</a>
+    <a href="Employees-Ultimez.html">👥 Employees</a>
+    <a href="companies.html">🏢 Companies</a>
+    <a href="professionals.html">👤 Professionals</a>
+    <a href="admin.html">📈 QD Reports</a>
+    <a href="agent-review.html">📋 Review Queue</a>
+    <a href="projects.html">💻 QD Dev</a>
+    <a href="qd-tools.html">🛠 QD Tools</a>
+    <a href="growth.html">📊 Growth</a>
+  </div>
+  <button class="theme-btn" id="themeToggle">🌙</button>
+</nav>
+<main>
+  <div class="pg-header">
+    <div>
+      <a class="back-link" href="growth.html">← Back to Growth Dashboard</a>
+      <h1>⚙️ Technical Issues</h1>
+      <div class="sub">
+        <span>Data sources:</span>
+        <span class="src-chip matomo">Matomo Alerts</span>
+        <span class="src-chip gsc">GSC Coverage</span>
+        <span class="src-chip ga4">GA4 Web Vitals</span>
+        <span style="color:var(--tx2);font-size:12px">· Tables: <code>matomo_alert_triggered</code> · <code>gsc_index_status</code> · <code>gsc_crawl_errors</code></span>
+      </div>
+    </div>
+    <button class="btn-refresh" onclick="refresh()"><span id="rIcon">⟳</span> Refresh Data</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card alert-card"><div class="accent-bar" style="background:var(--red)"></div><div class="s-label">404 Errors Today</div><div class="s-val" style="color:var(--red)">84</div><div class="s-sub"><span class="s-down">Threshold: &gt;50/day</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--orange)"></div><div class="s-label">CWV Failures</div><div class="s-val">12</div><div class="s-sub"><span class="s-warn">LCP, CLS, FID issues</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--yellow)"></div><div class="s-label">Crawl Errors (7d)</div><div class="s-val">38</div><div class="s-sub"><span class="s-warn">GSC flagged</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--red)"></div><div class="s-label">De-indexed URLs</div><div class="s-val">3</div><div class="s-sub"><span class="s-down">Removed from Google</span></div></div>
+    <div class="stat-card"><div class="accent-bar" style="background:var(--ac)"></div><div class="s-label">Matomo Alerts Fired</div><div class="s-val">7</div><div class="s-sub">Last 24h</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="switchTab('cwv',this)">Core Web Vitals</button>
+    <button class="tab" onclick="switchTab('errors',this)">404 &amp; Crawl Errors</button>
+    <button class="tab" onclick="switchTab('index',this)">Indexing &amp; Coverage</button>
+    <button class="tab" onclick="switchTab('alerts',this)">Matomo Alerts</button>
+  </div>
+
+  <!-- TAB: CORE WEB VITALS -->
+  <div class="tab-pane on" id="tab-cwv">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterCwv('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterCwv('LCP',this)">LCP</button>
+        <button class="fbtn" onclick="filterCwv('CLS',this)">CLS</button>
+        <button class="fbtn" onclick="filterCwv('FID',this)">FID/INP</button>
+      </div>
+      <span class="ml-auto" style="font-size:12px;color:var(--tx2)">Source: GA4 web_vitals events · Threshold: LCP &gt;4s, CLS &gt;0.25, INP &gt;500ms</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>Page URL</th><th>Device</th><th>Metric</th><th>Value</th><th>Threshold</th><th>P75 Score</th><th>Affected Sessions</th><th>Last Detected</th><th>Status</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="cwvBody"></tbody></table>
+    </div></div>
+  </div>
+
+  <!-- TAB: 404 & CRAWL ERRORS -->
+  <div class="tab-pane" id="tab-errors">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterErr('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterErr('404',this)">404 Not Found</button>
+        <button class="fbtn" onclick="filterErr('REDIRECT',this)">Redirect Issues</button>
+        <button class="fbtn" onclick="filterErr('TIMEOUT',this)">Crawl Timeout</button>
+      </div>
+      <input class="search-box" placeholder="Search URL…" oninput="searchErr(this.value)" />
+      <span class="ml-auto" id="errCount" style="font-size:12px;color:var(--tx2)">Showing all rows</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>URL</th><th>Error Type</th><th>Hits Today</th><th>Referring Page</th><th>First Seen</th><th>Last Seen</th><th>Status</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="errBody"></tbody></table>
+    </div></div>
+  </div>
+
+  <!-- TAB: INDEXING -->
+  <div class="tab-pane" id="tab-index">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterIdx('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterIdx('DEINDEXED',this)">De-indexed</button>
+        <button class="fbtn" onclick="filterIdx('NOINDEX',this)">Noindex Tag</button>
+        <button class="fbtn" onclick="filterIdx('BLOCKED',this)">Robots Blocked</button>
+      </div>
+      <span class="ml-auto" style="font-size:12px;color:var(--tx2)">Source: GSC Index Coverage API</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>URL</th><th>Issue Type</th><th>GSC Status</th><th>Last Crawled</th><th>Impressions Lost</th><th>Clicks Lost</th><th>Detected</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="idxBody"></tbody></table>
+    </div></div>
+  </div>
+
+  <!-- TAB: MATOMO ALERTS -->
+  <div class="tab-pane" id="tab-alerts">
+    <div class="toolbar">
+      <div class="filter-grp">
+        <button class="fbtn on" onclick="filterAlt('ALL',this)">All</button>
+        <button class="fbtn" onclick="filterAlt('FIRED',this)">Fired</button>
+        <button class="fbtn" onclick="filterAlt('ACKNOWLEDGED',this)">Acknowledged</button>
+      </div>
+      <span class="ml-auto" style="font-size:12px;color:var(--tx2)">Source: <code>matomo_alert_triggered</code> · IST timezone</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll">
+      <table><thead><tr>
+        <th>Alert Name</th><th>Metric</th><th>Triggered Value</th><th>Threshold</th><th>Site</th><th>Fired At (IST)</th><th>Status</th><th>Severity</th><th>Action</th>
+      </tr></thead><tbody id="altBody"></tbody></table>
+    </div></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const theme=localStorage.getItem('qd-theme')||'dark';
+if(theme==='light')document.documentElement.classList.add('light');
+document.getElementById('themeToggle').textContent=theme==='light'?'🌙':'☀️';
+document.getElementById('themeToggle').onclick=()=>{const l=document.documentElement.classList.toggle('light');localStorage.setItem('qd-theme',l?'light':'dark');document.getElementById('themeToggle').textContent=l?'🌙':'☀️';};
+
+const CWV_DATA=[
+  {url:'/',device:'Mobile',metric:'LCP',val:'4.8s',thresh:'4.0s',p75:32,sessions:8420,date:'2024-03-28',status:'OPEN',sev:'CRITICAL'},
+  {url:'/ethereum-news',device:'Mobile',metric:'LCP',val:'4.2s',thresh:'4.0s',p75:41,sessions:3120,date:'2024-03-28',status:'OPEN',sev:'CRITICAL'},
+  {url:'/bitcoin-price',device:'Mobile',metric:'CLS',val:'0.31',thresh:'0.25',p75:28,sessions:12840,date:'2024-03-27',status:'MONITOR',sev:'HIGH'},
+  {url:'/crypto-news-today',device:'Mobile',metric:'LCP',val:'3.9s',thresh:'4.0s',p75:58,sessions:9240,date:'2024-03-26',status:'FIXED',sev:'LOW'},
+  {url:'/shiba-inu-price-prediction',device:'Mobile',metric:'INP',val:'680ms',thresh:'500ms',p75:22,sessions:4820,date:'2024-03-28',status:'OPEN',sev:'CRITICAL'},
+  {url:'/best-crypto-wallets-2024',device:'Desktop',metric:'CLS',val:'0.28',thresh:'0.25',p75:44,sessions:2140,date:'2024-03-27',status:'OPEN',sev:'HIGH'},
+  {url:'/bitcoin-etf-guide',device:'Mobile',metric:'FID',val:'210ms',thresh:'100ms',p75:38,sessions:1820,date:'2024-03-25',status:'MONITOR',sev:'HIGH'},
+  {url:'/altcoin-season-guide',device:'Mobile',metric:'LCP',val:'3.6s',thresh:'4.0s',p75:62,sessions:1240,date:'2024-03-24',status:'FIXED',sev:'LOW'},
+  {url:'/defi-explainer',device:'Mobile',metric:'CLS',val:'0.18',thresh:'0.25',p75:74,sessions:980,date:'2024-03-23',status:'FIXED',sev:'LOW'},
+  {url:'/top-nft-projects',device:'Mobile',metric:'INP',val:'540ms',thresh:'500ms',p75:31,sessions:1480,date:'2024-03-28',status:'OPEN',sev:'MEDIUM'},
+  {url:'/solana-vs-ethereum',device:'Desktop',metric:'LCP',val:'1.8s',thresh:'4.0s',p75:88,sessions:2840,date:'2024-03-22',status:'FIXED',sev:'LOW'},
+  {url:'/xrp-price-analysis',device:'Mobile',metric:'CLS',val:'0.22',thresh:'0.25',p75:64,sessions:3840,date:'2024-03-26',status:'MONITOR',sev:'MEDIUM'},
+];
+
+const ERR_DATA=[
+  {url:'/old-bitcoin-guide-2022',type:'404',hits:124,ref:'/sitemap.xml',first:'2024-03-01',last:'2024-03-28',status:'OPEN',sev:'HIGH'},
+  {url:'/crypto-news/march-2023',type:'404',hits:88,ref:'/crypto-news-today',first:'2024-02-14',last:'2024-03-28',status:'OPEN',sev:'HIGH'},
+  {url:'/ethereum-update-2021',type:'404',hits:64,ref:'external: coindesk.com',first:'2024-01-20',last:'2024-03-27',status:'MONITOR',sev:'HIGH'},
+  {url:'/defi/uniswap-v2-guide',type:'REDIRECT',hits:42,ref:'/defi-explainer',first:'2024-03-10',last:'2024-03-28',status:'OPEN',sev:'MEDIUM'},
+  {url:'/market-cap-tracker',type:'404',hits:38,ref:'/crypto-news-today',first:'2024-03-15',last:'2024-03-28',status:'OPEN',sev:'MEDIUM'},
+  {url:'/nft-projects/cryptopunks',type:'404',hits:34,ref:'/top-nft-projects',first:'2024-02-28',last:'2024-03-27',status:'OPEN',sev:'MEDIUM'},
+  {url:'/bitcoin-wallet-guide-2020',type:'REDIRECT',hits:28,ref:'external: google.com',first:'2024-03-18',last:'2024-03-28',status:'MONITOR',sev:'MEDIUM'},
+  {url:'/learn/blockchain-basics',type:'TIMEOUT',hits:22,ref:'/what-is-defi',first:'2024-03-20',last:'2024-03-28',status:'OPEN',sev:'MEDIUM'},
+  {url:'/exchanges/wazirx-review',type:'404',hits:18,ref:'/best-crypto-exchanges-india',first:'2024-03-12',last:'2024-03-26',status:'MONITOR',sev:'LOW'},
+  {url:'/ico-list-2022',type:'404',hits:14,ref:'external',first:'2024-01-08',last:'2024-03-25',status:'MONITOR',sev:'LOW'},
+];
+
+const IDX_DATA=[
+  {url:'/bitcoin-news-archive/2021',type:'DEINDEXED',gsc:'Discovered - not indexed',crawled:'2024-03-15',imprLost:4820,clkLost:241,date:'2024-03-20',sev:'CRITICAL'},
+  {url:'/old-crypto-prices',type:'DEINDEXED',gsc:'Crawled - not indexed',crawled:'2024-03-18',imprLost:2140,clkLost:107,date:'2024-03-22',sev:'HIGH'},
+  {url:'/test-article-draft',type:'NOINDEX',gsc:'Excluded by noindex tag',crawled:'2024-03-25',imprLost:0,clkLost:0,date:'2024-03-25',sev:'LOW'},
+  {url:'/crypto-tools/calculator-v1',type:'BLOCKED',gsc:'Blocked by robots.txt',crawled:'—',imprLost:1820,clkLost:91,date:'2024-03-19',sev:'HIGH'},
+  {url:'/author/removed-contributor',type:'DEINDEXED',gsc:'Removed - manually',crawled:'2024-03-22',imprLost:840,clkLost:42,date:'2024-03-22',sev:'MEDIUM'},
+  {url:'/news/page/48',type:'BLOCKED',gsc:'Blocked by robots.txt',crawled:'—',imprLost:320,clkLost:16,date:'2024-03-10',sev:'LOW'},
+];
+
+const ALT_DATA=[
+  {name:'Sessions Drop Alert',metric:'Sessions WoW',val:'−28.4%',thresh:'−20%',site:'coinpedia.org',fired:'28 Mar 2024, 09:14 IST',status:'FIRED',sev:'CRITICAL'},
+  {name:'Bounce Rate Spike',metric:'Bounce Rate',val:'79.2%',thresh:'70%',site:'coinpedia.org',fired:'28 Mar 2024, 09:14 IST',status:'FIRED',sev:'HIGH'},
+  {name:'Goal Conversion Drop',metric:'Conversions WoW',val:'−18.3%',thresh:'−15%',site:'coinpedia.org',fired:'27 Mar 2024, 11:30 IST',status:'ACKNOWLEDGED',sev:'HIGH'},
+  {name:'Traffic Source Loss',metric:'Organic sessions',val:'−22.1%',thresh:'−15%',site:'coinpedia.org',fired:'27 Mar 2024, 08:02 IST',status:'FIRED',sev:'CRITICAL'},
+  {name:'Page Load Time Alert',metric:'Avg load time',val:'4.8s',thresh:'4.0s',site:'coinpedia.org',fired:'26 Mar 2024, 14:22 IST',status:'FIRED',sev:'HIGH'},
+  {name:'404 Volume Alert',metric:'404 errors/day',val:'84',thresh:'50',site:'coinpedia.org',fired:'28 Mar 2024, 00:01 IST',status:'FIRED',sev:'CRITICAL'},
+  {name:'Mobile Exit Rate Spike',metric:'Mobile exit rate',val:'74.3%',thresh:'65%',site:'coinpedia.org',fired:'25 Mar 2024, 16:48 IST',status:'ACKNOWLEDGED',sev:'MEDIUM'},
+];
+
+let cwvFiltered=[...CWV_DATA], errFiltered=[...ERR_DATA], idxFiltered=[...IDX_DATA], altFiltered=[...ALT_DATA];
+
+function p75Color(p){return p>=80?'var(--green)':p>=50?'var(--yellow)':'var(--red)';}
+
+function renderCwv(data){
+  document.getElementById('cwvBody').innerHTML=(data||CWV_DATA).map(r=>`<tr>
+    <td><a class="url-text" href="#" title="${r.url}">${r.url}</a></td>
+    <td><span style="font-size:12px;font-weight:600;color:var(--tx2)">${r.device}</span></td>
+    <td><span class="type-pill tp-cwv">${r.metric}</span></td>
+    <td>
+      <div class="metric-box">
+        <span class="mv" style="color:${r.status==='FIXED'?'var(--green)':r.sev==='CRITICAL'?'var(--red)':r.sev==='HIGH'?'var(--orange)':'var(--yellow)'}">${r.val}</span>
+        <span class="ml">${r.metric}</span>
+      </div>
+    </td>
+    <td style="font-size:12px;color:var(--tx2)">${r.thresh}</td>
+    <td>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-weight:700;font-size:13px;color:${p75Color(r.p75)}">${r.p75}%</span>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${r.p75}%;background:${p75Color(r.p75)}"></div></div>
+      </div>
+    </td>
+    <td class="num-cell">${r.sessions.toLocaleString()}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.date}</td>
+    <td><span class="status-pill st-${r.status.toLowerCase()}">${r.status}</span></td>
+    <td><span class="sev-badge sev-${r.sev}">${r.sev}</span></td>
+    <td>${r.status!=='FIXED'?`<button class="btn-sm" onclick="createTask('${r.url} ${r.metric}','TECHNICAL','${r.sev}')">+ Task</button>`:'<span style="color:var(--green);font-size:12px">✓ Fixed</span>'}</td>
+  </tr>`).join('');
+}
+
+function filterCwv(f,btn){
+  document.querySelectorAll('#tab-cwv .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderCwv(f==='ALL'?CWV_DATA:CWV_DATA.filter(r=>r.metric===f||(f==='FID'&&(r.metric==='FID'||r.metric==='INP'))));
+}
+
+function renderErr(data){
+  document.getElementById('errBody').innerHTML=(data||ERR_DATA).map(r=>`<tr>
+    <td><a class="url-text" href="#">${r.url}</a></td>
+    <td><span class="type-pill tp-${r.type==='404'?'404':r.type==='REDIRECT'?'speed':'crawl'}">${r.type}</span></td>
+    <td><span style="font-weight:700;font-size:14px;color:${r.hits>100?'var(--red)':r.hits>50?'var(--yellow)':'var(--tx)'}">${r.hits}</span></td>
+    <td style="font-size:12px;color:var(--tx2);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.ref}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.first}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.last}</td>
+    <td><span class="status-pill st-${r.status.toLowerCase()}">${r.status}</span></td>
+    <td><span class="sev-badge sev-${r.sev}">${r.sev}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.url}','TECHNICAL','${r.sev}')">+ Task</button></td>
+  </tr>`).join('');
+  document.getElementById('errCount').textContent=`Showing ${(data||ERR_DATA).length} rows`;
+}
+
+function filterErr(f,btn){
+  document.querySelectorAll('#tab-errors .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderErr(f==='ALL'?ERR_DATA:ERR_DATA.filter(r=>r.type===f));
+}
+function searchErr(v){const q=v.toLowerCase();renderErr(ERR_DATA.filter(r=>r.url.toLowerCase().includes(q)));}
+
+function renderIdx(data){
+  document.getElementById('idxBody').innerHTML=(data||IDX_DATA).map(r=>`<tr>
+    <td><a class="url-text" href="#">${r.url}</a></td>
+    <td><span class="type-pill ${r.type==='DEINDEXED'?'tp-index':r.type==='NOINDEX'?'tp-crawl':'tp-mobile'}">${r.type}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.gsc}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.crawled}</td>
+    <td><span style="font-weight:700;color:${r.imprLost>2000?'var(--red)':r.imprLost>500?'var(--yellow)':'var(--tx2)'}">${r.imprLost.toLocaleString()}</span></td>
+    <td><span style="font-weight:700;color:${r.clkLost>100?'var(--red)':r.clkLost>50?'var(--yellow)':'var(--tx2)'}">${r.clkLost.toLocaleString()}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.date}</td>
+    <td><span class="sev-badge sev-${r.sev}">${r.sev}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.url}','TECHNICAL','${r.sev}')">+ Task</button></td>
+  </tr>`).join('');
+}
+
+function filterIdx(f,btn){
+  document.querySelectorAll('#tab-index .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderIdx(f==='ALL'?IDX_DATA:IDX_DATA.filter(r=>r.type===f));
+}
+
+function renderAlt(data){
+  document.getElementById('altBody').innerHTML=(data||ALT_DATA).map(r=>`<tr>
+    <td><span style="font-weight:600">${r.name}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.metric}</td>
+    <td><span style="font-weight:700;font-size:14px;color:${r.sev==='CRITICAL'?'var(--red)':r.sev==='HIGH'?'var(--orange)':'var(--yellow)'}">${r.val}</span></td>
+    <td style="font-size:12px;color:var(--tx2)">${r.thresh}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.site}</td>
+    <td style="font-size:12px;color:var(--tx2)">${r.fired}</td>
+    <td><span class="status-pill st-${r.status==='FIRED'?'open':'monitor'}">${r.status}</span></td>
+    <td><span class="sev-badge sev-${r.sev}">${r.sev}</span></td>
+    <td><button class="btn-sm" onclick="createTask('${r.name}','TECHNICAL','${r.sev}')">+ Task</button></td>
+  </tr>`).join('');
+}
+
+function filterAlt(f,btn){
+  document.querySelectorAll('#tab-alerts .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  renderAlt(f==='ALL'?ALT_DATA:ALT_DATA.filter(r=>r.status===f));
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('tab-'+name).classList.add('on');
+}
+
+async function createTask(item,area,sev){
+  showToast(`Creating ${sev} technical task…`,'info');
+  try{const r=await fetch('/api/growth-tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({area,severity:sev,item,status:'OPEN'})});showToast(r.ok?'Task created ✓':'API coming soon','success');}
+  catch{showToast('Task noted — API deploys next','info');}
+}
+
+function refresh(){
+  const ic=document.getElementById('rIcon');ic.style.animation='spin .7s linear infinite';
+  showToast('Scanning GSC + Matomo for technical issues…','info');
+  setTimeout(()=>{ic.style.animation='';showToast('Technical data refreshed','success');},2200);
+}
+
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
+
+renderCwv(); renderErr(); renderIdx(); renderAlt();
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>

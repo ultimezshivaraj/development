@@ -1,0 +1,9 @@
+{
+  "name": "coinpedia-rag-chatbot",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Coinpedia AI Platform — RAG Chatbot + Admin Dashboard + Report Generator",
+  "dependencies": {
+    "@google-cloud/bigquery": "^7.9.0"
+  }
+}

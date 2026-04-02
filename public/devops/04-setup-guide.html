@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Setup Guide — QD Expecting Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --qd-blue:#0003AA;--qd-purple:#6A0A5C;--qd-cyan:#00C2ED;
+  --bg:#F8F9FC;--bg2:#fff;--bg3:#F1F3F8;
+  --border:#E2E5EE;--border2:#C8CCDB;
+  --text:#1A1D2E;--muted:#6B7189;--dim:#9CA3B8;
+  --green:#0F7B4F;--green-bg:#EDFAF4;--green-border:#A8E8CB;
+  --amber:#A0560A;--amber-bg:#FFF4E8;--amber-border:#F6CF9A;
+  --red:#C0142B;--red-bg:#FEF0F2;--red-border:#F9B9C2;
+  --blue:#1D6EE8;--blue-bg:#EEF4FF;--blue-border:#C2D5FF;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:6px;--r2:10px;--r3:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* NAV */
+.topnav{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:stretch;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:10px 24px 10px 0;margin-right:24px;border-right:1px solid var(--border);text-decoration:none}
+.nav-brand img{height:26px}
+.nav-brand-sep{font-size:13px;color:var(--dim)}
+.nav-links{display:flex;align-items:stretch;gap:0;flex:1;overflow-x:auto}
+.nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--qd-blue);border-bottom-color:var(--qd-blue)}
+.nav-num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:var(--bg3);color:var(--dim);flex-shrink:0}
+.nav-link.active .nav-num{background:var(--qd-blue);color:#fff}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#F0F2FF 0%,#FBF0FF 50%,#F0FAFF 100%);border-bottom:1px solid var(--border);padding:36px 32px 28px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--qd-cyan);background:#fff;padding:3px 10px;border-radius:100px;border:1px solid #C5EEFA;margin-bottom:12px}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+.hero h1 span{background:linear-gradient(90deg,var(--qd-blue),var(--qd-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:13px;color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:16px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badge{display:flex;align-items:center;gap:5px;padding:5px 11px;background:#fff;border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%}
+
+/* SHELL + LAYOUT */
+.page-wrap{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 120px)}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:20px 0;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto}
+.sb-section{margin-bottom:4px}
+.sb-section-title{font-size:10px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:8px 16px 4px}
+.sb-link{display:block;padding:6px 16px;font-size:12px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:all .12s}
+.sb-link:hover{color:var(--text);background:var(--bg3)}
+.sb-link.active{color:var(--qd-blue);border-left-color:var(--qd-blue);background:#F0F2FF}
+.sb-divider{height:1px;background:var(--border);margin:8px 0}
+.content{padding:28px 36px 64px;max-width:820px}
+
+/* PHASE HEADER */
+.phase-block{margin-bottom:40px}
+.phase-label{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.phase-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.phase-title-wrap{}
+.phase-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.phase-subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+.phase-tag{font-family:var(--mono);font-size:10px;padding:2px 9px;border-radius:100px;margin-left:auto;flex-shrink:0}
+
+/* STEPS */
+.step{border:1px solid var(--border);border-radius:var(--r2);margin-bottom:12px;overflow:hidden;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.step-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;cursor:pointer;user-select:none;transition:background .12s}
+.step-hdr:hover{background:var(--bg3)}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.step-title{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.step-who{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:100px;flex-shrink:0}
+.step-who.devops{background:#F0F8FF;color:#1D5490;border:1px solid #BDD9F8}
+.step-who.dev{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.step-who.both{background:#F3EEFF;color:#5C3ABD;border:1px solid #C9B5F5}
+.step-chev{font-size:11px;color:var(--dim);transition:transform .2s}
+.step.closed .step-chev{transform:rotate(-90deg)}
+.step.closed .step-body{display:none}
+.step-body{padding:14px 16px;background:var(--bg);border-top:1px solid var(--border)}
+
+/* CONTENT ELEMENTS */
+.step-body p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px}
+.step-body p:last-child{margin-bottom:0}
+.step-body strong{color:var(--text);font-weight:600}
+
+pre{background:#1A1D2E;color:#E8EAF6;padding:14px 16px;border-radius:var(--r2);font-family:var(--mono);font-size:11px;overflow-x:auto;margin:10px 0;line-height:1.6}
+pre .cm{color:#5A6478}
+pre .kw{color:#79B8FF}
+pre .str{color:#9ECBFF}
+pre .val{color:#F8C555}
+pre .cmd{color:#00C2ED}
+pre .flag{color:#B392F0}
+pre .ok{color:#85E89D}
+
+code{font-family:var(--mono);font-size:11px;background:var(--bg3);padding:1px 6px;border-radius:4px;color:var(--text)}
+
+.checklist{list-style:none;margin:10px 0}
+.checklist li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.checklist li:last-child{border-bottom:none}
+.checklist .ck{width:16px;height:16px;border-radius:4px;background:#fff;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:10px}
+
+.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.env-row{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px}
+.env-key{font-family:var(--mono);font-size:11px;color:var(--qd-blue);font-weight:500;margin-bottom:2px}
+.env-desc{font-size:11px;color:var(--dim)}
+.env-who{font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:4px;display:inline-block;margin-top:3px}
+.ew-devops{background:#F0F8FF;color:#1D5490}
+.ew-dev{background:var(--green-bg);color:var(--green)}
+
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r2);margin:10px 0;font-size:12px;line-height:1.6}
+.callout.tip{background:var(--blue-bg);border:1px solid var(--blue-border);color:#1D5490}
+.callout.warn{background:var(--amber-bg);border:1px solid var(--amber-border);color:#7A4A00}
+.callout.success{background:var(--green-bg);border:1px solid var(--green-border);color:#0A4A2E}
+.callout.danger{background:var(--red-bg);border:1px solid var(--red-border);color:#7A0A1A}
+.callout .ci{font-size:15px;flex-shrink:0}
+
+.table-wrap{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg3);padding:8px 10px;text-align:left;font-weight:600;font-size:11px;color:var(--text);border:1px solid var(--border);font-family:var(--mono)}
+td{padding:8px 10px;border:1px solid var(--border);color:var(--muted);vertical-align:top}
+tr:hover td{background:#FAFBFF}
+td code{font-size:10px}
+
+footer{border-top:1px solid var(--border);padding:16px 36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff}
+footer span{font-size:11px;font-family:var(--mono);color:var(--dim)}
+.footer-nav{display:flex;gap:12px}
+.footer-nav a{font-size:11px;color:var(--muted);text-decoration:none}.footer-nav a:hover{color:var(--qd-blue)}
+
+@media(max-width:840px){
+  .page-wrap{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .content{padding:20px 16px 48px}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="01-api-endpoints.html"><img src="https://c-sable-two.vercel.app/QDGold.png" alt="QD"><span class="nav-brand-sep">/ Teramind</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="01-api-endpoints.html"><span class="nav-num">1</span>API Endpoints</a>
+    <a class="nav-link" href="02-fields-reference.html"><span class="nav-num">2</span>Fields Reference</a>
+    <a class="nav-link" href="03-page-planner.html"><span class="nav-num">3</span>Page Planner</a>
+    <a class="nav-link active" href="04-setup-guide.html"><span class="nav-num">4</span>Setup Guide</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">QD Expecting Data · Doc 4 of 4</div>
+  <h1>Teramind <span>Setup Guide</span></h1>
+  <p class="hero-desc">Complete step-by-step setup, configuration, and optimisation for connecting Teramind to the QD BigQuery pipeline. DevOps provisions access and infrastructure. Dev team deploys the sync service and builds the report pages.</p>
+  <div class="hero-badges">
+    <span class="hero-badge"><span class="dot" style="background:#1D5490"></span>DevOps tasks</span>
+    <span class="hero-badge"><span class="dot" style="background:var(--green)"></span>Dev team tasks</span>
+    <span class="hero-badge"><span class="dot" style="background:#5C3ABD"></span>Both teams</span>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sb-section">
+      <div class="sb-section-title">Phase 1 · DevOps</div>
+      <a class="sb-link" href="#p1-access">Access token setup</a>
+      <a class="sb-link" href="#p1-env">Environment variables</a>
+      <a class="sb-link" href="#p1-bigquery">BigQuery dataset</a>
+      <a class="sb-link" href="#p1-redis">Redis watermarks</a>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-section-title">Phase 2 · Dev Team</div>
+      <a class="sb-link" href="#p2-postman">Validate ES fields</a>
+      <a class="sb-link" href="#p2-sync">Deploy sync service</a>
+      <a class="sb-link" href="#p2-cron">Configure cron</a>
+      <a class="sb-link" href="#p2-backfill">Run backfill</a>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-section-title">Phase 3 · Build</div>
+      <a class="sb-link" href="#p3-tables">Create BQ tables</a>
+      <a class="sb-link" href="#p3-pages">Build report pages</a>
+      <a class="sb-link" href="#p3-intelligence">Intelligence page</a>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-section-title">Optimisation</div>
+      <a class="sb-link" href="#opt-cache">Redis caching</a>
+      <a class="sb-link" href="#opt-partitions">BQ partitions</a>
+      <a class="sb-link" href="#opt-monitoring">Sync monitoring</a>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <div class="content">
+
+    <!-- ══ PHASE 1 ══ -->
+    <div class="phase-block">
+      <div class="phase-label">
+        <div class="phase-num" style="background:#1D5490">1</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title">DevOps Setup</div>
+          <div class="phase-subtitle">Provision access, credentials, and cloud infrastructure</div>
+        </div>
+        <span class="phase-tag" style="background:#F0F8FF;color:#1D5490;border:1px solid #BDD9F8">DevOps</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step" id="p1-access">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#1D5490">1</div>
+          <span class="step-title">Create Teramind access token</span>
+          <span class="step-who devops">DevOps</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>Log into the Teramind dashboard as Administrator. Navigate to <strong>Administrator menu → Access Tokens</strong>. Click <strong>Create Token</strong>.</p>
+          <div class="callout warn"><span class="ci">⚠️</span><div>Token inherits the access level of the creating account. Use an Administrator-level account to ensure all endpoints are accessible including employee data, computers, and Elasticsearch search.</div></div>
+          <ul class="checklist">
+            <li><span class="ck">✓</span> Log in as Administrator (not Operational Admin)</li>
+            <li><span class="ck">✓</span> Navigate to Username (top right) → Access Tokens</li>
+            <li><span class="ck">✓</span> Click Create → copy the token immediately (shown only once)</li>
+            <li><span class="ck">✓</span> Label it "QD Sync Service" for identification</li>
+            <li><span class="ck">✓</span> Note your instance subdomain: e.g. <code>acme.teramind.co</code></li>
+          </ul>
+          <div class="callout tip"><span class="ci">💡</span><div>You can view the Teramind Postman collection at <strong>teramind.co/apidoc</strong> to test your token before handing it off to the dev team.</div></div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" id="p1-env">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#1D5490">2</div>
+          <span class="step-title">Configure environment variables on Vercel</span>
+          <span class="step-who devops">DevOps</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>Go to the Vercel project dashboard for <strong>ultimez-interview/new-qd-dashboard</strong>. Navigate to Settings → Environment Variables. Add all variables below.</p>
+          <div class="env-grid">
+            <div class="env-row"><div class="env-key">TERAMIND_INSTANCE</div><div class="env-desc">Your subdomain only — e.g. <code>acme</code> (not the full URL)</div><span class="env-who ew-devops">DevOps provides</span></div>
+            <div class="env-row"><div class="env-key">TERAMIND_TOKEN</div><div class="env-desc">Access token created in Step 1. Keep secret.</div><span class="env-who ew-devops">DevOps provides</span></div>
+            <div class="env-row"><div class="env-key">GCP_PROJECT</div><div class="env-desc">GCP project ID: <code>for-ga4-bitquery-new</code></div><span class="env-who ew-devops">DevOps provides</span></div>
+            <div class="env-row"><div class="env-key">GOOGLE_SERVICE_ACCOUNT_JSON</div><div class="env-desc">Full service account JSON (one line). Already set for existing BQ queries.</div><span class="env-who ew-devops">Already set</span></div>
+            <div class="env-row"><div class="env-key">UPSTASH_REDIS_REST_URL</div><div class="env-desc">Upstash Redis REST URL. Already set for existing caching.</div><span class="env-who ew-devops">Already set</span></div>
+            <div class="env-row"><div class="env-key">UPSTASH_REDIS_REST_TOKEN</div><div class="env-desc">Upstash Redis auth token. Already set.</div><span class="env-who ew-devops">Already set</span></div>
+            <div class="env-row"><div class="env-key">QD_SYNC_SECRET</div><div class="env-desc">Random string to protect the cron trigger endpoint from public access</div><span class="env-who ew-dev">Dev team sets</span></div>
+            <div class="env-row"><div class="env-key">JWT_SECRET</div><div class="env-desc">JWT signing secret for admin session cookies. Already set.</div><span class="env-who ew-devops">Already set</span></div>
+          </div>
+          <div class="callout success"><span class="ci">✅</span><div>The existing <code>GOOGLE_SERVICE_ACCOUNT_JSON</code>, <code>UPSTASH_REDIS_REST_URL</code>, and <code>JWT_SECRET</code> are already configured for the QD Dashboard. Only <code>TERAMIND_INSTANCE</code> and <code>TERAMIND_TOKEN</code> are new requirements from DevOps.</div></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step" id="p1-bigquery">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#1D5490">3</div>
+          <span class="step-title">Create the qd_teramind BigQuery dataset and tables</span>
+          <span class="step-who devops">DevOps</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>Open the <strong>BigQuery console</strong> for project <code>for-ga4-bitquery-new</code>. Open a new query editor and run the following DDL. This creates the dataset and all 12 tables plus staging tables in one shot.</p>
+<pre><span class="cm">-- 1. Create the dataset</span>
+<span class="kw">CREATE SCHEMA IF NOT EXISTS</span> `for-ga4-bitquery-new.qd_teramind`
+  <span class="kw">OPTIONS</span> (location = <span class="str">'us-central1'</span>);
+
+<span class="cm">-- 2. Run the full DDL from the fields reference (12 tables)</span>
+<span class="cm">-- Tables: agents, computers, tasks, productivity_daily,</span>
+<span class="cm">-- app_web_activity, behavior_alerts, file_events,</span>
+<span class="cm">-- web_file_events, emails, instant_messages,</span>
+<span class="cm">-- login_sessions, audit_log</span>
+<span class="cm">-- Plus _staging versions of each</span></pre>
+          <div class="callout tip"><span class="ci">💡</span><div>The full DDL SQL was provided in the earlier session. Location must be <code>us-central1</code> to match the existing <code>qd_ul_ultimez_team</code> and <code>qd_cp_app_events</code> datasets so cross-dataset joins work without extra configuration.</div></div>
+          <ul class="checklist">
+            <li><span class="ck">✓</span> Dataset <code>qd_teramind</code> created in us-central1</li>
+            <li><span class="ck">✓</span> All 12 main tables exist</li>
+            <li><span class="ck">✓</span> All 12 staging tables exist (used for upsert merges)</li>
+            <li><span class="ck">✓</span> Service account has BigQuery Data Editor role on the dataset</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step" id="p1-redis">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#1D5490">4</div>
+          <span class="step-title">Initialise Redis watermark keys</span>
+          <span class="step-who devops">DevOps</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>The sync service uses Redis keys to track the last successfully synced timestamp ("watermark") for each data type. This prevents re-fetching data that has already been ingested.</p>
+          <p>In your <strong>Upstash Redis console</strong>, open the Data Browser and create these keys manually for the initial backfill (7 days back):</p>
+<pre><span class="cm"># Set watermarks 7 days back for initial backfill</span>
+<span class="cmd">SET</span> <span class="str">tm:watermark:activity</span>  <span class="val">"2026-03-24T00:00:00Z"</span>
+<span class="cmd">SET</span> <span class="str">tm:watermark:agents</span>    <span class="val">"2026-03-24T00:00:00Z"</span>
+<span class="cmd">SET</span> <span class="str">tm:watermark:computers</span> <span class="val">"2026-03-24T00:00:00Z"</span></pre>
+          <div class="callout warn"><span class="ci">⚠️</span><div>If watermark keys are not set, the sync service defaults to 30 days back on first run, which could result in a large initial load. Setting to 7 days keeps the first run fast and then you can extend the range incrementally.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 2 ══ -->
+    <div class="phase-block">
+      <div class="phase-label">
+        <div class="phase-num" style="background:var(--green)">2</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title">Dev Team Setup</div>
+          <div class="phase-subtitle">Validate fields, deploy sync service, configure scheduling</div>
+        </div>
+        <span class="phase-tag" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)">Dev Team</span>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step" id="p2-postman">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--green)">5</div>
+          <span class="step-title">Validate Elasticsearch field names via Postman</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>This is <strong>the single most important step</strong> before writing any sync code. The exact JSON key names inside Elasticsearch documents are not publicly documented — they must be confirmed from a live API response.</p>
+          <p>Open Postman. Create a new POST request:</p>
+<pre><span class="kw">POST</span> https://<span class="val">YOUR_INSTANCE</span>.teramind.co/tm-api/elastic-search-screen
+<span class="flag">x-access-token</span>: <span class="val">YOUR_TOKEN</span>
+<span class="flag">Content-Type</span>: application/json
+
+{
+  <span class="str">"query"</span>: { <span class="str">"match_all"</span>: {} },
+  <span class="str">"size"</span>: 2,
+  <span class="str">"sort"</span>: [{ <span class="str">"timestamp"</span>: { <span class="str">"order"</span>: <span class="str">"desc"</span> } }]
+}</pre>
+          <p>Look at the <code>hits.hits[0]._source</code> object in the response. Every key in that object is a confirmed ES field name. Pay special attention to:</p>
+          <ul class="checklist">
+            <li><span class="ck">?</span> Is it <code>timestamp</code> or <code>date</code> or <code>event_time</code>?</li>
+            <li><span class="ck">?</span> Is it <code>agent_id</code> or <code>user_id</code> or <code>employee_id</code>?</li>
+            <li><span class="ck">?</span> Is it <code>activity_pct</code> or <code>activity_percentage</code> or <code>activity_score</code>?</li>
+            <li><span class="ck">?</span> Is it <code>work_time</code> or <code>worked_seconds</code> or <code>duration</code>?</li>
+            <li><span class="ck">?</span> Is <code>application</code> or <code>app</code> used for the app name?</li>
+          </ul>
+          <div class="callout danger"><span class="ci">🚫</span><div>Do not proceed to Step 6 until you have real field names. The normalizer functions in <code>teramind-sync.ts</code> use assumed key names — they will silently store <code>null</code> for every field if the keys are wrong.</div></div>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="step" id="p2-sync">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--green)">6</div>
+          <span class="step-title">Deploy the sync service to Vercel</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>The sync service consists of two files. Add them to the <code>ultimez-interview/new-qd-dashboard</code> repo via GitHub drag-and-drop upload:</p>
+          <div class="table-wrap">
+            <table>
+              <tr><th>File</th><th>Location in repo</th><th>Purpose</th></tr>
+              <tr><td><code>teramind-sync.ts</code></td><td><code>src/lib/</code></td><td>Core sync logic — fetchers, normalizers, upsert helpers</td></tr>
+              <tr><td><code>route.ts</code></td><td><code>src/app/api/sync/teramind/</code></td><td>HTTP trigger endpoint — called by cron and manual curl</td></tr>
+            </table>
+          </div>
+          <p>After uploading, update the normalizer functions in <code>teramind-sync.ts</code> with the confirmed ES field names from Step 5. Replace all assumed key names (e.g. <code>h.activity_pct</code>) with the actual ones.</p>
+<pre><span class="cm"># Test manually after deploy</span>
+<span class="cmd">curl</span> <span class="flag">-X POST</span> <span class="str">"https://qd.ultimez.com/api/sync/teramind?scope=fast"</span> \
+  <span class="flag">-H</span> <span class="str">"x-api-key: coinpedia-admin-2026"</span>
+
+<span class="cm"># Expected response</span>
+<span class="ok">{ "ok": true, "results": { "agents": 292, "computers": 45, "tasks": 12 }, "durationMs": 3200 }</span></pre>
+        </div>
+      </div>
+
+      <!-- Step 7 -->
+      <div class="step" id="p2-cron">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--green)">7</div>
+          <span class="step-title">Configure Vercel cron schedules</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>Add or update <code>vercel.json</code> at the repo root. Two cron jobs run on different cadences — identity data (agents, computers, tasks) runs hourly since it changes slowly; activity/productivity data runs every 15 minutes using the Redis watermark to fetch only new records.</p>
+<pre>{
+  <span class="str">"crons"</span>: [
+    {
+      <span class="str">"path"</span>: <span class="str">"/api/sync/teramind?scope=fast"</span>,
+      <span class="str">"schedule"</span>: <span class="str">"0 * * * *"</span>       <span class="cm">// every hour</span>
+    },
+    {
+      <span class="str">"path"</span>: <span class="str">"/api/sync/teramind?scope=activity"</span>,
+      <span class="str">"schedule"</span>: <span class="str">"*/15 * * * *"</span>    <span class="cm">// every 15 min</span>
+    }
+  ]
+}</pre>
+          <div class="callout tip"><span class="ci">💡</span><div>Vercel cron jobs require at least a Pro plan for sub-hourly schedules. If on Hobby plan, set both to <code>"0 * * * *"</code> (hourly) and trigger manually for testing.</div></div>
+          <ul class="checklist">
+            <li><span class="ck">✓</span> <code>vercel.json</code> committed to repo root</li>
+            <li><span class="ck">✓</span> Cron jobs visible in Vercel dashboard → Settings → Cron Jobs</li>
+            <li><span class="ck">✓</span> Both jobs show "Last executed" after first run</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 8 -->
+      <div class="step" id="p2-backfill">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--green)">8</div>
+          <span class="step-title">Run the initial backfill</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>With watermarks set to 7 days back (from Step 4) and the sync service deployed, trigger a full sync to populate all tables with historical data:</p>
+<pre><span class="cm"># Trigger full sync (all endpoints + 7 days activity)</span>
+<span class="cmd">curl</span> <span class="flag">-X POST</span> <span class="str">"https://qd.ultimez.com/api/sync/teramind?scope=all"</span> \
+  <span class="flag">-H</span> <span class="str">"x-api-key: coinpedia-admin-2026"</span>
+
+<span class="cm"># Check BigQuery row counts after sync</span>
+<span class="kw">SELECT</span> table_id, row_count
+<span class="kw">FROM</span> `for-ga4-bitquery-new.qd_teramind.__TABLES__`
+<span class="kw">ORDER BY</span> table_id;</pre>
+          <div class="callout success"><span class="ci">✅</span><div>After backfill you should see rows in <code>agents</code>, <code>computers</code>, <code>tasks</code>, <code>productivity_daily</code>, and <code>behavior_alerts</code> at minimum. The Intelligence page at <code>/admin/teramind/intelligence</code> will become live immediately.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 3 ══ -->
+    <div class="phase-block">
+      <div class="phase-label">
+        <div class="phase-num" style="background:#5C3ABD">3</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title">Build Report Pages</div>
+          <div class="phase-subtitle">Deploy the 26 new pages using data now in BigQuery</div>
+        </div>
+        <span class="phase-tag" style="background:#F3EEFF;color:#5C3ABD;border:1px solid #C9B5F5">Both Teams</span>
+      </div>
+
+      <div class="step" id="p3-tables">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#5C3ABD">9</div>
+          <span class="step-title">Build high-priority pages first</span>
+          <span class="step-who both">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>With data flowing, build in this order. Each depends on the previous having data in BigQuery:</p>
+          <div class="table-wrap">
+            <table>
+              <tr><th>#</th><th>Page</th><th>BQ tables used</th><th>Unblocks</th></tr>
+              <tr><td>1</td><td>Sync status <code>/admin/teramind/sync</code></td><td>Redis watermarks + <code>__TABLES__</code></td><td>Visibility into all other pages</td></tr>
+              <tr><td>2</td><td>Live productivity board</td><td><code>productivity_daily</code> + <code>agents</code></td><td>Admin employee monitoring</td></tr>
+              <tr><td>3</td><td>Department heatmap</td><td><code>productivity_daily</code></td><td>Dept-level reporting</td></tr>
+              <tr><td>4</td><td>Behavior alerts centre</td><td><code>behavior_alerts</code> + <code>agents</code></td><td>Security reporting</td></tr>
+              <tr><td>5</td><td>Risk score leaderboard</td><td><code>behavior_alerts</code> + <code>productivity_daily</code></td><td>Risk management</td></tr>
+              <tr><td>6</td><td>App & web usage</td><td><code>app_web_activity</code></td><td>Productivity detail</td></tr>
+              <tr><td>7</td><td>Employee activity tab</td><td><code>app_web_activity</code> (scoped)</td><td>Self-service upgrade</td></tr>
+              <tr><td>8</td><td>Intelligence page</td><td>All + Gemini model</td><td>Already built — goes live on backfill</td></tr>
+            </table>
+          </div>
+          <p>See the <a href="03-page-planner.html" style="color:var(--qd-blue)">Page Planner →</a> for the complete list of all 26 pages with descriptions and paths.</p>
+        </div>
+      </div>
+
+      <div class="step" id="p3-intelligence">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:#5C3ABD">10</div>
+          <span class="step-title">Intelligence page — already built, deploy now</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>The Intelligence page at <code>/admin/teramind/intelligence</code> is fully coded. Drop the 3 files into the repo:</p>
+          <div class="table-wrap">
+            <table>
+              <tr><th>File</th><th>Repo path</th></tr>
+              <tr><td><code>IntelligencePage.tsx</code></td><td><code>src/components/admin/teramind/</code></td></tr>
+              <tr><td><code>route.ts</code></td><td><code>src/app/api/admin/teramind/intelligence/</code></td></tr>
+              <tr><td><code>page.tsx</code></td><td><code>src/app/admin/teramind/intelligence/</code></td></tr>
+            </table>
+          </div>
+          <p>The page queries <code>qd_teramind.productivity_daily</code>, <code>agents</code>, <code>behavior_alerts</code>, and runs a Gemini narrative via <code>app_events_mongodb.gemini_model</code>. It goes live the moment the backfill (Step 8) completes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OPTIMISATION ══ -->
+    <div class="phase-block">
+      <div class="phase-label">
+        <div class="phase-num" style="background:var(--qd-cyan)">4</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title">Optimisation</div>
+          <div class="phase-subtitle">Caching, query performance, and monitoring best practices</div>
+        </div>
+        <span class="phase-tag" style="background:#F0FAFF;color:var(--qd-cyan);border:1px solid #C5EEFA">Ongoing</span>
+      </div>
+
+      <div class="step" id="opt-cache">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--qd-cyan)">O1</div>
+          <span class="step-title">Redis caching strategy</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>Every API route reading from <code>qd_teramind</code> should cache results in Redis using the existing <code>redisGet/redisSet</code> helpers from <code>src/lib/redis.ts</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Cache key</th><th>TTL</th><th>Invalidate when</th></tr>
+              <tr><td><code>qd:teramind:intelligence</code></td><td>1 hour</td><td>Manual refresh or daily at midnight</td></tr>
+              <tr><td><code>qd:teramind:productivity:{date}</code></td><td>5 min</td><td>After each sync run</td></tr>
+              <tr><td><code>qd:teramind:agents</code></td><td>5 min</td><td>After each fast sync</td></tr>
+              <tr><td><code>qd:teramind:alerts:{date}</code></td><td>5 min</td><td>After each activity sync</td></tr>
+            </table>
+          </div>
+          <div class="callout tip"><span class="ci">💡</span><div>At the end of each sync run, call <code>redis.del('qd:teramind:*')</code> pattern-delete to invalidate all Teramind cache keys at once. The pattern delete ensures the next page load gets fresh data.</div></div>
+        </div>
+      </div>
+
+      <div class="step" id="opt-partitions">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--qd-cyan)">O2</div>
+          <span class="step-title">BigQuery partition and cluster optimisation</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>All event tables are partitioned by date and clustered by <code>agent_id</code>. Always include a date filter in every query to avoid full-table scans:</p>
+<pre><span class="cm">-- ✅ GOOD — uses partition pruning (cheap)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> `qd_teramind.productivity_daily`
+<span class="kw">WHERE</span> report_date <span class="kw">BETWEEN</span> <span class="str">'2026-03-24'</span> <span class="kw">AND</span> <span class="str">'2026-03-31'</span>
+
+<span class="cm">-- ❌ BAD — scans entire table (expensive)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> `qd_teramind.productivity_daily`
+<span class="kw">WHERE</span> agent_id = 123</pre>
+          <div class="callout warn"><span class="ci">⚠️</span><div>The existing <code>INTERVAL</code> column quirk from <code>qd_ul_ultimez_team</code> does NOT apply to <code>qd_teramind</code> tables — all time values are stored as <code>INT64</code> seconds or <code>TIMESTAMP</code>, making them directly usable in arithmetic.</div></div>
+        </div>
+      </div>
+
+      <div class="step" id="opt-monitoring">
+        <div class="step-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <div class="step-num" style="background:var(--qd-cyan)">O3</div>
+          <span class="step-title">Sync health monitoring</span>
+          <span class="step-who dev">Dev team</span>
+          <span class="step-chev">▾</span>
+        </div>
+        <div class="step-body">
+          <p>The Sync Status page at <code>/admin/teramind/sync</code> should surface:</p>
+          <ul class="checklist">
+            <li><span class="ck">✓</span> Last successful run time for each scope (fast / activity)</li>
+            <li><span class="ck">✓</span> Current watermark timestamps from Redis (shows data freshness)</li>
+            <li><span class="ck">✓</span> Row counts per table from <code>__TABLES__</code></li>
+            <li><span class="ck">✓</span> Last error message if any sync failed</li>
+            <li><span class="ck">✓</span> Manual trigger buttons (fast / activity / full / reset watermarks)</li>
+          </ul>
+          <p>Store sync run history in Redis as a list: <code>LPUSH qd:teramind:sync_log {status, scope, counts, durationMs, ts}</code> — keep last 50 runs. Display on the status page so you can see patterns in failures.</p>
+<pre><span class="cm"># Check sync health anytime</span>
+<span class="cmd">curl</span> <span class="str">"https://qd.ultimez.com/api/admin/teramind/sync-status"</span> \
+  <span class="flag">-H</span> <span class="str">"Authorization: Bearer coinpedia-admin-2026"</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick reference -->
+    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:18px 20px;margin-top:8px">
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px">Quick reference — all 4 docs</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+        <a href="01-api-endpoints.html" style="text-decoration:none;padding:12px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);display:block;transition:all .12s" onmouseover="this.style.borderColor='var(--qd-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:4px">Doc 1</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text)">API Endpoints</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">All confirmed /tm-api/ routes</div>
+        </a>
+        <a href="02-fields-reference.html" style="text-decoration:none;padding:12px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);display:block;transition:all .12s" onmouseover="this.style.borderColor='var(--qd-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:4px">Doc 2</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text)">Fields Reference</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">200+ fields across 18 domains</div>
+        </a>
+        <a href="03-page-planner.html" style="text-decoration:none;padding:12px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);display:block;transition:all .12s" onmouseover="this.style.borderColor='var(--qd-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:4px">Doc 3</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text)">Page Planner</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">26 pages to build, prioritised</div>
+        </a>
+        <a href="04-setup-guide.html" style="text-decoration:none;padding:12px;background:#F0F2FF;border-radius:var(--r2);border:1px solid #BDC3F0;display:block">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--qd-blue);margin-bottom:4px">Doc 4 · Current</div>
+          <div style="font-size:13px;font-weight:600;color:var(--qd-blue)">Setup Guide</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">10 steps to go live</div>
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page-wrap -->
+
+<footer>
+  <span>QD Expecting Data · 4-doc series · Teramind → BigQuery pipeline · March 2026</span>
+  <div class="footer-nav">
+    <a href="01-api-endpoints.html">← API Endpoints</a>
+    <a href="02-fields-reference.html">← Fields Reference</a>
+    <a href="03-page-planner.html">← Page Planner</a>
+  </div>
+</footer>
+
+<script>
+// Sidebar active link on scroll
+const links=document.querySelectorAll('.sb-link');
+const sections=document.querySelectorAll('.step');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(s.getBoundingClientRect().top<=100)cur=s.id});
+  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur)});
+},{passive:true});
+</script>
+</body>
+</html>

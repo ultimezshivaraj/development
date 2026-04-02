@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Page Builder — Coinpedia Admin</title>
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F5F6FA;color:#1A1A2E;font-size:14px}
+
+/* ─── CSS VARIABLES ────────────────────────────────────────────── */
+:root{
+  --blue:#0052CC;--blue-dk:#003D99;--blue-lt:#EBF1FF;--blue-mid:#4C84E0;
+  --bg:#FFFFFF;--bg2:#F8F9FC;--bg3:#F1F3F9;
+  --border:#E4E8F0;--border2:#D0D7E6;
+  --text:#1A1A2E;--text2:#6B7280;--text3:#9CA3AF;
+  --green:#1A7F4B;--green-lt:#EBF7F1;--green-border:#9FD6B9;
+  --amber:#7A4800;--amber-lt:#FFF8EB;--amber-border:#FAD591;
+  --red:#9E1E1E;--red-lt:#FFF0F0;--red-border:#F5C4C4;
+  --info:#0047B3;--info-lt:#EBF5FF;--info-border:#B8D4F5;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+}
+
+/* ─── APP SHELL ─────────────────────────────────────────────────── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ─── HEADER ────────────────────────────────────────────────────── */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:52px;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-mark{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--blue);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:700;letter-spacing:-.5px
+}
+.logo-name{font-size:14px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:12px;color:var(--text2)}
+.divider{width:1px;height:18px;background:var(--border);margin:0 4px}
+.htabs{display:flex;gap:2px}
+.htab{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:20px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  border:none;background:transparent;color:var(--text2);
+  font-family:inherit;transition:all .15s
+}
+.htab:hover{background:var(--bg3);color:var(--text)}
+.htab.on{background:var(--blue-lt);color:var(--blue)}
+.htab-pip{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.hdr-badge{
+  font-size:10px;font-weight:600;padding:3px 9px;
+  border-radius:10px;background:var(--bg3);color:var(--text2);
+  border:1px solid var(--border)
+}
+.btn-ghost{
+  padding:6px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:transparent;
+  color:var(--text2);font-family:inherit;transition:all .15s
+}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+
+/* ─── PROGRESS BAR ──────────────────────────────────────────────── */
+.prog-track{height:3px;background:var(--border);flex-shrink:0}
+.prog-fill{height:100%;background:var(--blue);transition:width .4s cubic-bezier(.4,0,.2,1);border-radius:0 3px 3px 0}
+
+/* ─── STEP BAR ──────────────────────────────────────────────────── */
+.steps{
+  display:flex;align-items:center;
+  padding:12px 20px;background:var(--bg);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;gap:4px;overflow-x:auto
+}
+.spill{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 16px;border-radius:22px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  border:1px solid transparent;color:var(--text2);
+  transition:all .2s;white-space:nowrap;font-family:inherit
+}
+.spill:hover:not(.on){background:var(--bg3);border-color:var(--border);color:var(--text)}
+.spill.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(0,82,204,.25)}
+.spill.done{background:var(--green-lt);color:var(--green);border-color:var(--green-border)}
+.snum{
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(0,0,0,.07);display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:700;
+  flex-shrink:0;color:inherit
+}
+.spill.on .snum,.spill.done .snum{background:rgba(255,255,255,.25)}
+.sline{flex:1;height:1px;background:var(--border);max-width:32px;min-width:8px}
+
+/* ─── BODY ──────────────────────────────────────────────────────── */
+.body{display:flex;flex:1;overflow:hidden}
+
+/* ─── LEFT PALETTE ──────────────────────────────────────────────── */
+.pal{
+  width:210px;min-width:210px;background:var(--bg);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;flex-shrink:0
+}
+.pane-head{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  flex-shrink:0;background:var(--bg2)
+}
+.pane-head-label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em}
+.pal-scroll{flex:1;overflow-y:auto;padding:10px}
+
+.ccard{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 10px;border:1px solid var(--border);
+  border-radius:10px;margin-bottom:6px;cursor:pointer;
+  transition:all .15s;background:var(--bg);
+  box-shadow:var(--shadow)
+}
+.ccard:hover{border-color:var(--blue);background:var(--blue-lt);transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.ccard.on{border-color:var(--blue);background:var(--blue-lt)}
+.cci{
+  width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0
+}
+.ctxt{flex:1;min-width:0}
+.cname{font-size:12px;font-weight:600;color:var(--text);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdesc{font-size:10px;color:var(--text2)}
+.cadd{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:var(--text2);flex-shrink:0;transition:all .15s;
+  background:transparent;line-height:1
+}
+.ccard.on .cadd{background:var(--blue);border-color:var(--blue);color:#fff;font-size:11px;font-weight:700}
+
+.ord-section{padding:10px 10px 12px;border-top:1px solid var(--border);flex-shrink:0}
+.ord-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.ord-item{
+  display:flex;align-items:center;gap:7px;padding:6px 9px;
+  border-radius:7px;margin-bottom:4px;background:var(--bg3);
+  border:1px solid var(--border);transition:all .1s;cursor:grab
+}
+.ord-item:hover{border-color:var(--border2)}
+.ord-handle{color:var(--text3);font-size:13px;flex-shrink:0}
+.ord-mini{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.ord-name{font-size:11px;font-weight:500;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord-del{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--red-lt);color:var(--red);
+  border:none;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+
+/* ─── CENTER ────────────────────────────────────────────────────── */
+.ctr{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.cscroll{flex:1;overflow-y:auto;padding:24px}
+
+/* ─── FORM ELEMENTS ─────────────────────────────────────────────── */
+.sec-title{
+  font-size:13px;font-weight:700;color:var(--text);
+  margin-bottom:16px;padding-bottom:10px;
+  border-bottom:1px solid var(--border)
+}
+.fl{margin-bottom:16px}
+.flabel{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.req{color:#E24B4A;margin-left:2px}
+.fi{
+  width:100%;padding:9px 12px;
+  border:1px solid var(--border2);border-radius:var(--radius);
+  background:var(--bg);color:var(--text);font-size:13px;
+  outline:none;font-family:inherit;
+  transition:border-color .15s,box-shadow .15s
+}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,82,204,.1)}
+.fi.err{border-color:#E24B4A;box-shadow:0 0 0 3px rgba(226,75,74,.1)}
+.fi-ta{resize:vertical;min-height:80px;line-height:1.6}
+.fi-sel{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+  padding-right:30px;cursor:pointer
+}
+.helper{font-size:11px;color:var(--text2);margin-top:5px;line-height:1.5}
+.slug-box{
+  font-family:'SF Mono',Consolas,monospace;font-size:12px;
+  padding:8px 12px;background:var(--bg3);border-radius:var(--radius);
+  color:var(--text2);border:1px solid var(--border);margin-top:6px
+}
+.slug-box b{color:var(--blue);font-weight:600}
+.sep{height:1px;background:var(--border);margin:18px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ─── HINTS ─────────────────────────────────────────────────────── */
+.hint{padding:10px 14px;border-radius:var(--radius);font-size:12px;line-height:1.6;margin-bottom:14px}
+.h-info{background:var(--info-lt);color:var(--info);border:1px solid var(--info-border)}
+.h-success{background:var(--green-lt);color:var(--green);border:1px solid var(--green-border)}
+.h-warn{background:var(--amber-lt);color:var(--amber);border:1px solid var(--amber-border)}
+
+/* ─── MENU TREE ─────────────────────────────────────────────────── */
+.mrow{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;cursor:pointer;
+  margin-bottom:2px;transition:background .1s;
+  border:1px solid transparent
+}
+.mrow:hover{background:var(--bg3)}
+.mrow.sel{background:var(--blue-lt);border-color:rgba(0,82,204,.2)}
+.mrow-label{font-size:13px;color:var(--text);flex:1}
+.mrow.sel .mrow-label{color:var(--blue);font-weight:600}
+.mrow-exp{font-size:11px;color:var(--text3);margin-left:auto;transition:transform .15s}
+.mrow-exp.open{transform:rotate(180deg)}
+.subs{padding-left:24px;margin-bottom:4px}
+.srow{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;
+  border-radius:7px;cursor:pointer;margin-bottom:2px;transition:background .1s
+}
+.srow:hover{background:var(--bg3)}
+.srow.sel{background:var(--blue-lt)}
+.srow-label{font-size:12px;color:var(--text2)}
+.srow.sel .srow-label{color:var(--blue);font-weight:500}
+
+/* ─── COMPONENT BLOCKS ──────────────────────────────────────────── */
+.blk{border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.blk-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border)
+}
+.blk-body{padding:14px}
+
+/* ─── COLUMN EDITOR ─────────────────────────────────────────────── */
+.col-thead{display:flex;gap:5px;padding:0 7px 7px;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.col-row{
+  display:flex;align-items:center;gap:5px;padding:7px;
+  border:1px solid var(--border);border-radius:7px;margin-bottom:5px;
+  background:var(--bg);transition:all .12s;cursor:default
+}
+.col-row.dov{background:var(--blue-lt);border-color:var(--blue)}
+.col-handle{color:var(--text3);font-size:13px;cursor:grab;flex-shrink:0}
+.col-handle:hover{color:var(--text2)}
+.ci{
+  flex:1.3;min-width:0;padding:5px 8px;font-size:12px;
+  border:1px solid var(--border2);border-radius:6px;
+  background:var(--bg);color:var(--text);outline:none;font-family:inherit
+}
+.ci:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,82,204,.08)}
+.ci.mono{font-family:'SF Mono',Consolas,monospace;font-size:11px;color:#0047B3}
+.ci-sel{flex:1;min-width:0}
+.c-sort,.c-vis{
+  width:28px;height:28px;border:1px solid var(--border2);border-radius:6px;
+  cursor:pointer;background:transparent;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;font-family:inherit;font-size:12px;color:var(--text2)
+}
+.c-sort:hover,.c-vis:hover{border-color:var(--blue);color:var(--blue)}
+.c-sort.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.c-vis.off{opacity:.3}
+.c-del{
+  width:24px;height:24px;border-radius:50%;border:none;
+  background:var(--red-lt);color:var(--red);cursor:pointer;
+  font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+.c-del:hover{background:#FECACA}
+.add-col{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px;border:1.5px dashed var(--border2);border-radius:8px;
+  cursor:pointer;font-size:12px;color:var(--text2);background:transparent;
+  font-family:inherit;width:100%;transition:all .15s;margin-top:5px
+}
+.add-col:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+
+/* ─── FEATURE CHIPS ─────────────────────────────────────────────── */
+.feat-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.fchip{
+  padding:5px 12px;border-radius:20px;border:1px solid var(--border2);
+  font-size:11px;font-weight:500;cursor:pointer;color:var(--text2);
+  background:transparent;font-family:inherit;transition:all .15s
+}
+.fchip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ─── QUERY EDITOR ──────────────────────────────────────────────── */
+.qed{
+  font-family:'SF Mono',Consolas,monospace;font-size:12px;line-height:1.8;
+  background:#0D1117;color:#E6EDF3;border-radius:var(--radius-lg);
+  padding:14px 16px;border:1px solid #30363D;width:100%;
+  resize:vertical;min-height:180px;outline:none;tab-size:2
+}
+.qed:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,82,204,.15)}
+.qsnip{
+  padding:4px 9px;font-size:11px;border-radius:10px;
+  border:1px solid var(--border);cursor:pointer;color:var(--text2);
+  background:transparent;font-family:'SF Mono',Consolas,monospace;transition:all .12s
+}
+.qsnip:hover{background:var(--bg3);border-color:var(--border2)}
+.schema-chip{
+  display:inline-flex;align-items:center;padding:3px 9px;font-size:11px;
+  border-radius:6px;background:var(--bg3);color:var(--text2);
+  margin:3px;font-family:'SF Mono',Consolas,monospace;cursor:pointer;
+  border:1px solid var(--border);transition:all .12s
+}
+.schema-chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+
+/* ─── TTL PICKER ────────────────────────────────────────────────── */
+.ttl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.ttl-card{
+  padding:12px 8px;border:1px solid var(--border2);border-radius:10px;
+  cursor:pointer;text-align:center;font-family:inherit;background:transparent;
+  transition:all .15s
+}
+.ttl-card:hover{border-color:var(--blue);background:var(--blue-lt)}
+.ttl-card.on{border-color:var(--blue);background:var(--blue-lt);box-shadow:0 0 0 3px rgba(0,82,204,.1)}
+.ttl-v{font-size:14px;font-weight:700;color:var(--text);display:block;margin-bottom:3px}
+.ttl-l{font-size:10px;color:var(--text2)}
+.ttl-card.on .ttl-v{color:var(--blue)}
+.ttl-card.on .ttl-l{color:var(--blue-mid)}
+
+/* ─── TAGS ──────────────────────────────────────────────────────── */
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.t-blue{background:var(--blue-lt);color:var(--info)}
+.t-green{background:var(--green-lt);color:var(--green)}
+.t-amber{background:var(--amber-lt);color:var(--amber)}
+.t-red{background:var(--red-lt);color:var(--red)}
+
+/* ─── REVIEW TABLE ──────────────────────────────────────────────── */
+.rev-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.rev-row{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+.rev-row:nth-child(even){background:var(--bg2)}
+.rev-row:last-child{border-bottom:none}
+.rev-key{font-size:12px;font-weight:500;color:var(--text2)}
+.rev-val{font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ─── CODE BLOCK ────────────────────────────────────────────────── */
+.code-wrap{
+  background:#0D1117;border-radius:var(--radius-lg);padding:14px 16px;
+  font-family:'SF Mono',Consolas,monospace;font-size:11px;line-height:1.8;
+  color:#E6EDF3;overflow-x:auto;position:relative;border:1px solid #30363D
+}
+.copy-btn{
+  position:absolute;top:10px;right:10px;padding:4px 10px;font-size:11px;
+  border:1px solid #30363D;background:#21262D;color:#8B949E;
+  border-radius:6px;cursor:pointer;font-family:inherit;transition:all .15s
+}
+.copy-btn:hover{background:#2D333B;color:#E6EDF3}
+
+/* ─── SUCCESS SCREEN ────────────────────────────────────────────── */
+.sscreen{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 24px}
+.sring{
+  width:60px;height:60px;border-radius:50%;
+  background:var(--green-lt);border:2px solid var(--green-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:16px
+}
+
+/* ─── BOTTOM BAR ────────────────────────────────────────────────── */
+.bbar{
+  padding:12px 20px;border-top:1px solid var(--border);
+  background:var(--bg);display:flex;align-items:center;
+  justify-content:space-between;gap:10px;flex-shrink:0;
+  box-shadow:0 -1px 4px rgba(0,0,0,.04)
+}
+.btn{
+  padding:8px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border2);background:transparent;
+  color:var(--text);transition:all .15s;font-family:inherit
+}
+.btn:hover:not(:disabled){background:var(--bg3);border-color:var(--border2)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,82,204,.25)}
+.btn-primary:hover:not(:disabled){background:var(--blue-dk);box-shadow:0 3px 10px rgba(0,82,204,.3)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-danger-sm{
+  padding:4px 10px;font-size:11px;border-radius:6px;
+  border:1px solid var(--red-border);background:var(--red-lt);
+  color:var(--red);cursor:pointer;font-family:inherit;transition:all .15s
+}
+.btn-danger-sm:hover{background:#FECACA}
+
+/* ─── PREVIEW PANE ──────────────────────────────────────────────── */
+.prev-pane{
+  width:270px;min-width:270px;background:var(--bg);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;flex-shrink:0
+}
+.prev-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-bottom:1px solid var(--border);
+  background:var(--bg2);flex-shrink:0
+}
+.prev-head-left{display:flex;align-items:center;gap:7px}
+.prev-dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.prev-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.prev-badge{
+  font-size:10px;font-weight:600;padding:2px 8px;
+  border-radius:10px;background:var(--blue-lt);color:var(--blue)
+}
+.prev-scroll{flex:1;overflow-y:auto;padding:12px}
+
+/* ─── PREVIEW ELEMENTS ──────────────────────────────────────────── */
+.pv-bc{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);margin-bottom:7px}
+.pv-bc a{color:var(--blue);text-decoration:none;font-weight:500}
+.pv-h{font-size:16px;font-weight:700;color:var(--text);margin-bottom:5px;line-height:1.2}
+.pv-desc{font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.pv-toolbar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.pv-search{
+  flex:1;display:flex;align-items:center;gap:5px;padding:6px 9px;
+  border:1px solid var(--border2);border-radius:7px;font-size:11px;color:var(--text2)
+}
+.pv-filter{
+  padding:5px 10px;border:1px solid var(--border2);border-radius:7px;
+  font-size:11px;color:var(--text2);white-space:nowrap;display:flex;align-items:center;gap:4px
+}
+.pv-stat-card{
+  border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;margin-bottom:10px;background:var(--bg);box-shadow:var(--shadow)
+}
+.pv-stat-head{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.pv-stat-num{font-size:15px;font-weight:700;color:var(--blue)}
+.pv-stat-name{font-size:11px;font-weight:600;color:var(--text)}
+.pv-stat-row{display:flex;border-top:1px solid var(--border);padding-top:8px}
+.pv-sc{flex:1;text-align:center;border-right:1px solid var(--border)}
+.pv-sc:last-child{border-right:none}
+.pv-sn{font-size:13px;font-weight:700;color:var(--text)}
+.pv-sl{font-size:9px;color:var(--text2);margin-top:2px}
+.pv-table-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:9px;box-shadow:var(--shadow)}
+.pv-table{width:100%;border-collapse:collapse;font-size:11px}
+.pv-table thead{background:var(--bg2)}
+.pv-table th{
+  padding:7px 9px;text-align:left;font-size:10px;font-weight:700;
+  color:var(--text2);border-bottom:1px solid var(--border);
+  white-space:nowrap;text-transform:uppercase;letter-spacing:.05em
+}
+.pv-table th.srt:after{content:' ↕';opacity:.4;font-size:9px}
+.pv-table td{
+  padding:7px 9px;border-bottom:1px solid var(--border);
+  color:var(--text);white-space:nowrap;max-width:80px;
+  overflow:hidden;text-overflow:ellipsis
+}
+.pv-table tr:last-child td{border-bottom:none}
+.pv-table tr.stripe{background:var(--bg2)}
+.sb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.sb-a{background:var(--green-lt);color:var(--green)}
+.sb-i{background:var(--amber-lt);color:var(--amber)}
+.sb-p{background:var(--info-lt);color:var(--info)}
+.pv-pages{display:flex;gap:4px;margin-top:8px}
+.pv-pg{
+  width:24px;height:24px;border:1px solid var(--border2);
+  border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:500;color:var(--text2)
+}
+.pv-pg.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pv-menu-tag{
+  margin-top:14px;padding:10px 12px;background:#F4F7FF;
+  border-radius:9px;border:1px solid #D0DEFB
+}
+.pv-mt-label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue-mid);font-weight:700;margin-bottom:4px}
+.pv-mt-name{font-size:12px;font-weight:600;color:var(--info)}
+.pv-mt-route{font-family:'SF Mono',Consolas,monospace;font-size:10px;color:var(--blue-mid);margin-top:3px}
+
+/* ─── EMPTY STATES ──────────────────────────────────────────────── */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;gap:10px;
+  color:var(--text2);text-align:center;padding:40px 24px
+}
+.empty-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:6px
+}
+.prev-empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;gap:8px;
+  color:var(--text2);text-align:center;padding:20px 16px
+}
+
+/* ─── SAVED PAGES LIST ──────────────────────────────────────────── */
+.pg-card{
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:14px 16px;margin-bottom:9px;display:flex;
+  align-items:flex-start;justify-content:space-between;gap:10px;
+  transition:all .15s;background:var(--bg);box-shadow:var(--shadow)
+}
+.pg-card:hover{border-color:var(--blue);background:#FAFBFF;box-shadow:var(--shadow-lg)}
+.pg-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.pg-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg-route{
+  font-family:'SF Mono',Consolas,monospace;font-size:11px;
+  padding:2px 8px;background:var(--bg3);border-radius:5px;color:var(--text2);
+  border:1px solid var(--border)
+}
+.pg-info{font-size:11px;color:var(--text2)}
+
+/* ─── TOAST ─────────────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;
+  z-index:9999;pointer-events:none;opacity:0;
+  transition:opacity .25s,transform .25s;white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,.15)
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-s{background:#1A5C39;color:#fff}
+.toast-e{background:#9E1E1E;color:#fff}
+.toast-i{background:var(--blue);color:#fff}
+
+/* ─── SCROLLBAR ─────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="logo">
+        <div class="logo-mark">PB</div>
+        <span class="logo-name">Page Builder</span>
+        <span class="logo-sub">Coinpedia Admin</span>
+      </div>
+      <div class="divider"></div>
+      <div class="htabs">
+        <button class="htab on" onclick="switchView('editor')">
+          <span class="htab-pip"></span> New page
+        </button>
+        <button class="htab" onclick="switchView('list')">
+          Saved pages <span id="saved-count" style="font-size:10px;background:rgba(0,82,204,.12);color:var(--blue);padding:1px 6px;border-radius:8px;margin-left:2px">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span id="hdr-status" style="font-size:12px;color:var(--text2)"></span>
+      <button class="btn-ghost" onclick="resetAll()">Clear draft</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:20%"></div></div>
+
+  <!-- STEPS -->
+  <div class="steps" id="steps-bar"></div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- PALETTE -->
+    <div class="pal" id="pal-panel">
+      <div class="pane-head">
+        <div class="pane-head-label">Components</div>
+      </div>
+      <div class="pal-scroll" id="pal-list"></div>
+      <div class="ord-section" id="ord-sect" style="display:none">
+        <div class="ord-label">Page layout order</div>
+        <div id="ord-list"></div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="ctr">
+      <div class="cscroll" id="center"></div>
+      <div class="bbar" id="bbar"></div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="prev-pane">
+      <div class="prev-head">
+        <div class="prev-head-left">
+          <div class="prev-dot"></div>
+          <span class="prev-label">Live preview</span>
+        </div>
+        <span class="prev-badge" id="comp-badge"></span>
+      </div>
+      <div class="prev-scroll" id="preview"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── DATA ───────────────────────────────────────────────────── */
+const COMPS = [
+  { id:'heading',     name:'Heading',         desc:'Page/section title',   icon:'H',  bg:'#EBF1FF', fg:'#0047B3' },
+  { id:'breadcrumbs', name:'BreadCrumbs',     desc:'Navigation path',      icon:'›',  bg:'#EBF7F1', fg:'#1A5C39' },
+  { id:'search',      name:'SearchComp',      desc:'Search input field',   icon:'⌕',  bg:'#FFF8EB', fg:'#7A4800' },
+  { id:'dropdown',    name:'DropdownFilter',  desc:'Filter dropdown',      icon:'▾',  bg:'#FFF0F7', fg:'#7A1845' },
+  { id:'overview',    name:'OverviewCount',   desc:'Stats & counts card',  icon:'⊞',  bg:'#F3F0FF', fg:'#4A3AB5' },
+  { id:'table',       name:'DataTable',       desc:'Sortable data grid',   icon:'≡',  bg:'#E8F8F2', fg:'#0E5C42' },
+  { id:'pagination',  name:'Pagination',      desc:'Page navigation',      icon:'⋯',  bg:'#FFF3EE', fg:'#8B3520' },
+];
+
+const MENUS = [
+  { label:'Dashboard', href:'/dashboard/' },
+  { label:'CTA', href:'/cta/' },
+  { label:'System Settings', ch:['Manage Categories','Blocked Domains','Manage Sub Admin','Last Login IP','Email Performance'] },
+  { label:'Subscriber & Notifications', ch:['Overview','Subscribers List','Email Newsletter Templates','Scheduled Email Reports','Email Sent Report'] },
+  { label:'Professionals', ch:['Overview','Manual Retrievals','Manage Professionals','Claim Requests'] },
+  { label:'Analytics', ch:['Traffic Overview','User Behavior','Conversion Funnel','Revenue Reports'] },
+  { label:'Content Management', ch:['Articles','Categories','Tags','Media Library'] },
+];
+
+const COL_TYPES = ['text','number','date','status','link','actions','image','badge'];
+const TTL_OPTS  = [{ v:60,l:'1 min',s:'Live data' },{ v:300,l:'5 min',s:'Default' },{ v:1800,l:'30 min',s:'Reports' },{ v:3600,l:'1 hour',s:'Static' }];
+const SCHEMAS   = ['users','projects','events','professionals','categories','subscriptions','subscribers','analytics'];
+const SNIPPETS  = ['SELECT *','WHERE DATE(created_at) =','LIMIT @limit OFFSET @offset','ORDER BY created_at DESC','GROUP BY status','COUNT(*) AS total','LEFT JOIN','IS NOT NULL'];
+
+const DEFAULT_COLS = [
+  { id:1, label:'Full Name',    key:'full_name',      type:'text',    sortable:true,  visible:true },
+  { id:2, label:'Email',        key:'email',          type:'text',    sortable:false, visible:true },
+  { id:3, label:'Status',       key:'status',         type:'status',  sortable:true,  visible:true },
+  { id:4, label:'Projects',     key:'total_projects', type:'number',  sortable:true,  visible:true },
+  { id:5, label:'Created At',   key:'created_at',     type:'date',    sortable:true,  visible:true },
+  { id:6, label:'Actions',      key:'_actions',       type:'actions', sortable:false, visible:true },
+];
+
+const MOCK_ROWS = [
+  { full_name:'Arjun Sharma',  email:'arjun@acme.co',  status:'active',   total_projects:4, created_at:'2025-11-12', _actions:'' },
+  { full_name:'Priya Nair',    email:'priya@tech.io',  status:'inactive', total_projects:2, created_at:'2025-09-03', _actions:'' },
+  { full_name:'Rahul Verma',   email:'rahul@dev.in',   status:'pending',  total_projects:7, created_at:'2026-01-18', _actions:'' },
+];
+
+const DEFAULT_SQL = `SELECT
+  u.id,
+  u.full_name,
+  u.email,
+  u.status,
+  u.created_at,
+  COUNT(p.id) AS total_projects
+FROM \`your-project.dataset.users\` u
+LEFT JOIN \`your-project.dataset.projects\` p
+  ON u.id = p.user_id
+WHERE (@status = '' OR u.status = @status)
+  AND (u.full_name LIKE @search OR u.email LIKE @search)
+GROUP BY u.id, u.full_name, u.email, u.status, u.created_at
+ORDER BY u.created_at DESC
+LIMIT @limit OFFSET @offset`;
+
+/* ── STATE ──────────────────────────────────────────────────── */
+let cid = 20, dragColId = null, dragCompId = null;
+let view = 'editor', savedPages = [];
+
+let S = {
+  step:1, title:'', desc:'', menu:null, sub:null, exp:{},
+  comps:[], props:{}, sql:DEFAULT_SQL, ttl:300, saved:false, saving:false
+};
+
+/* ── HELPERS ────────────────────────────────────────────────── */
+const slug = () => S.title.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'untitled-page';
+
+const route = () => {
+  if (!S.menu) return '';
+  const m = MENUS.find(x => x.label === S.menu);
+  let b = m?.href || '/' + S.menu.toLowerCase().replace(/\s+/g,'-') + '/';
+  if (S.sub) b += S.sub.toLowerCase().replace(/\s+/g,'-') + '/';
+  return b;
+};
+
+const done = n => {
+  if (n===1) return S.title.trim().length > 0;
+  if (n===2) return S.menu !== null;
+  if (n===3) return S.comps.length > 0;
+  if (n===4) return S.sql.trim().length > 20;
+  return false;
+};
+
+function defProps(id) {
+  const d = {
+    heading:     { title: S.title||'Page Title', tag:'h1' },
+    breadcrumbs: { first: S.menu||'Section', second:'' },
+    search:      { placeholder:'Search...' },
+    dropdown:    { placeholder:'Filter by status', options:'Active,Inactive,Pending' },
+    overview:    { cardTitle:'Overview', subCounts:'Total,Active,Inactive' },
+    table:       { cols: DEFAULT_COLS.map(c=>({...c})), showSearch:true, showFilter:true, showExport:true, showCheckbox:true, striped:true, stickyHead:true, dense:false, rowsPerPage:10, emptyMsg:'No records found.' },
+    pagination:  { perPage:20 },
+  };
+  return d[id] || {};
+}
+
+function toast(msg, type='s') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast toast-${type} show`;
+  setTimeout(() => t.className = 'toast', 2400);
+}
+
+/* ── ACTIONS ────────────────────────────────────────────────── */
+function toggleComp(id) {
+  const i = S.comps.indexOf(id);
+  if (i >= 0) { S.comps.splice(i,1); delete S.props[id]; }
+  else { S.comps.push(id); S.props[id] = defProps(id); }
+  render();
+}
+function removeComp(id) { S.comps = S.comps.filter(x => x !== id); delete S.props[id]; render(); }
+function up(id,k,v)  { if (S.props[id]) S.props[id][k] = v; renderPrev(); }
+function upT(k,v)    { if (S.props.table) S.props.table[k] = v; renderPrev(); }
+function togFeat(k)  { if (S.props.table) { S.props.table[k] = !S.props.table[k]; render(); } }
+
+function addCol() {
+  if (!S.props.table) return;
+  cid++;
+  S.props.table.cols.push({ id:cid, label:'New Column', key:'field_'+cid, type:'text', sortable:true, visible:true });
+  render();
+}
+function delCol(id) {
+  if (!S.props.table) return;
+  S.props.table.cols = S.props.table.cols.filter(c => c.id !== id);
+  render();
+}
+function upCol(id,k,v) {
+  if (!S.props.table) return;
+  const c = S.props.table.cols.find(x => x.id === id);
+  if (c) { c[k] = v; renderPrev(); }
+}
+function togSort(id) {
+  if (!S.props.table) return;
+  const c = S.props.table.cols.find(x => x.id === id);
+  if (c) { c.sortable = !c.sortable; render(); }
+}
+function togVis(id) {
+  if (!S.props.table) return;
+  const c = S.props.table.cols.find(x => x.id === id);
+  if (c) { c.visible = !c.visible; renderPrev(); }
+}
+function dropCol(tid) {
+  if (!S.props.table || !dragColId || dragColId === tid) return;
+  const cols = S.props.table.cols;
+  const fi = cols.findIndex(c => c.id === dragColId);
+  const ti = cols.findIndex(c => c.id === tid);
+  const [m] = cols.splice(fi, 1);
+  cols.splice(ti, 0, m);
+  render();
+}
+function insertSnip(s) {
+  const ta = document.getElementById('qta');
+  if (!ta) return;
+  const p = ta.selectionStart;
+  ta.value = ta.value.slice(0,p) + s + ' ' + ta.value.slice(p);
+  S.sql = ta.value;
+  ta.focus();
+}
+function detectCols() {
+  const ta = document.getElementById('qta');
+  const sql = ta ? ta.value : S.sql;
+  const m = sql.match(/SELECT([\s\S]+?)FROM/i);
+  if (!m) { toast('No SELECT…FROM found in query','e'); return; }
+  if (!S.props.table) return;
+  const raw = m[1].split(',').map(s=>s.trim()).filter(Boolean);
+  S.props.table.cols = raw.map((r,i) => {
+    const alias = r.match(/AS\s+(\w+)/i);
+    const plain = r.match(/\b(\w+)$/);
+    const key = (alias ? alias[1] : plain ? plain[1] : 'col'+i).toLowerCase();
+    const label = key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+    cid++;
+    const type = key.includes('status')||key.includes('state') ? 'status'
+               : key.includes('date')||key.includes('_at') ? 'date'
+               : key.includes('count')||key.includes('total')||key.includes('num') ? 'number'
+               : 'text';
+    return { id:cid, label, key, type, sortable:true, visible:true };
+  });
+  render();
+  toast(`${S.props.table.cols.length} columns detected from SQL`);
+}
+function selMenu(l) { S.menu = l; S.sub = null; render(); }
+function selSub(l)  { S.sub = S.sub === l ? null : l; render(); }
+function togExp(l)  { S.exp[l] = !S.exp[l]; render(); }
+function goStep(n)  { S.step = n; render(); }
+function next() { if (S.step < 5) { S.step++; render(); } }
+function prev() { if (S.step > 1) { S.step--; render(); } }
+
+async function saveAll() {
+  if (S.saving) return;
+  S.saving = true; renderBBar();
+  const payload = {
+    pageId: slug(), pageTitle: S.title, pageDescription: S.desc,
+    selectedMenu: S.menu, selectedSubMenu: S.sub,
+    components: S.comps.map(id => ({ id, props: S.props[id] || {} })),
+    query: S.sql, cacheTtl: S.ttl, route: route(),
+    createdAt: new Date().toISOString(), createdBy: 'admin',
+  };
+  try {
+    const res = await fetch('/api/page-builder/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      savedPages.push(payload);
+      S.saved = true; S.saving = false; S.step = 5;
+      document.getElementById('saved-count').textContent = savedPages.length;
+      toast('Page published successfully');
+    } else {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(j.error || 'Save failed');
+    }
+  } catch(e) {
+    S.saving = false;
+    // Demo mode — treat as success if API not available
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      savedPages.push(payload);
+      S.saved = true; S.step = 5;
+      document.getElementById('saved-count').textContent = savedPages.length;
+      toast('Page saved (demo mode)');
+    } else {
+      toast(e.message, 'e');
+    }
+  }
+  render();
+}
+
+function resetAll() {
+  S = { step:1,title:'',desc:'',menu:null,sub:null,exp:{},comps:[],props:{},sql:DEFAULT_SQL,ttl:300,saved:false,saving:false };
+  render();
+}
+
+function switchView(v) {
+  view = v;
+  document.querySelectorAll('.htab').forEach((b,i) => b.classList.toggle('on', i === (v==='editor' ? 0 : 1)));
+  render();
+}
+
+function loadPage(id) {
+  const p = savedPages.find(x => x.pageId === id);
+  if (!p) return;
+  S = {
+    step:1, title:p.pageTitle, desc:p.pageDescription||'',
+    menu:p.selectedMenu, sub:p.selectedSubMenu, exp:{},
+    comps: p.components.map(c => c.id),
+    props: Object.fromEntries(p.components.map(c => [c.id, c.props])),
+    sql:p.query, ttl:p.cacheTtl||300, saved:false, saving:false
+  };
+  switchView('editor');
+}
+
+/* ── RENDER ─────────────────────────────────────────────────── */
+function renderSteps() {
+  const STEPS = [{n:1,l:'Page Info'},{n:2,l:'Menu'},{n:3,l:'Build'},{n:4,l:'Query'},{n:5,l:'Publish'}];
+  const sb = document.getElementById('steps-bar');
+  sb.innerHTML = STEPS.map((s,i) => {
+    const cls = s.n === S.step ? 'on' : (done(s.n) ? 'done' : '');
+    return `${i>0 ? '<div class="sline"></div>' : ''}
+    <button class="spill ${cls}" onclick="goStep(${s.n})">
+      <span class="snum">${cls === 'done' ? '✓' : s.n}</span>${s.l}
+    </button>`;
+  }).join('');
+  document.getElementById('prog').style.width = (S.step / 5 * 100) + '%';
+  sb.style.display = view === 'list' ? 'none' : 'flex';
+}
+
+function renderPalette() {
+  document.getElementById('pal-list').innerHTML = COMPS.map(c => {
+    const on = S.comps.includes(c.id);
+    return `<div class="ccard ${on ? 'on' : ''}" onclick="toggleComp('${c.id}')">
+      <div class="cci" style="background:${c.bg};color:${c.fg}">${c.icon}</div>
+      <div class="ctxt">
+        <div class="cname">${c.name}</div>
+        <div class="cdesc">${c.desc}</div>
+      </div>
+      <div class="cadd">${on ? '✓' : '+'}</div>
+    </div>`;
+  }).join('');
+
+  const os = document.getElementById('ord-sect');
+  if (S.comps.length > 0 && S.step === 3) {
+    os.style.display = 'block';
+    document.getElementById('ord-list').innerHTML = S.comps.map(id => {
+      const c = COMPS.find(x => x.id === id);
+      return `<div class="ord-item" draggable="true" data-id="${id}"
+        ondragstart="dragCompId='${id}'"
+        ondragend="dragCompId=null"
+        ondragover="event.preventDefault()"
+        ondrop="event.preventDefault();if(dragCompId&&dragCompId!=='${id}'){const fi=S.comps.indexOf(dragCompId),ti=S.comps.indexOf('${id}');S.comps.splice(fi,1);S.comps.splice(ti,0,dragCompId);render();}">
+        <span class="ord-handle">⠿</span>
+        <div class="ord-mini" style="background:${c.bg};color:${c.fg}">${c.icon}</div>
+        <span class="ord-name">${c.name}</span>
+        <button class="ord-del" onclick="removeComp('${id}')">×</button>
+      </div>`;
+    }).join('');
+  } else {
+    os.style.display = 'none';
+  }
+
+  document.getElementById('pal-panel').style.display = view === 'list' ? 'none' : 'flex';
+  const badge = document.getElementById('comp-badge');
+  badge.textContent = S.comps.length > 0 ? S.comps.length + ' added' : '';
+}
+
+function renderBBar() {
+  const ab = document.getElementById('bbar');
+  if (view === 'list') {
+    ab.innerHTML = `<span style="font-size:12px;color:var(--text2)">${savedPages.length} saved page${savedPages.length !== 1 ? 's' : ''}</span>
+      <button class="btn btn-sm btn-primary" onclick="switchView('editor')">+ Create new page</button>`;
+    return;
+  }
+  const hints = ['','Add a page title to continue','Select a menu item','Add at least one component','Enter a BigQuery SQL query',''];
+  ab.innerHTML = `
+    <span style="font-size:12px;color:var(--text2)">
+      ${done(S.step) ? '<span style="color:#1A7F4B;font-weight:600">✓ </span>' : ''}
+      ${S.step < 5 ? hints[S.step] : (S.saving ? 'Publishing...' : 'All set — ready to publish')}
+    </span>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sm" onclick="prev()" ${S.step === 1 ? 'disabled' : ''}>← Back</button>
+      ${S.step < 5
+        ? `<button class="btn btn-sm btn-primary" onclick="next()" ${!done(S.step) ? 'disabled' : ''}>Next: ${['','Menu','Build','Query','Review'][S.step]} →</button>`
+        : `<button class="btn btn-sm btn-primary" onclick="saveAll()" ${S.saving || S.saved ? 'disabled' : ''}>${S.saving ? 'Publishing...' : '🚀 Publish page'}</button>`}
+    </div>`;
+}
+
+function renderCenter() {
+  const el = document.getElementById('center');
+  if (view === 'list') { renderList(el); return; }
+  if (S.step === 1) el.innerHTML = step1();
+  else if (S.step === 2) el.innerHTML = step2();
+  else if (S.step === 3) el.innerHTML = step3();
+  else if (S.step === 4) el.innerHTML = step4();
+  else el.innerHTML = S.saved ? stepSaved() : stepReview();
+  if (S.step === 4) setTimeout(() => { const ta = document.getElementById('qta'); if (ta) ta.value = S.sql; }, 10);
+}
+
+function renderList(el) {
+  if (!savedPages.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">No saved pages yet</div>
+      <div style="font-size:13px;line-height:1.6;max-width:280px">Create your first dynamic page using the builder. Pages are powered by BigQuery data with Redis caching.</div>
+      <button class="btn btn-sm btn-primary" onclick="switchView('editor')" style="margin-top:16px">+ Create first page</button>
+    </div>`;
+    return;
+  }
+  el.innerHTML = `<div class="sec-title">Saved pages (${savedPages.length})</div>` +
+    savedPages.map(p => `<div class="pg-card">
+      <div style="flex:1;min-width:0">
+        <div class="pg-title">${p.pageTitle}</div>
+        <div class="pg-meta">
+          <span class="pg-route">${p.route || '/'}</span>
+          <span class="pg-info">${p.selectedMenu || '—'}${p.selectedSubMenu ? ' › ' + p.selectedSubMenu : ''}</span>
+          <span class="pg-info">${p.components?.length || 0} components · TTL ${p.cacheTtl || 300}s</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:flex-start">
+        <span class="tag t-green" style="font-size:10px">Live</span>
+        <button class="btn btn-sm" style="font-size:11px;padding:4px 10px" onclick="loadPage('${p.pageId}')">Edit</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ── STEP CONTENT ────────────────────────────────────────────── */
+function step1() {
+  return `<div class="sec-title">Page information</div>
+  <div class="fl">
+    <label class="flabel">Page title <span class="req">*</span></label>
+    <input class="fi ${!S.title ? 'err' : ''}" placeholder="e.g. Professionals Overview" value="${S.title}"
+      oninput="S.title=this.value;this.classList.remove('err');document.getElementById('slug-val').innerHTML='<b>'+slug()+'</b>';renderPrev()"/>
+    <div class="helper">This becomes the H1 heading on the page and the URL slug</div>
+  </div>
+  <div class="fl">
+    <label class="flabel">Page description</label>
+    <textarea class="fi fi-ta" placeholder="Describe what this page shows to employees..."
+      oninput="S.desc=this.value;renderPrev()">${S.desc}</textarea>
+  </div>
+  <div class="fl">
+    <label class="flabel">Generated page ID &amp; route</label>
+    <div class="slug-box">Page ID: <span id="slug-val"><b>${slug()}</b></span></div>
+    ${route() ? `<div class="slug-box" style="margin-top:6px">Route: <b>${route()}</b></div>` : ''}
+  </div>`;
+}
+
+function step2() {
+  return `<div class="sec-title">Menu placement</div>
+  <div class="hint h-info">Select where this page appears in the admin sidebar. Click the ▾ arrow to expand a menu group and select a sub-page.</div>
+  ${MENUS.map(m => {
+    const sel = S.menu === m.label;
+    const exp = S.exp[m.label];
+    return `<div>
+      <div class="mrow ${sel ? 'sel' : ''}" onclick="${m.ch ? `togExp('${m.label}')` : `selMenu('${m.label}')`}">
+        <input type="radio" name="menu" ${sel ? 'checked' : ''} onclick="event.stopPropagation();selMenu('${m.label}')" style="accent-color:#0052CC;cursor:pointer;width:14px;height:14px"/>
+        <span class="mrow-label">${m.label}</span>
+        ${m.ch ? `<span class="mrow-exp ${exp ? 'open' : ''}" onclick="event.stopPropagation();togExp('${m.label}')">▾</span>` : ''}
+      </div>
+      ${m.ch && exp ? `<div class="subs">${m.ch.map(c => {
+        const s2 = S.sub === c && S.menu === m.label;
+        return `<div class="srow ${s2 ? 'sel' : ''}" onclick="selMenu('${m.label}');selSub('${c}')">
+          <input type="checkbox" ${s2 ? 'checked' : ''} onclick="event.stopPropagation();selMenu('${m.label}');selSub('${c}')" style="accent-color:#0052CC;cursor:pointer;width:13px;height:13px"/>
+          <span class="srow-label">${c}</span>
+        </div>`;
+      }).join('')}</div>` : ''}
+    </div>`;
+  }).join('')}
+  ${S.menu ? `<div class="sep"></div>
+  <div style="display:flex;gap:14px;align-items:flex-start">
+    <div>
+      <div class="helper">Selected menu</div>
+      <span class="tag t-blue" style="margin-top:5px;display:inline-flex">${S.menu}${S.sub ? ' › ' + S.sub : ''}</span>
+    </div>
+    <div>
+      <div class="helper">Generated route</div>
+      <div class="slug-box" style="margin-top:5px"><b>${route()}</b></div>
+    </div>
+  </div>` : ''}`;
+}
+
+function step3() {
+  if (!S.comps.length) return `<div class="sec-title">Configure components</div>
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;border:2px dashed var(--border);border-radius:var(--radius-lg);text-align:center;color:var(--text2)">
+      <div style="font-size:32px;margin-bottom:12px;opacity:.3">+</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:7px">No components added</div>
+      <div style="font-size:13px;line-height:1.6">Click any component in the left panel to add it to this page</div>
+    </div>`;
+
+  return `<div class="sec-title">Configure components <span style="font-weight:400;color:var(--text2)">(${S.comps.length} added)</span></div>` +
+    S.comps.map(id => {
+      const c = COMPS.find(x => x.id === id);
+      const p = S.props[id] || {};
+      let body = '';
+
+      if (id === 'heading') body = `<div class="two">
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Title</label><input class="fi" style="font-size:12px" value="${p.title||''}" oninput="up('heading','title',this.value)"/></div>
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Tag</label><select class="fi fi-sel" style="font-size:12px" onchange="up('heading','tag',this.value)">
+          <option ${p.tag==='h1'?'selected':''}>h1</option>
+          <option ${p.tag==='h2'?'selected':''}>h2</option>
+          <option ${p.tag==='h3'?'selected':''}>h3</option>
+        </select></div>
+      </div>`;
+
+      if (id === 'breadcrumbs') body = `<div class="two">
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">First path</label><input class="fi" style="font-size:12px" value="${p.first||''}" oninput="up('breadcrumbs','first',this.value)"/></div>
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Second path (optional)</label><input class="fi" style="font-size:12px" value="${p.second||''}" oninput="up('breadcrumbs','second',this.value)"/></div>
+      </div>`;
+
+      if (id === 'search') body = `<div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Placeholder text</label><input class="fi" style="font-size:12px" value="${p.placeholder||''}" oninput="up('search','placeholder',this.value)"/></div>`;
+
+      if (id === 'dropdown') body = `<div class="two">
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Placeholder</label><input class="fi" style="font-size:12px" value="${p.placeholder||''}" oninput="up('dropdown','placeholder',this.value)"/></div>
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Options (comma-separated)</label><input class="fi" style="font-size:12px" value="${p.options||''}" oninput="up('dropdown','options',this.value)"/></div>
+      </div>`;
+
+      if (id === 'overview') body = `<div class="two">
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Card title</label><input class="fi" style="font-size:12px" value="${p.cardTitle||''}" oninput="up('overview','cardTitle',this.value)"/></div>
+        <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Sub-counts (comma-separated)</label><input class="fi" style="font-size:12px" value="${p.subCounts||''}" oninput="up('overview','subCounts',this.value)"/></div>
+      </div>`;
+
+      if (id === 'pagination') body = `<div style="max-width:200px"><label class="flabel" style="font-size:11px">Rows per page</label><input class="fi" style="font-size:12px" type="number" value="${p.perPage||20}" oninput="up('pagination','perPage',parseInt(this.value))"/></div>`;
+
+      if (id === 'table') {
+        const feats = [['showSearch','Search bar'],['showFilter','Filter btn'],['showExport','Export CSV'],['showCheckbox','Checkboxes'],['striped','Striped rows'],['stickyHead','Sticky header'],['dense','Dense mode']];
+        const cols = p.cols || [];
+        body = `
+        <div class="fl" style="margin-bottom:12px">
+          <label class="flabel" style="font-size:11px">Table features</label>
+          <div class="feat-wrap">${feats.map(([k,l]) => `<button class="fchip ${p[k] ? 'on' : ''}" onclick="togFeat('${k}')">${l}</button>`).join('')}</div>
+        </div>
+        <div class="two" style="margin-bottom:12px">
+          <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Rows per page</label><input class="fi" style="font-size:12px" type="number" value="${p.rowsPerPage||10}" oninput="upT('rowsPerPage',parseInt(this.value))"/></div>
+          <div class="fl" style="margin:0"><label class="flabel" style="font-size:11px">Empty state message</label><input class="fi" style="font-size:12px" value="${p.emptyMsg||''}" oninput="upT('emptyMsg',this.value)"/></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+          <label class="flabel" style="font-size:11px;margin:0">Columns <span style="font-weight:400;color:var(--text2)">(${cols.length} defined)</span></label>
+          <button class="btn btn-sm" style="font-size:11px;padding:4px 10px" onclick="detectCols()">Auto-detect from SQL</button>
+        </div>
+        <div class="col-thead">
+          <span style="width:16px"></span>
+          <span style="flex:1.3">Label</span>
+          <span style="flex:1.3">Field key</span>
+          <span style="flex:1">Type</span>
+          <span style="width:28px;text-align:center">Sort</span>
+          <span style="width:28px;text-align:center">Show</span>
+          <span style="width:24px"></span>
+        </div>
+        ${cols.map(col => `<div class="col-row" draggable="true" data-c="${col.id}"
+          ondragstart="dragColId=${col.id}"
+          ondragend="dragColId=null"
+          ondragover="event.preventDefault();this.classList.add('dov')"
+          ondragleave="this.classList.remove('dov')"
+          ondrop="event.preventDefault();this.classList.remove('dov');dropCol(${col.id})">
+          <span class="col-handle">⠿</span>
+          <input class="ci" value="${col.label}" oninput="upCol(${col.id},'label',this.value)" placeholder="Column label"/>
+          <input class="ci mono" value="${col.key}" placeholder="field_key" oninput="upCol(${col.id},'key',this.value)"/>
+          <select class="ci ci-sel fi-sel" onchange="upCol(${col.id},'type',this.value)">${COL_TYPES.map(t => `<option value="${t}" ${col.type===t?'selected':''}>${t}</option>`).join('')}</select>
+          <button class="c-sort ${col.sortable ? 'on' : ''}" onclick="togSort(${col.id})" title="Toggle sortable">↕</button>
+          <button class="c-vis ${col.visible ? '' : 'off'}" onclick="togVis(${col.id})" title="Toggle visibility">${col.visible ? '◉' : '◎'}</button>
+          <button class="c-del" onclick="delCol(${col.id})">×</button>
+        </div>`).join('')}
+        <button class="add-col" onclick="addCol()">+ Add column</button>`;
+      }
+
+      return `<div class="blk">
+        <div class="blk-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="cci" style="width:26px;height:26px;font-size:13px;border-radius:7px;background:${c.bg};color:${c.fg}">${c.icon}</div>
+            <span style="font-size:13px;font-weight:700;color:var(--text)">${c.name}</span>
+          </div>
+          <button class="btn-danger-sm" onclick="removeComp('${id}')">Remove</button>
+        </div>
+        <div class="blk-body">${body}</div>
+      </div>`;
+    }).join('');
+}
+
+function step4() {
+  const key = `cp:admin:${slug()}:{page}:{limit}:{search}:{status}`;
+  return `<div class="sec-title">BigQuery data source</div>
+  <div class="hint h-info">Write the SQL that powers this page. Use <code style="font-family:monospace;background:rgba(0,82,204,.1);padding:1px 5px;border-radius:4px">@param</code> syntax for safe parameterized queries. Column <code style="font-family:monospace;background:rgba(0,82,204,.1);padding:1px 5px;border-radius:4px">key</code> values in the DataTable must match your SELECT aliases.</div>
+  <div style="margin-bottom:10px">
+    <div class="helper" style="margin-bottom:7px">Available tables — click to insert at cursor position</div>
+    <div>${SCHEMAS.map(t => `<span class="schema-chip" onclick="insertSnip('\`your-project.dataset.${t}\`')">⊡ ${t}</span>`).join('')}</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">
+    ${SNIPPETS.map(s => `<button class="qsnip" onclick="insertSnip('${s.replace(/'/g, "\\'")}')"><code style="font-size:11px">${s}</code></button>`).join('')}
+  </div>
+  <textarea class="qed" id="qta" oninput="S.sql=this.value" spellcheck="false">${S.sql}</textarea>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;margin-bottom:18px">
+    <span class="tag t-amber">BigQuery Standard SQL</span>
+    <button class="btn btn-sm" style="font-size:11px" onclick="detectCols();toast('Columns synced from SQL','i')">Sync columns from SQL</button>
+  </div>
+  <div class="sep"></div>
+  <div class="sec-title">Redis cache TTL</div>
+  <div class="hint h-info" style="font-size:12px">Longer TTL = faster page loads, but data takes longer to refresh. Choose based on how often your BigQuery data changes.</div>
+  <div class="ttl-grid">
+    ${TTL_OPTS.map(t => `<button class="ttl-card ${S.ttl === t.v ? 'on' : ''}" onclick="S.ttl=${t.v};render()">
+      <span class="ttl-v">${t.l}</span>
+      <span class="ttl-l">${t.s}</span>
+    </button>`).join('')}
+  </div>
+  <div class="hint h-success" style="margin-top:12px;font-size:12px">Redis key pattern: <code style="font-family:monospace;font-size:11px">${key}</code></div>`;
+}
+
+function stepReview() {
+  const tc = S.comps.includes('table') ? S.props.table : null;
+  const compName = S.title.replace(/\s+(.)/g, (_,c) => c.toUpperCase()) || 'Page';
+  const tsCode = `// pages/${slug()}/index.tsx
+// Route: ${route()}
+// Cache TTL: ${S.ttl}s
+
+import { useState } from 'react';
+import { usePageData } from '@/hooks/usePageData';
+import BreadCrumbsComponent from '@/components/BreadCrumbs';
+import Heading from '@/components/Heading';
+${S.comps.includes('search') ? `import SearchComp from '@/components/SearchComp';` : ''}
+${S.comps.includes('table') ? `import DataTable from '@/components/DataTable';` : ''}
+${S.comps.includes('pagination') ? `import Pagination from '@/components/Pagination';` : ''}
+
+export default function ${compName}Page() {
+  const { data, meta, loading } = usePageData({
+    pageId: '${slug()}',
+    limit: ${tc?.rowsPerPage || 20},
+  });
+
+  return (
+    <div>
+      <BreadCrumbsComponent
+        reqData={{ first_path: '${S.menu || 'Section'}' }}
+      />
+      <Heading reqData={{ title: '${S.title}', tag: 'h1' }} />
+      {/* Components: ${S.comps.join(', ')} */}
+    </div>
+  );
+}`;
+
+  const rows = [
+    ['Page title', S.title || '—', S.title ? 't-green' : 't-amber'],
+    ['Menu', `${S.menu || 'Not set'}${S.sub ? ' › ' + S.sub : ''}`, S.menu ? 't-green' : 't-amber'],
+    ['Components', S.comps.length ? S.comps.map(id => COMPS.find(c => c.id === id)?.name).join(', ') : 'None', S.comps.length ? 't-green' : 't-amber'],
+    ['SQL query', S.sql.trim().length > 20 ? `${S.sql.split('\n').length} lines configured` : 'Not set', S.sql.trim().length > 20 ? 't-green' : 't-amber'],
+    ['Cache TTL', (TTL_OPTS.find(t => t.v === S.ttl)?.l || '') + ` (${S.ttl}s)`, 't-blue'],
+    ['Page route', route() || '—', 't-blue'],
+  ];
+
+  return `<div class="sec-title">Review &amp; publish</div>
+  <div class="rev-wrap">
+    ${rows.map(([k,v,t]) => `<div class="rev-row">
+      <span class="rev-key">${k}</span>
+      <span class="tag ${t} rev-val">${v}</span>
+    </div>`).join('')}
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div style="font-size:12px;font-weight:700;color:var(--text2)">Generated TypeScript</div>
+    <button class="btn btn-sm" style="font-size:11px" onclick="navigator.clipboard.writeText(document.getElementById('gcode').innerText);toast('Code copied to clipboard')">Copy code</button>
+  </div>
+  <div class="code-wrap">
+    <pre id="gcode" style="white-space:pre;overflow-x:auto">${tsCode.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+  </div>
+  <div class="hint h-info" style="margin-top:14px">Clicking <strong>Publish page</strong> saves the config to BigQuery, invalidates the Redis cache, and makes this page immediately accessible to all admin employees from the sidebar.</div>`;
+}
+
+function stepSaved() {
+  return `<div class="sscreen">
+    <div class="sring">✓</div>
+    <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px">Page published!</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;max-width:340px;line-height:1.6">The page is now live and visible to all Coinpedia admin employees via the sidebar navigation.</div>
+    <div class="slug-box" style="margin-bottom:16px"><b>${route()}</b></div>
+    <div class="rev-wrap" style="width:100%;margin-bottom:20px">
+      ${[['Title',S.title],['Menu',S.menu+(S.sub?' › '+S.sub:'')],['Components',S.comps.length+' configured'],['Cache TTL',S.ttl+'s'],['Page ID',slug()]].map(([k,v]) =>
+        `<div class="rev-row"><span class="rev-key">${k}</span><span style="font-size:12px;font-weight:600;color:var(--text)">${v}</span></div>`
+      ).join('')}
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-sm" onclick="switchView('list')">View all pages</button>
+      <button class="btn btn-sm btn-primary" onclick="resetAll()">+ Create new page</button>
+    </div>
+  </div>`;
+}
+
+function renderPrev() {
+  const el = document.getElementById('preview');
+  if (!el) return;
+  const has = id => S.comps.includes(id);
+  const p = S.props;
+
+  if (!S.comps.length) {
+    el.innerHTML = `<div class="prev-empty">
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px;opacity:.5">+</div>
+      <p style="font-size:12px;line-height:1.5;color:var(--text2)">Add components from the left panel to see a live preview of your page</p>
+    </div>`;
+    return;
+  }
+
+  let h = '<div style="padding:2px">';
+
+  if (has('breadcrumbs')) {
+    const bp = p.breadcrumbs || {};
+    h += `<div class="pv-bc">
+      <a href="#">Dashboard</a><span>›</span>
+      <a href="#">${bp.first || S.menu || 'Section'}</a>
+      ${bp.second ? `<span>›</span><span>${bp.second}</span>` : ''}
+    </div>`;
+  }
+
+  if (has('heading')) h += `<div class="pv-h">${(p.heading||{}).title || S.title || 'Page Title'}</div>`;
+  if (S.desc) h += `<div class="pv-desc">${S.desc.substring(0,100)}${S.desc.length>100?'…':''}</div>`;
+
+  if (has('overview')) {
+    const op = p.overview || {};
+    const cs = (op.subCounts || 'Total,Active,Inactive').split(',').map(x => x.trim()).filter(Boolean);
+    h += `<div class="pv-stat-card">
+      <div class="pv-stat-head">
+        <span class="pv-stat-num">248</span>
+        <span class="pv-stat-name">${op.cardTitle || 'Overview'}</span>
+      </div>
+      <div class="pv-stat-row">
+        ${cs.map((c,i) => `<div class="pv-sc"><div class="pv-sn">${[248,186,62,14][i]||'—'}</div><div class="pv-sl">${c}</div></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (has('search') || has('dropdown')) {
+    h += `<div class="pv-toolbar">
+      ${has('search') ? `<div class="pv-search"><span style="opacity:.5;font-size:11px">⌕</span><span style="opacity:.4;font-size:11px">${(p.search||{}).placeholder||'Search...'}</span></div>` : ''}
+      ${has('dropdown') ? `<div class="pv-filter"><span>▾</span><span>${(p.dropdown||{}).placeholder||'Filter'}</span></div>` : ''}
+    </div>`;
+  }
+
+  if (has('table')) {
+    const tp = p.table || {};
+    const cols = (tp.cols || []).filter(c => c.visible);
+    if (tp.showSearch || tp.showFilter || tp.showExport) {
+      h += `<div class="pv-toolbar" style="margin-bottom:7px">
+        ${tp.showSearch ? `<div class="pv-search"><span style="opacity:.4;font-size:10px">⌕</span><span style="opacity:.3;font-size:10px">Search...</span></div>` : ''}
+        ${tp.showFilter ? `<div class="pv-filter">▾ Filter</div>` : ''}
+        ${tp.showExport ? `<div class="pv-filter">↓ CSV</div>` : ''}
+      </div>`;
+    }
+    h += `<div class="pv-table-wrap"><table class="pv-table"><thead><tr>`;
+    if (tp.showCheckbox) h += `<th><input type="checkbox" style="width:10px;height:10px;accent-color:#0052CC"/></th>`;
+    cols.forEach(col => { h += `<th ${col.sortable ? 'class="srt"' : ''}>${col.label}</th>`; });
+    h += `</tr></thead><tbody>`;
+    MOCK_ROWS.forEach((row, ri) => {
+      h += `<tr class="${tp.striped && ri % 2 === 1 ? 'stripe' : ''}">`;
+      if (tp.showCheckbox) h += `<td><input type="checkbox" style="width:10px;height:10px;accent-color:#0052CC"/></td>`;
+      cols.forEach(col => {
+        const val = row[col.key] ?? '—';
+        if (col.type === 'status') {
+          const bmap = {active:'sb-a',inactive:'sb-i',pending:'sb-p'};
+          h += `<td><span class="sb ${bmap[val]||'sb-i'}">${val}</span></td>`;
+        } else if (col.type === 'actions') {
+          h += `<td><span style="color:var(--text2);font-size:15px;cursor:pointer;letter-spacing:1px">⋯</span></td>`;
+        } else if (col.type === 'link') {
+          h += `<td><a href="#" style="color:#0052CC;font-size:11px;font-weight:500">${val}</a></td>`;
+        } else {
+          h += `<td>${val}</td>`;
+        }
+      });
+      h += `</tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+
+  if (has('pagination')) {
+    h += `<div class="pv-pages">
+      ${[1,2,3,'…',12].map((n,i) => `<div class="pv-pg ${i===0?'cur':''}">${n}</div>`).join('')}
+    </div>`;
+  }
+
+  if (S.menu) {
+    h += `<div class="pv-menu-tag">
+      <div class="pv-mt-label">Menu placement</div>
+      <div class="pv-mt-name">${S.menu}${S.sub ? ' › ' + S.sub : ''}</div>
+      <div class="pv-mt-route">${route()}</div>
+    </div>`;
+  }
+
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function render() {
+  renderSteps();
+  renderPalette();
+  renderCenter();
+  renderPrev();
+  renderBBar();
+}
+
+render();
+</script>
+</body>
+</html>

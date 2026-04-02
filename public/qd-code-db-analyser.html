@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QD Code &amp; Database Analyser</title>
+<style>
+/* ══ TOKENS ══════════════════════════════════════════════════ */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono","Fira Code",monospace;
+  --bg:#f9f8f6;--bg2:#ffffff;--bg3:#f1efe8;--bg4:#e8e6dd;
+  --border:#e5e3dc;--border2:#d0cec5;
+  --text:#1a1a18;--text2:#5a5955;--text3:#9a9890;
+  --blue:#185fa5;--blue-bg:#e6f1fb;
+  --green:#3b6d11;--green-bg:#eaf3de;--green-mid:#5cba47;
+  --amber:#854f0b;--amber-bg:#faeeda;
+  --red:#a32d2d;--red-bg:#fcebeb;
+  --purple:#3c3489;--purple-bg:#eeedfe;
+  --teal:#085041;--teal-bg:#e1f5ee;
+  --coral:#993c1d;--coral-bg:#faece7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;min-height:100vh}
+
+/* ══ TOPBAR ══════════════════════════════════════════════════ */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:50px;display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:50}
+.tb-pill{background:var(--text);color:var(--bg2);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;letter-spacing:.03em}
+.tb-name{font-size:13px;font-weight:600;letter-spacing:-.2px}
+.tb-div{width:1px;height:18px;background:var(--border2)}
+.tb-role{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);display:none}
+.tb-role.show{display:inline-block}
+.tb-role.admin{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-bg)}
+.tb-role.employee{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-bg)}
+.tb-space{flex:1}
+.tb-logout{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-logout.show{display:block}
+.tb-logout:hover{background:var(--bg3);color:var(--text)}
+.tb-export{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-export.show{display:block}
+.tb-export:hover{background:var(--bg3);color:var(--text)}
+
+/* ══ PAGES ═══════════════════════════════════════════════════ */
+.page{max-width:900px;margin:0 auto;padding:32px 20px 60px}
+.screen{display:none}.screen.on{display:block}
+
+/* ══ LOGIN SCREEN ════════════════════════════════════════════ */
+.login-wrap{max-width:440px;margin:60px auto 0}
+.login-header{text-align:center;margin-bottom:32px}
+.login-header h1{font-size:22px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px}
+.login-header p{font-size:12px;color:var(--text2);line-height:1.7}
+.login-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.login-card{border:1.5px solid var(--border2);border-radius:14px;padding:20px;cursor:pointer;background:var(--bg2);transition:all .15s;text-align:center}
+.login-card:hover{border-color:var(--blue);background:#f5f9ff}
+.login-card.selected{border-color:var(--blue);background:var(--blue-bg)}
+.lc-icon{font-size:28px;margin-bottom:8px;display:block}
+.lc-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.lc-sub{font-size:11px;color:var(--text2);line-height:1.5}
+
+.login-btn{width:100%;padding:11px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.login-btn:hover{opacity:.8}
+
+
+/* ══ ADMIN SCREEN ════════════════════════════════════════════ */
+.admin-header{margin-bottom:24px}
+.admin-header h2{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
+.admin-header p{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ══ PROJECT SETUP SCREEN ════════════════════════════════════ */
+.setup-screen{max-width:640px;margin:0 auto}
+.setup-steps{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.setup-step{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--text3)}
+.setup-step-num{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;background:var(--bg2)}
+.setup-step.active .setup-step-num{background:var(--blue);border-color:var(--blue);color:#fff}
+.setup-step.done .setup-step-num{background:var(--green);border-color:var(--green);color:#fff}
+.setup-step.active{color:var(--text)}
+.setup-step.done{color:var(--green)}
+.setup-step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+.setup-step-line.done{background:var(--green)}
+
+.setup-section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.setup-section-title{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.setup-section-title span{font-size:16px}
+
+.field-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field-group.full{grid-template-columns:1fr}
+@media(max-width:520px){.field-group{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--border2);border-radius:9px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--bg2)}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field textarea{resize:vertical;min-height:70px;line-height:1.6}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23888' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+/* Team member rows */
+.team-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.team-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.team-row input,.team-row select{padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.team-row input:focus,.team-row select:focus{border-color:var(--blue)}
+.team-row .remove-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;color:var(--text3);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.team-row .remove-btn:hover{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.add-member-btn{font-size:11px;padding:6px 14px;border-radius:8px;border:1px dashed var(--border2);background:transparent;cursor:pointer;color:var(--text3);font-family:var(--sans);transition:all .15s;font-weight:500}
+.add-member-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+
+/* Tech stack chips */
+.tech-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tech-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .12s;font-weight:500;user-select:none}
+.tech-chip:hover{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue)}
+.tech-chip.selected{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue);font-weight:600}
+
+/* Setup actions */
+.setup-actions{display:flex;align-items:center;gap:10px;margin-top:20px}
+.setup-next-btn{flex:1;padding:11px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.setup-next-btn:hover{opacity:.8}
+.setup-next-btn:disabled{opacity:.35;cursor:not-allowed}
+.setup-back-btn{padding:11px 16px;background:transparent;color:var(--text2);border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.setup-back-btn:hover{background:var(--bg3)}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:520px){.upload-grid{grid-template-columns:1fr}}
+.dz{border:2px dashed var(--border2);border-radius:13px;padding:28px 18px;text-align:center;cursor:pointer;position:relative;background:var(--bg2);transition:all .15s}
+.dz:hover,.dz.drag{border-color:var(--blue);background:#f5f9ff}
+.dz.done{border-style:solid;border-color:var(--green-mid);background:var(--green-bg)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-ic{font-size:28px;display:block;margin-bottom:8px}
+.dz-t{font-size:12px;font-weight:500;margin-bottom:3px}
+.dz-s{font-size:10px;color:var(--text3);line-height:1.5}
+.dz-n{font-size:10px;color:var(--green);font-weight:500;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-x{position:absolute;top:7px;right:9px;font-size:13px;background:none;border:none;cursor:pointer;color:var(--text3);z-index:2;padding:1px 3px;line-height:1}
+.dz-x:hover{color:var(--red)}
+.analyze-row{text-align:center}
+.analyze-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s;margin-bottom:8px}
+.analyze-btn:disabled{opacity:.35;cursor:not-allowed}
+.analyze-btn:hover:not(:disabled){opacity:.8}
+.analyze-hint{font-size:11px;color:var(--text3);line-height:1.7}
+
+/* ══ EMPLOYEE MODULE SELECT ══════════════════════════════════ */
+.emp-header{margin-bottom:24px}
+.emp-header h2{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
+.emp-header p{font-size:12px;color:var(--text2);line-height:1.7}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.module-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--module-color,var(--blue));opacity:.7}
+.module-card:hover{border-color:var(--module-color,var(--blue));transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.mc-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;margin-bottom:10px}
+.mc-title{font-size:14px;font-weight:600;margin-bottom:5px;letter-spacing:-.1px}
+.mc-sub{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.mc-files{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.mc-file{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.mc-cta{font-size:11px;font-weight:500;color:var(--module-color,var(--blue));display:flex;align-items:center;gap:4px}
+.mc-icon{font-size:26px;margin-bottom:10px;display:block;line-height:1}
+
+/* ══ LOADING SCREEN ══════════════════════════════════════════ */
+.loading-wrap{text-align:center;padding:70px 20px}
+.spinner{width:44px;height:44px;border:3px solid var(--border2);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-size:16px;font-weight:500;margin-bottom:6px}
+.loading-sub{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:28px}
+.steps-list{max-width:340px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);font-size:12px;color:var(--text3);transition:all .25s}
+.step.active{color:var(--text);border-color:var(--border2);background:var(--bg2)}
+.step.done{color:var(--green);border-color:#b8dca0;background:var(--green-bg)}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .25s}
+.step.active .step-dot{background:var(--blue);animation:blink .8s ease-in-out infinite}
+.step.done .step-dot{background:var(--green-mid)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.step-num{font-size:10px;font-weight:600;min-width:18px;text-align:right;color:var(--text3)}
+.step.active .step-num{color:var(--blue)}
+.step.done .step-num{color:var(--green)}
+
+/* ══ REPORT SCREEN ═══════════════════════════════════════════ */
+.report-meta{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.rm-info{flex:1;min-width:0}
+.rm-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.rm-sub{font-size:11px;color:var(--text2)}
+.rm-back{padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;font-size:11px;color:var(--text2);font-family:var(--sans);transition:all .12s}
+.rm-back:hover{background:var(--bg3);color:var(--text)}
+
+/* ══ TEMPLATE STYLES (exact match to Coinpedia guide) ════════ */
+.wrap{padding:0;font-family:var(--sans)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);font-size:11px;cursor:pointer;color:var(--text2);background:transparent;font-family:var(--sans);transition:all .15s}
+.tab.on{background:var(--text);color:var(--bg2);border-color:var(--text)}
+.sec{display:none}.sec.on{display:block}
+.card{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--bg2)}
+.card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:6px 10px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--bg3)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2);font-size:12px;vertical-align:top;line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-family:var(--mono);font-size:11px;color:var(--text);white-space:nowrap}
+.tbl tr:hover td{background:var(--bg3)}
+.badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-gray{background:var(--bg3);color:var(--text2)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.b-teal{background:var(--teal-bg);color:var(--teal)}
+.b-coral{background:var(--coral-bg);color:var(--coral)}
+code{font-family:var(--mono);font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:3px;color:var(--text)}
+.note{font-size:11px;color:var(--text2);background:var(--bg3);border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.6;border-left:3px solid var(--border2)}
+.note.warn{border-left-color:#f5a623;background:#fffbf3}
+.note.ok{border-left-color:var(--green-mid);background:var(--green-bg)}
+.note.err{border-left-color:var(--red);background:var(--red-bg)}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px}
+.flow:last-child{border-bottom:none}
+.flow-arrow{color:var(--text3);font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:500px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+.stat{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:var(--bg2)}
+.stat-n{font-size:20px;font-weight:500;line-height:1}
+.stat-l{font-size:10px;margin-top:2px;color:var(--text2)}
+
+/* ══ FOLLOW-UP PANEL ═════════════════════════════════════════ */
+.ask-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:20px}
+.ask-panel h3{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.ask-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.ask-chip{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);font-size:11px;cursor:pointer;color:var(--text2);background:transparent;transition:all .12s;font-family:var(--sans)}
+.ask-chip:hover{background:var(--text);color:var(--bg2);border-color:var(--text)}
+.ask-row{display:flex;gap:8px}
+.ask-inp{flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.ask-inp:focus{border-color:var(--blue)}
+.ask-btn{padding:8px 16px;background:var(--text);color:var(--bg2);border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.ask-btn:disabled{opacity:.35;cursor:not-allowed}
+.ask-btn:hover:not(:disabled){opacity:.8}
+.ask-ans{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
+.mini-spin{display:inline-block;width:12px;height:12px;border:1.5px solid var(--border2);border-top-color:var(--text);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:5px}
+
+/* ══ SCROLLBAR ═══════════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ══ HEALTH SCORES (Missing Thing #1) ═══════════════════════ */
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.health-card{border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+.health-card.rag-green{background:#f0fbf0;border-color:#b8dca0}
+.health-card.rag-amber{background:#fffbf0;border-color:#f5d080}
+.health-card.rag-red{background:#fff0f0;border-color:#f5b0b0}
+.health-label{font-size:10px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.health-status{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.rag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rag-green .rag-dot{background:#3b6d11}
+.rag-amber .rag-dot{background:#854f0b}
+.rag-red .rag-dot{background:#a32d2d}
+.rag-green .health-status{color:#3b6d11}
+.rag-amber .health-status{color:#854f0b}
+.rag-red .health-status{color:#a32d2d}
+
+/* ══ COPY-FIX BUTTON (Missing Thing #2) ══════════════════════ */
+.copy-fix{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text2);font-family:var(--sans);transition:all .1s;white-space:nowrap;margin-left:4px}
+.copy-fix:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.copy-fix.copied{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.tb-pm{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-pm.show{display:block}
+.tb-pm:hover{background:var(--purple-bg);color:var(--purple);border-color:var(--purple)}
+
+/* ══ PERSISTENCE TOAST (Missing Thing #3) ═══════════════════ */
+.saved-toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg2);font-size:11px;padding:8px 14px;border-radius:8px;z-index:99;opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none}
+.saved-toast.show{opacity:1;transform:translateY(0)}
+.load-prev{margin-top:12px;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;font-size:11px;color:var(--text2);font-family:var(--sans);width:100%;transition:all .15s;display:none}
+.load-prev.show{display:block}
+.load-prev:hover{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="tb-pill">QD</span>
+  <span class="tb-name">Code &amp; Database Analyser</span>
+  <div class="tb-div"></div>
+  <span class="tb-role" id="role-badge"></span>
+  <div class="tb-space"></div>
+  <button class="tb-pm" id="btn-pm" onclick="exportPMSummary()" title="Generate a 1-page client-ready project summary">PM Summary</button>
+  <button class="tb-export" id="btn-export" onclick="exportReport()">Export HTML</button>
+  <button class="tb-logout" id="btn-logout" onclick="logout()">Sign out</button>
+</div>
+<div class="saved-toast" id="saved-toast">✓ Analysis saved</div>
+
+<div class="page">
+
+<!-- ════════════════════════════════════════
+     SCREEN 1 — LOGIN
+════════════════════════════════════════ -->
+<div class="screen on" id="s-login">
+  <div class="login-wrap">
+    <div class="login-header">
+      <h1>QD Code &amp; Database Analyser</h1>
+      <p>AI-powered codebase analysis tool for the Coinpedia team.<br>Sign in as Admin or Employee to continue.</p>
+    </div>
+
+    <div class="login-cards">
+      <div class="login-card" id="lc-admin" onclick="selectRole('admin')">
+        <span class="lc-icon">🔐</span>
+        <div class="lc-title">Admin</div>
+        <div class="lc-sub">Upload codebase ZIP &amp; database schema. Run AI analysis and save reports.</div>
+      </div>
+      <div class="login-card selected" id="lc-employee" onclick="selectRole('employee')">
+        <span class="lc-icon">👤</span>
+        <div class="lc-title">Employee</div>
+        <div class="lc-sub">View saved project reports, AI chat, tasks, and work tracker.</div>
+      </div>
+    </div>
+
+    <button class="login-btn" onclick="login()">Continue →</button>
+    <button class="load-prev" id="load-prev-btn" onclick="loadPreviousAnalysis()"></button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2A — ADMIN UPLOAD
+════════════════════════════════════════ -->
+<div class="screen" id="s-admin">
+  <div class="admin-header">
+    <h2>Admin — Upload &amp; Analyse</h2>
+    <p>Upload your codebase ZIP and/or database schema. The AI agent will auto-generate a full structured guide.</p>
+  </div>
+
+  <div class="upload-grid">
+    <div class="dz" id="dz-zip"
+      ondragover="dzDg(event,'zip',1)" ondragleave="dzDg(event,'zip',0)" ondrop="dzDp(event,'zip')">
+      <button class="dz-x" id="dzx-zip" onclick="clearDz('zip',event)" style="display:none">✕</button>
+      <input type="file" accept=".zip" onchange="handleFile('zip',this.files[0])">
+      <span class="dz-ic" id="dzi-zip">📦</span>
+      <div class="dz-t">Code Repository ZIP</div>
+      <div class="dz-s">JS, HTML, JSON, PHP, SQL, TS extracted.<br>Drops to /public automatically.</div>
+      <div class="dz-n" id="dzn-zip"></div>
+    </div>
+    <div class="dz" id="dz-json"
+      ondragover="dzDg(event,'json',1)" ondragleave="dzDg(event,'json',0)" ondrop="dzDp(event,'json')">
+      <button class="dz-x" id="dzx-json" onclick="clearDz('json',event)" style="display:none">✕</button>
+      <input type="file" accept=".json" onchange="handleFile('json',this.files[0])">
+      <span class="dz-ic" id="dzi-json">🗄️</span>
+      <div class="dz-t">Upload Database</div>
+      <div class="dz-s">Any format — BigQuery JSON export,<br>MySQL dump, schema CSV, or raw SQL.</div>
+      <div class="dz-n" id="dzn-json"></div>
+    </div>
+  </div>
+
+  <div class="analyze-row">
+    <button class="analyze-btn" id="analyze-btn" onclick="goToProjectSetup()" disabled>
+      Next: Set Up Project →
+    </button>
+    <div class="analyze-hint">
+      Upload at least one file, then configure the project and assign team members before running the AI analysis.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2C — PROJECT SETUP
+════════════════════════════════════════ -->
+<div class="screen" id="s-project">
+  <div class="setup-screen">
+
+    <!-- Step indicator -->
+    <div class="setup-steps">
+      <div class="setup-step done" id="setup-step-1">
+        <div class="setup-step-num">✓</div>
+        <span>Upload Files</span>
+      </div>
+      <div class="setup-step-line done" id="step-line-1"></div>
+      <div class="setup-step active" id="setup-step-2">
+        <div class="setup-step-num">2</div>
+        <span>Project Setup</span>
+      </div>
+      <div class="setup-step-line" id="step-line-2"></div>
+      <div class="setup-step" id="setup-step-3">
+        <div class="setup-step-num">3</div>
+        <span>AI Analysis</span>
+      </div>
+    </div>
+
+    <!-- Project Info -->
+    <div class="setup-section">
+      <div class="setup-section-title"><span>🗂️</span> Project Information</div>
+      <div class="field-group full">
+        <div class="field">
+          <label>Project Name *</label>
+          <input type="text" id="proj-name" placeholder="e.g. Community Manager Panel" oninput="validateSetup()">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>Project Type</label>
+          <select id="proj-type">
+            <option value="">Select type…</option>
+            <option value="web_app">Web Application</option>
+            <option value="api">API / Backend</option>
+            <option value="mobile">Mobile App</option>
+            <option value="dashboard">Dashboard / Admin Panel</option>
+            <option value="cms">CMS / Platform</option>
+            <option value="data_pipeline">Data Pipeline</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Environment</label>
+          <select id="proj-env">
+            <option value="production">Production</option>
+            <option value="staging">Staging</option>
+            <option value="development">Development</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>Repository URL</label>
+          <input type="text" id="proj-repo" placeholder="https://bitbucket.org/ultimezdev/…">
+        </div>
+        <div class="field">
+          <label>Live URL</label>
+          <input type="text" id="proj-url" placeholder="https://c-sable-two.vercel.app">
+        </div>
+      </div>
+      <div class="field-group full">
+        <div class="field">
+          <label>Description</label>
+          <textarea id="proj-desc" placeholder="Brief description of what this project does and who uses it…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="setup-section">
+      <div class="setup-section-title"><span>⚙️</span> Tech Stack <span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">Select all that apply</span></div>
+      <div class="tech-chips" id="tech-chips">
+        <span class="tech-chip" onclick="toggleTech(this)">PHP</span>
+        <span class="tech-chip" onclick="toggleTech(this)">CodeIgniter 3</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Node.js</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Next.js</span>
+        <span class="tech-chip" onclick="toggleTech(this)">React</span>
+        <span class="tech-chip" onclick="toggleTech(this)">TypeScript</span>
+        <span class="tech-chip" onclick="toggleTech(this)">JavaScript</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Python</span>
+        <span class="tech-chip" onclick="toggleTech(this)">MySQL</span>
+        <span class="tech-chip" onclick="toggleTech(this)">BigQuery</span>
+        <span class="tech-chip" onclick="toggleTech(this)">MongoDB</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Redis</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Vercel</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Datastream</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Anthropic API</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Gemini</span>
+        <span class="tech-chip" onclick="toggleTech(this)">WordPress</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Apache</span>
+        <span class="tech-chip" onclick="toggleTech(this)">Docker</span>
+      </div>
+    </div>
+
+    <!-- Team Members -->
+    <div class="setup-section">
+      <div class="setup-section-title"><span>👥</span> Assign Team Members</div>
+      <div class="team-list" id="team-list">
+        <!-- rows added dynamically -->
+      </div>
+      <button class="add-member-btn" onclick="addTeamRow()">+ Add Team Member</button>
+    </div>
+
+    <!-- Analysis Focus -->
+    <div class="setup-section">
+      <div class="setup-section-title"><span>🎯</span> Analysis Focus</div>
+      <div class="field-group full">
+        <div class="field">
+          <label>What should the AI focus on?</label>
+          <textarea id="proj-focus" placeholder="e.g. Focus on security issues, Redis caching, and database relationship patterns. The team is onboarding two new developers next week." style="min-height:60px"></textarea>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>Priority</label>
+          <select id="proj-priority">
+            <option value="security">Security First</option>
+            <option value="performance">Performance</option>
+            <option value="onboarding">New Developer Onboarding</option>
+            <option value="refactor">Refactor Planning</option>
+            <option value="full">Full Audit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Analysis Depth</label>
+          <select id="proj-depth">
+            <option value="standard">Standard (Fast)</option>
+            <option value="deep">Deep (Thorough)</option>
+            <option value="security_only">Security Only</option>
+            <option value="db_only">Database Only</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="setup-actions">
+      <button class="setup-back-btn" onclick="backToUpload()">← Back</button>
+      <button class="setup-next-btn" id="setup-go-btn" onclick="startProjectAnalysis()" disabled>
+        ✦ Run AI Analysis
+      </button>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px" id="setup-summary-line"></div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2B — EMPLOYEE MODULES
+════════════════════════════════════════ -->
+<div class="screen" id="s-modules">
+  <div class="emp-header">
+    <h2>Select a Project / Module</h2>
+    <p>Choose any module below. The AI agent will analyse its full source code and generate a structured reference guide — Architecture, API flows, Database schema, Security audit, and File Structure.</p>
+  </div>
+  <div class="modules-grid" id="modules-grid"></div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 3 — LOADING
+════════════════════════════════════════ -->
+<div class="screen" id="s-loading">
+  <div class="loading-wrap">
+    <div class="spinner"></div>
+    <div class="loading-title" id="loading-title">Preparing analysis…</div>
+    <div class="loading-sub" id="loading-sub">The AI agent is reading the source code and generating your guide.</div>
+    <div class="steps-list">
+      <div class="step active" id="step-1">
+        <span class="step-num">1</span>
+        <span class="step-dot"></span>
+        <span id="step-1-lbl">Extracting files &amp; schema</span>
+      </div>
+      <div class="step" id="step-2">
+        <span class="step-num">2</span>
+        <span class="step-dot"></span>
+        <span id="step-2-lbl">Building context for AI</span>
+      </div>
+      <div class="step" id="step-3">
+        <span class="step-num">3</span>
+        <span class="step-dot"></span>
+        <span id="step-3-lbl">AI analysing architecture</span>
+      </div>
+      <div class="step" id="step-4">
+        <span class="step-num">4</span>
+        <span class="step-dot"></span>
+        <span id="step-4-lbl">Generating structured report</span>
+      </div>
+      <div class="step" id="step-5">
+        <span class="step-num">5</span>
+        <span class="step-dot"></span>
+        <span id="step-5-lbl">Rendering output</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 4 — REPORT
+════════════════════════════════════════ -->
+<div class="screen" id="s-report">
+  <div class="report-meta">
+    <div class="rm-info">
+      <div class="rm-title" id="rm-title">Analysis Complete</div>
+      <div class="rm-sub" id="rm-sub">AI-generated structured guide</div>
+    </div>
+    <button class="rm-back" onclick="goBack()">← Back</button>
+  </div>
+
+  <div id="report-out"></div>
+
+  <div class="ask-panel">
+    <h3>Ask a follow-up question</h3>
+    <div class="ask-chips" id="ask-chips"></div>
+    <div class="ask-row">
+      <input class="ask-inp" id="ask-inp" type="text"
+        placeholder="Ask anything about this module…"
+        onkeydown="if(event.key==='Enter')askQ()">
+      <button class="ask-btn" id="ask-btn" onclick="askQ()">Ask →</button>
+    </div>
+    <div class="ask-ans" id="ask-ans"></div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" onerror="window.JSZip=function(){this.loadAsync=()=>Promise.reject('JSZip not available')};"></script>
+<script>
+window.onerror = function(msg, src, line) {
+  // Silently catch cross-origin CDN errors in preview environments
+  if (src && src.includes('cdnjs')) return true;
+  return false;
+};
+/* ════ KEYS ══════════════════════════════════════════════════ */
+// Access keys removed — open access
+
+/* ════ MODULES (pre-baked from c-main-3 codebase) ═══════════ */
+const MODULES = [
+  {
+    id: 'rag-chatbot',
+    title: 'RAG Chatbot',
+    badge: 'Module 1',
+    color: '#185fa5',
+    badgeClass: 'b-blue',
+    sub: 'AI-powered crypto assistant using BigQuery vector search + Gemini. Answers user questions from articles, companies, and FAQs.',
+    files: ['api/chat.js', 'public/index.html', 'public/embed-widget.html'],
+    stats: { 'API files': 1, 'HTML pages': 2, 'BQ tables': 5, 'AI models': 2 },
+    context: `=== MODULE: RAG Chatbot ===
+Project: Coinpedia AI Platform (c-main-3, Vercel Node.js)
+BigQuery project: for-ga4-bitquery-new
+
+--- api/chat.js ---
+// RAG Chatbot v3.3 — qd_cp_app_events + cp_wp_bigquery architecture
+const PROJECT = 'for-ga4-bitquery-new';
+const DS_WP = 'cp_wp_bigquery';       // articles, embedding_model, gemini_model
+const DS_APP = 'qd_cp_app_events';    // companies, FAQs, chat_logs
+const LOCATION = 'us-central1';
+
+// Tables
+const TBL_ARTICLES_EMBED = PROJECT+'.'+DS_WP+'._articles_embedded';
+const TBL_COMPANY_EMBED  = PROJECT+'.'+DS_APP+'.qd_company_embedded';
+const TBL_FAQ_EMBED      = PROJECT+'.'+DS_APP+'.qd_faq_embedded';
+const TBL_COMPANY_RAW    = PROJECT+'.'+DS_APP+'.qd_company_content';
+const EMBED_MODEL        = PROJECT+'.'+DS_WP+'.embedding_model';
+const GEMINI_MODEL       = PROJECT+'.'+DS_WP+'.gemini_model';
+const LOGS_TABLE         = PROJECT+'.'+DS_APP+'.qd_chat_logs';
+
+// Flow:
+// 1. POST /api/chat { message: "user question" }
+// 2. Validate: message required, max 1000 chars
+// 3. ensureLogsTable(bigquery) — CREATE TABLE IF NOT EXISTS qd_chat_logs
+// 4. Promise.allSettled([searchArticles(), searchCompanies()]) — parallel search
+// 5. searchArticles: VECTOR_SEARCH on _articles_embedded, top_k=5, ML.GENERATE_EMBEDDING
+// 6. searchCompanies: VECTOR_SEARCH on qd_company_embedded + qd_faq_embedded + keyword fallback on qd_company_content
+//    — union all, deduplicate by name, ORDER BY distance LIMIT 8
+// 7. Build context string from article + company results
+// 8. generateAnswer: ML.GENERATE_TEXT(gemini_model, prompt+context+question, max_output_tokens=1024, temp=0.2)
+// 9. Log Q&A non-blocking to qd_chat_logs (INSERT with id, question, answer, response_time, sources_*)
+// 10. Return { answer, responseTime, sources: { articles, directory } }
+
+// Auth: none (public endpoint)
+// CORS: Access-Control-Allow-Origin: *
+
+--- public/index.html ---
+// Main chatbot UI at https://c-sable-two.vercel.app/
+// Title: "CoinpediaAI — Crypto Assistant"
+// Calls POST /api/chat with { message }
+// Shows typing indicator, renders markdown response
+// Displays source counts (articles / directory)
+// Mobile responsive, clean card UI
+
+--- public/embed-widget.html ---
+// Embeddable iframe version for coinpedia.org pages
+// Minimal UI, no navigation header
+// Same /api/chat endpoint
+// Floating widget design for sidebar embedding
+// URL: /embed-widget.html
+
+--- Infrastructure ---
+// No auth required for /api/chat (public-facing)
+// BigQuery ML handles both embedding and text generation
+// No separate OpenAI/Gemini API key needed — all via BQ ML remote models
+// Logs every Q&A to qd_chat_logs for analytics
+// Input validation: message required, max 1000 chars, string check`
+  },
+  {
+    id: 'reports-dashboard',
+    title: 'Reports Dashboard',
+    badge: 'Module 2',
+    color: '#854f0b',
+    badgeClass: 'b-amber',
+    sub: 'Internal BI tool with 84 saved SQL reports across 12 categories. Redis caching, team status tracking, SQL editor, and 5-step Page Builder.',
+    files: ['api/overview.js', 'api/reports.js', 'api/run-report.js', 'api/report.js', 'api/status.js'],
+    stats: { 'API files': 5, 'HTML pages': 7, 'BQ queries': 11, 'Report TTLs': 11 },
+    context: `=== MODULE: Reports Dashboard ===
+Project: Coinpedia AI Platform (c-main-3, Vercel Node.js)
+BigQuery project: for-ga4-bitquery-new
+
+--- api/overview.js ---
+// GET /api/overview — all platform KPIs in one call
+// Auth: none (internal, IP-restricted via Vercel)
+// Cache: Upstash Redis key "overview:v2", TTL 1 hour
+// Runs 11 BigQuery queries in parallel via Promise.allSettled:
+//   companies (cln_company_lists) — count, active, scores, regions, growth
+//   professionals (cln_users) — count, approved, pro_verified, scores
+//   events (cln_events) — total, upcoming, past
+//   courses (cln_courses) — total, published
+//   chat_logs (qd_chat_logs) — query volume, top questions
+//   ...and 6 more
+// Datasets: app_events_mongodb (US), qd_cp_app_events (us-central1), cp_wp_bigquery (us-central1)
+// Returns: { companies:{}, professionals:{}, events:{}, ... cached:bool, cachedAt }
+// Upstash Redis via REST API (no npm) — fetch() to UPSTASH_REDIS_REST_URL
+
+--- api/reports.js ---
+// GET/POST/DELETE /api/reports — CRUD for saved reports
+// Auth: Bearer ADMIN_API_KEY (write) | EMPLOYEE_API_KEY (read)
+// Storage: BigQuery table app_events_mongodb._dashboard_reports
+// Schema: id, name, description, sql_query, category, created_by, created_at, sort_order, is_active
+// GET: SELECT all active reports ORDER BY sort_order ASC, created_at DESC
+// POST: MERGE upsert by id (create or update)
+// DELETE: soft delete — UPDATE is_active=FALSE
+// SQL safety: blocks DROP, DELETE, TRUNCATE, ALTER, GRANT keywords
+// Auto-creates table if missing (CREATE TABLE IF NOT EXISTS)
+
+--- api/run-report.js ---
+// POST /api/run-report { reportId, limit, fresh }
+// Auth: Bearer ADMIN_API_KEY or EMPLOYEE_API_KEY
+// 1. Check Redis cache (key: "report:{id}:{limit}") unless fresh=true
+// 2. Fetch SQL from _dashboard_reports WHERE id=@id AND is_active=TRUE
+// 3. detectLocation(sql): cp_wp_bigquery → us-central1, matomo_export → europe-west3, else US
+// 4. Execute SQL in BigQuery (maximumBytesBilled: 1GB safety limit)
+// 5. Cache result with TTL by category:
+//    Companies/Courses/GSC: 21600s (6h), Fact Check/Cross-Dataset: 14400s (4h)
+//    GA4: 10800s (3h), Performance/Clarity: 43200s (12h), Chat: 3600s (1h)
+// Returns: { success, reportName, columns, rows, rowCount, duration, cached, cacheAge }
+
+--- api/report.js ---
+// POST /api/report { sql, location? } — raw SQL executor for SQL Editor page
+// Auth: Bearer ADMIN_API_KEY only
+// detectLocation from SQL content
+// Returns: { columns, rows, rowCount, duration }
+// Used by: public/report.html (developer SQL editor)
+
+--- api/status.js ---
+// GET/POST /api/status — employee status tracking
+// Schema: _dashboard_status (id, report_id, employee_name, action, expected_outcome, status, notes, created_at)
+// POST: log an action (who did what on which report)
+// GET: return recent status entries
+// Used for team accountability on report runs
+
+--- HTML Pages ---
+// dashboard.html — main team dashboard, lists all reports by category, shows Redis cache status
+// overview.html — executive KPI page, calls /api/overview, shows stat cards
+// report.html — SQL editor (admin only), raw BigQuery SQL execution
+// page_builder_v3.html — 5-step wizard: Page Info → Menu → Build → Query → Publish
+//   Saves page configs as JSON in admin_config.page_builder_configs via BigQuery MERGE
+//   Cache key format: cp:admin:{pageId}:{page}:{limit}:{search}:{status}
+// page_builder_editor_v2.html — edit existing page builder configs
+// dashboard-admin.html — enrichment pipeline stats for admin
+// admin.html — older general admin panel (pre-page-builder)
+
+--- Infrastructure ---
+// REDIS_URL: UPSTASH_REDIS_REST_URL env var
+// REDIS_TOKEN: UPSTASH_REDIS_REST_TOKEN env var
+// No @upstash/redis npm — pure fetch() REST API calls
+// 84 reports across 12 categories stored in BigQuery`
+  },
+  {
+    id: 'companies-ai-analyst',
+    title: 'Companies AI Analyst',
+    badge: 'Module 3',
+    color: '#3c3489',
+    badgeClass: 'b-purple',
+    sub: 'Full AI enrichment pipeline: scrapes Wikipedia + company websites → Gemini extracts structured fields → human review → merge to live database.',
+    files: ['api/agent.js', 'api/agent-companies.js', 'api/agent-company-detail.js', 'api/agent-queue.js', 'api/agent-review.js', 'api/agent-merge.js', 'lib/fetcher.js'],
+    stats: { 'API files': 6, 'HTML pages': 3, 'Sections': 5, 'BQ tables': 4 },
+    context: `=== MODULE: Companies AI Analyst ===
+Project: Coinpedia AI Platform (c-main-3, Vercel Node.js)
+BigQuery project: for-ga4-bitquery-new
+
+--- api/agent.js (v3) ---
+// POST /api/agent { company_id, sections?, dry_run? }
+// Auth: Bearer ADMIN_API_KEY (coinpedia-admin-2026)
+// maxDuration: 60s (configured in vercel.json)
+// Tables:
+//   COMPANY_TABLE = qd_cp_app_events.main_db_cln_company_lists
+//   STAGING_TABLE = qd_cp_app_events.Companies_Analyst_AGENT
+//   GEMINI_MODEL  = cp_wp_bigquery.gemini_model
+// Flow:
+//   1. fetchCompany(bq, company_id) — SELECT from main_db_cln_company_lists
+//   2. fetchWebContent(company) — calls lib/fetcher.js (Wikipedia + website)
+//   3. buildContext(web) — concat Wikipedia + website text, max 10000 chars
+//   4. Loop sections ['about','details','funding','team','products']:
+//      extractSection(bq, sec, company, web, context, runId)
+//      → ML.GENERATE_TEXT(gemini_model, structured prompt per section)
+//      → parse Gemini response as JSON array of { field_name, suggested_value }
+//   5. INSERT rows into Companies_Analyst_AGENT (DML, NOT streaming — Datastream restriction)
+//   Returns: { success, run_id, company_name, sections_run, rows_staged, content_chars, duration }
+
+--- lib/fetcher.js ---
+// fetchAllContent(company): runs Wikipedia + website fetch in parallel (Promise.allSettled)
+// fetchWikipedia(name): Wikipedia REST API /page/summary/{title}, 12s timeout, AbortController
+//   → tries exact name, then 5 variations: "(company)", "(cryptocurrency)", "(exchange)", no "foundation", first word
+//   → skips disambiguation pages, requires extract > 50 chars
+// fetchWebsite(url): tries paths ['', '/about', '/about-us', '/company', '/en/about'], 12s timeout
+//   → stripHTML: removes script/style/nav/footer/header/svg tags, decodes HTML entities
+//   → returns first path with > 300 chars, max 6000 chars
+// buildContextText: joins Wikipedia + website sections, max 10000 chars
+
+--- api/agent-companies.js ---
+// GET /api/agent-companies?page=1&limit=50&search=binance&sort=priority
+// Auth: Admin or Employee key
+// Queries main_db_cln_company_lists (stored as JSON in BigQuery via Datastream)
+// JSON_VALUE(data,'$.company_name') pattern for field extraction
+// Joins with Companies_Analyst_AGENT for enrichment status
+// Calculates: missing_fields array, missing_count, enrichment_priority score
+// Sort options: priority | score | views | name
+// Returns: { companies:[], total, page, pages }
+
+--- api/agent-company-detail.js ---
+// GET /api/agent-company-detail?company_id=1291
+// Step 1: coQuery — main record + 3 JOINs
+// Step 2: 9 parallel BigQuery queries (Promise.allSettled):
+//   team members, funding rounds, products, social links,
+//   enrichment history, SEO data, view stats, events, courses
+// Total: 10 queries per detail load
+// Returns: complete company JSON for 6-tab detail panel
+
+--- api/agent-queue.js ---
+// GET /api/agent-queue?section=about&status=pending&company_id=X&limit=100&group_by=company
+// Auth: Admin or Employee key
+// Queries Companies_Analyst_AGENT staging table
+// Supports comma-separated statuses: status=pending,approved
+// group_by: company | section | run
+// Returns: { items:[], stats:{ pending, approved, rejected, merged } }
+
+--- api/agent-review.js ---
+// POST /api/agent-review
+// Auth: Admin or Employee key
+// Actions:
+//   approve — set status='approved' on specific row
+//   reject  — set status='rejected', log reason
+//   edit    — update final_value before approval
+//   bulk_approve / bulk_reject — UPDATE WHERE run_id or company_id
+//   reset   — set status='pending' again
+// Logs: reviewer_name, reviewed_at timestamp
+
+--- api/agent-merge.js ---
+// POST /api/agent-merge { company_id?, run_id?, dry_run? }
+// Auth: Bearer ADMIN_API_KEY only
+// Reads approved rows from Companies_Analyst_AGENT
+// Maps field_name → target table + column:
+//   about.* → cln_company_lists
+//   team.*  → cln_company_employees
+//   funding.* → cln_funding_investment_lists
+//   products.* → cln_company_products
+// dry_run=true: returns preview without writing
+// DML UPDATE statements (not streaming — Datastream restriction)
+
+--- HTML Pages ---
+// companies.html — main company table, DQ squares, expandable rows, 6-tab detail panel
+// agent-review.html — dedicated review queue, approve/reject/edit per field
+// dashboard-admin.html — enrichment pipeline stats, run history, merge status
+
+--- The 5 enrichment sections ---
+// about: company description, tagline, one-liner, founded_year
+// details: launch_date, hq_location, valuation, company_type, employee_count
+// funding: total_raised, rounds (series, amount, date, investors)
+// team: members (name, title, linkedin)
+// products: name, description, url`
+  },
+  {
+    id: 'file-architecture',
+    title: 'File Architecture',
+    badge: 'Full Project',
+    color: '#085041',
+    badgeClass: 'b-teal',
+    icon: '🗂️',
+    sub: 'Complete file & folder structure of the c-main-3 platform. Every file explained — purpose, dependencies, who calls what, and how it all connects.',
+    files: ['vercel.json', 'package.json', 'api/ (14 files)', 'public/ (13 pages)', 'lib/fetcher.js'],
+    stats: { 'Total files': 30, 'API routes': 14, 'HTML pages': 13, 'Lib utils': 1 },
+    context: `=== FILE ARCHITECTURE: c-main-3 Coinpedia AI Platform ===
+Hosting: Vercel (Node.js serverless)
+Repo: ultimezdev/coinpedia, branch: staging
+URL: https://c-sable-two.vercel.app
+
+=== ROOT FILES ===
+vercel.json         — Route config: maps /api/* to functions, catch-all → /public/$1, security headers (HSTS, X-Frame, CSP), agent.js maxDuration=60s
+package.json        — name: coinpedia-rag-chatbot v2.0.0, single dependency: @google-cloud/bigquery ^7.9.0
+gitignore           — Standard node ignores
+
+=== api/ — 14 Serverless Functions ===
+chat.js             → POST /api/chat         — RAG chatbot endpoint (public). Embeds question → VECTOR_SEARCH → Gemini answer → logs to qd_chat_logs
+overview.js         → GET  /api/overview      — 11 parallel BigQuery queries, Redis-cached 1h under key "overview:v2"
+report.js           → POST /api/report        — Raw SQL executor for SQL Editor page (admin only)
+reports.js          → GET/POST/DELETE /api/reports — CRUD for saved reports stored in _dashboard_reports BigQuery table
+run-report.js       → POST /api/run-report    — Execute saved report by ID, Redis-cached with category TTLs (1h–12h)
+status.js           → GET/POST /api/status    — Employee action logging to _dashboard_status BigQuery table
+health.js           → GET  /api/health        — Returns {status:"ok", timestamp}. Used by Vercel uptime monitoring
+debug-table.js      → GET  /api/debug-table   — ONE-TIME debug util. Comment says "DELETE THIS FILE after use"
+agent.js            → POST /api/agent         — Companies AI enrichment: fetch Wikipedia+website → Gemini extraction → stage in Companies_Analyst_AGENT (maxDuration:60s)
+agent-companies.js  → GET  /api/agent-companies — Paginated company list with DQ scores and enrichment status
+agent-company-detail.js → GET /api/agent-company-detail — Full company detail: 1 main query + 9 parallel BQ queries = 10 total
+agent-queue.js      → GET  /api/agent-queue   — Pending AI review items from staging table, filterable by section/status
+agent-review.js     → POST /api/agent-review  — Human review actions: approve/reject/edit/bulk_approve/bulk_reject/reset
+agent-merge.js      → POST /api/agent-merge   — Merges approved rows from staging into live company_lists table (supports dry_run)
+
+=== lib/ — 1 Utility ===
+fetcher.js          — Used by agent.js only. fetchAllContent(): parallel Wikipedia API + website scrape.
+                      fetchWikipedia(name): REST API v1/page/summary, 12s timeout, 5 name variations fallback
+                      fetchWebsite(url): tries /, /about, /about-us, /company, /en/about — strips HTML, returns 6000 chars
+                      buildContextText(): joins Wikipedia + website, max 10000 chars
+
+=== public/ — 13 Static HTML Pages ===
+
+MODULE 1 — RAG Chatbot (2 pages):
+index.html          → /                       — CoinpediaAI chat UI. Calls POST /api/chat. Public-facing.
+embed-widget.html   → /embed-widget.html      — Iframe-embeddable chatbot for coinpedia.org sidebars
+
+MODULE 2 — Reports Dashboard (7 pages):
+dashboard.html      → /dashboard.html         — Main team dashboard. Lists all 84 saved reports by category.
+overview.html       → /overview.html          — Executive KPI page. Calls GET /api/overview for all platform stats.
+report.html         → /report.html            — SQL Editor (admin). Calls POST /api/report with raw SQL.
+page_builder_v3.html → /page_builder_v3.html  — 5-step wizard: Page Info → Menu → Build → Query → Publish
+page_builder_editor_v2.html → /page_builder_editor_v2.html — Edit existing page builder configs
+dashboard-admin.html → /dashboard-admin.html  — AI Analyst pipeline stats: run history, merge status, agent queue
+admin.html          → /admin.html             — Older general admin panel (pre-page-builder, legacy)
+
+MODULE 3 — Companies AI Analyst (3 pages):
+companies.html      → /companies.html         — Main company table: DQ squares, enrichment status, expandable 6-tab detail panel
+agent-review.html   → /agent-review.html      — Human review queue: approve/reject/edit each AI-staged field
+Employees-Ultimez.html → /Employees-Ultimez.html — Team directory for Ultimez employees
+
+DOCS / REFERENCE (1 page):
+app_understanding.html → /app_understanding.html — MongoDB schema docs, collection relationships, platform architecture reference
+community_manager_master_reference.html → /community_manager_master_reference.html — CodeIgniter PHP community manager full reference guide
+
+=== public/2/ — Legacy V2 (can be deleted) ===
+admin.html, dashboard.html, in.html — Old versions, no longer used
+reports.js, run-report.js            — Old client-side JS, superseded by current API
+vercel.json                          — Old routing config for v2 subfolder
+
+=== ENVIRONMENT VARIABLES REQUIRED ===
+GOOGLE_SERVICE_ACCOUNT_JSON  — GCP service account JSON (stringified). Used by every API file.
+UPSTASH_REDIS_REST_URL        — Upstash Redis REST endpoint. Used by overview.js and run-report.js.
+UPSTASH_REDIS_REST_TOKEN      — Upstash Redis auth token.
+ADMIN_API_KEY                 — Default: "coinpedia-admin-2026". Guards write operations.
+EMPLOYEE_API_KEY              — Default: "coinpedia-team-2026". Guards read operations.
+ANTHROPIC_API_KEY             — Claude API key. Used by api/ai-proxy.js for QD Analyser.
+
+=== BIGQUERY DATASETS ===
+for-ga4-bitquery-new (GCP project)
+├── app_events_mongodb    [US]           — MongoDB Datastream sync. Main platform data.
+├── qd_cp_app_events      [us-central1]  — Companies, FAQs, chat_logs, vector embeddings
+├── cp_wp_bigquery        [us-central1]  — WordPress articles, Gemini ML models, embedding model
+├── matomo_export         [europe-west3] — Matomo analytics data
+└── qd_ul_ultimez_team    [us-central1]  — Community manager tables, Ultimez team data
+
+=== KEY DEPENDENCIES BETWEEN FILES ===
+agent.js         → imports lib/fetcher.js (fetchAllContent, buildContextText)
+agent.js         → writes to: Companies_Analyst_AGENT (staging table)
+agent-merge.js   → reads from: Companies_Analyst_AGENT (approved rows)
+agent-merge.js   → writes to: cln_company_lists, cln_company_employees, cln_funding_investment_lists, cln_company_products
+chat.js          → reads from: _articles_embedded, qd_company_embedded, qd_faq_embedded, qd_company_content
+chat.js          → writes to: qd_chat_logs
+overview.js      → reads from: cln_company_lists, cln_users, + 9 other tables
+run-report.js    → reads from: _dashboard_reports (gets SQL), then executes it
+reports.js       → writes to: _dashboard_reports (stores SQL queries)
+status.js        → writes to: _dashboard_status
+
+=== AUTH PATTERN ===
+Public:     /api/chat, /api/health — no auth required
+Employee:   /api/reports (GET), /api/run-report, /api/agent-queue, /api/agent-review, /api/status — EMPLOYEE_API_KEY or ADMIN_API_KEY
+Admin only: /api/reports (POST/DELETE), /api/agent, /api/agent-merge, /api/report — ADMIN_API_KEY only`
+  }
+];
+
+/* ════ STATE ═════════════════════════════════════════════════ */
+const S = { role: null, zip: null, schema: null, mysql: null, module: null, history: [], project: null };
+const MAX_TOTAL = 70000, MAX_FILE = 8000, MAX_SCHEMA = 14000;
+const CODE = /\.(js|ts|jsx|tsx|html|css|json|md|txt|py|php|sql|yaml|yml)$/i;
+const SKIP = /node_modules|\.git|__MACOSX|\.DS_Store|package-lock|yarn\.lock/i;
+
+/* ════ LOGIN ═════════════════════════════════════════════════ */
+function selectRole(r) {
+  S.role = r;
+  document.getElementById('lc-admin').classList.toggle('selected', r === 'admin');
+  document.getElementById('lc-employee').classList.toggle('selected', r === 'employee');
+
+}
+document.addEventListener('DOMContentLoaded', function() { selectRole('employee'); checkPreviousSave(); });
+
+function login() {
+  const role = S.role || 'employee';
+  document.getElementById('role-badge').textContent = role === 'admin' ? '🔐 Admin' : '👤 Employee';
+  document.getElementById('role-badge').className = 'tb-role show ' + role;
+  document.getElementById('btn-logout').classList.add('show');
+  if (role === 'admin') {
+    showScreen('s-admin');
+  } else {
+    // Employee → go to Saved Projects List
+    window.location.href = '/projects.html';
+  }
+}
+
+function logout() {
+  S.role = null; S.zip = null; S.schema = null; S.mysql = null; S.module = null; S.history = []; S.project = null;
+  document.getElementById('role-badge').className = 'tb-role';
+  document.getElementById('btn-logout').classList.remove('show');
+  document.getElementById('btn-export').classList.remove('show');
+  document.getElementById('btn-pm').classList.remove('show');
+  document.getElementById('report-out').innerHTML = '';
+  document.getElementById('ask-ans').style.display = 'none';
+  resetDropzones();
+  clearSavedAnalysis();  // ← MISSING THING #3: clear on logout
+  checkPreviousSave();   // ← re-check (will hide button since cleared)
+  showScreen('s-login');
+}
+
+/* Check for saved analysis on page load — show Load Previous button */
+function checkPreviousSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const btn = document.getElementById('load-prev-btn');
+    if (!btn) return;
+    if (raw) {
+      const { title, savedAt } = JSON.parse(raw);
+      btn.textContent = '↩ Load previous: ' + title.replace(' — Analysis Complete','') + ' (' + savedAt + ')';
+      btn.classList.add('show');
+    } else {
+      btn.classList.remove('show');
+    }
+  } catch(_) {}
+}
+
+// Init handled above
+
+function goBack() {
+  document.getElementById('btn-export').classList.remove('show');
+  document.getElementById('btn-pm').classList.remove('show');
+  S.history = [];
+  document.getElementById('ask-ans').style.display = 'none';
+  document.getElementById('ask-inp').value = '';
+  if (S.role === 'admin') showScreen('s-admin');
+  else window.location.href = '/projects.html';
+}
+
+/* ════ PROJECT SETUP ════════════════════════════════════════ */
+const TEAM_ROLES = ['Developer','Lead Developer','Tech Lead','Backend Dev','Frontend Dev','Full-Stack Dev','DevOps','QA Engineer','Project Manager','Designer'];
+
+function goToProjectSetup() {
+  // Pre-fill project name from upload summary
+  const parts = [];
+  if (S.zip)    parts.push(S.zip.readFiles + ' files');
+  if (S.schema) parts.push(S.schema.summary);
+  const summaryLine = document.getElementById('setup-summary-line');
+  if (summaryLine) summaryLine.textContent = 'Uploaded: ' + (parts.join(' + ') || 'No files');
+
+  // Add first team row if list is empty
+  const list = document.getElementById('team-list');
+  if (list && list.children.length === 0) addTeamRow();
+
+  showScreen('s-project');
+  validateSetup();
+}
+
+function backToUpload() {
+  showScreen('s-admin');
+}
+
+function addTeamRow() {
+  const list = document.getElementById('team-list');
+  const idx  = list.children.length;
+  const row  = document.createElement('div');
+  row.className = 'team-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Full name" id="member-name-${idx}" oninput="validateSetup()">
+    <select id="member-role-${idx}">
+      ${TEAM_ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}
+    </select>
+    <button class="remove-btn" onclick="this.parentElement.remove(); validateSetup()" title="Remove">✕</button>`;
+  list.appendChild(row);
+}
+
+function toggleTech(chip) {
+  chip.classList.toggle('selected');
+}
+
+function validateSetup() {
+  const name = document.getElementById('proj-name')?.value?.trim();
+  const btn  = document.getElementById('setup-go-btn');
+  if (btn) btn.disabled = !name;
+
+  // Update summary line
+  const parts = [];
+  if (S.zip)    parts.push('📦 ' + S.zip.readFiles + ' code files');
+  if (S.schema) parts.push('🗄️ ' + S.schema.summary);
+  if (S.mysql)  parts.push('🐬 ' + S.mysql.summary);
+  const line = document.getElementById('setup-summary-line');
+  if (line) line.textContent = parts.length ? 'Analysing: ' + parts.join(' + ') : '';
+}
+
+function getProjectMeta() {
+  // Collect all project setup fields
+  const teamRows = document.getElementById('team-list')?.children || [];
+  const team = [];
+  for (const row of teamRows) {
+    const nameEl = row.querySelector('input[type="text"]');
+    const roleEl = row.querySelector('select');
+    const name   = nameEl?.value?.trim();
+    const role   = roleEl?.value;
+    if (name) team.push({ name, role });
+  }
+
+  const selectedTech = [...document.querySelectorAll('#tech-chips .tech-chip.selected')]
+    .map(c => c.textContent.trim());
+
+  return {
+    project_name:  document.getElementById('proj-name')?.value?.trim() || 'Unnamed Project',
+    project_type:  document.getElementById('proj-type')?.value || '',
+    environment:   document.getElementById('proj-env')?.value || 'production',
+    repo_url:      document.getElementById('proj-repo')?.value?.trim() || '',
+    live_url:      document.getElementById('proj-url')?.value?.trim() || '',
+    description:   document.getElementById('proj-desc')?.value?.trim() || '',
+    tech_stack:    selectedTech,
+    team,
+    analysis_focus:    document.getElementById('proj-focus')?.value?.trim() || '',
+    analysis_priority: document.getElementById('proj-priority')?.value || 'full',
+    analysis_depth:    document.getElementById('proj-depth')?.value || 'standard',
+    created_at:    new Date().toISOString()
+  };
+}
+
+async function startProjectAnalysis() {
+  S.project = getProjectMeta();
+
+  // BigQuery save happens AFTER analysis (saves everything in one shot)
+
+  const title = S.project.project_name;
+
+  // Build context using array join to avoid string escaping issues
+  const parts = [];
+  parts.push('=== PROJECT METADATA ===');
+  parts.push('Name: '        + S.project.project_name);
+  parts.push('Type: '        + S.project.project_type);
+  parts.push('Environment: ' + S.project.environment);
+  if (S.project.repo_url)    parts.push('Repo: '             + S.project.repo_url);
+  if (S.project.live_url)    parts.push('Live URL: '         + S.project.live_url);
+  if (S.project.description) parts.push('Description: '      + S.project.description);
+  if (S.project.tech_stack && S.project.tech_stack.length)
+    parts.push('Tech Stack: ' + S.project.tech_stack.join(', '));
+  if (S.project.team && S.project.team.length) {
+    parts.push('Team:');
+    S.project.team.forEach(function(m) { parts.push('  - ' + m.name + ' (' + m.role + ')'); });
+  }
+  if (S.project.analysis_focus)    parts.push('Analysis Focus: ' + S.project.analysis_focus);
+  if (S.project.analysis_priority) parts.push('Priority: '       + S.project.analysis_priority);
+  parts.push('');
+
+  let ctx = parts.join('\n');
+
+  if (S.zip) {
+    ctx += '\n=== CODEBASE ===\nTotal: ' + S.zip.totalFiles + ' | Indexed: ' + S.zip.readFiles + '\n\nFILE LIST:\n';
+    ctx += Object.keys(S.zip.files).join('\n');
+    ctx += '\n\n';
+    for (var p in S.zip.files) {
+      ctx += '\n--- ' + p + ' ---\n' + S.zip.files[p] + '\n';
+    }
+  }
+  if (S.schema) ctx += '\n\n' + S.schema.raw;
+  if (S.mysql)  ctx += '\n\n' + S.mysql.raw;
+
+  await runAnalysis(ctx, title);
+}
+
+async function saveProjectMetaToBigQuery(meta) {
+  try {
+    await fetch('/api/knowledge-writer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project_name:   meta.project_name,
+        project_type:   meta.project_type,
+        environment:    meta.environment,
+        repo_url:       meta.repo_url,
+        live_url:       meta.live_url,
+        description:    meta.description,
+        tech_stack:     meta.tech_stack,
+        team:           meta.team,
+        analysis_focus: meta.analysis_focus,
+        priority:       meta.analysis_priority,
+        depth:          meta.analysis_depth,
+        total_files:    S.zip?.readFiles || 0,
+        total_tables:   S.schema?.tables?.length || 0,
+        total_columns:  S.schema?.tables?.reduce(function(n,t){ return n+(t.fields?.length||0); }, 0) || 0,
+        analysed_by:    'admin'
+      })
+    });
+  } catch(_) {}  // fire and forget
+}
+
+/* ════ MODULES GRID ══════════════════════════════════════════ */
+function buildModules() {
+  document.getElementById('modules-grid').innerHTML = MODULES.map(m => `
+    <div class="module-card" style="--module-color:${m.color}" onclick="selectModule('${m.id}')">
+      ${m.icon ? `<span class="mc-icon">${m.icon}</span>` : ''}
+      <span class="badge mc-badge ${m.badgeClass}">${m.badge}</span>
+      <div class="mc-title">${m.title}</div>
+      <div class="mc-sub">${m.sub}</div>
+      <div class="mc-files">${m.files.map(f => `<span class="mc-file">${f}</span>`).join('')}</div>
+      <div class="mc-stats" style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+        ${Object.entries(m.stats).map(([k,v]) => `<span style="font-size:10px;color:var(--text3)"><strong style="color:var(--text)">${v}</strong> ${k}</span>`).join('')}
+      </div>
+      <div class="mc-cta">Analyse this module →</div>
+    </div>
+  `).join('');
+}
+
+async function selectModule(id) {
+  S.module = MODULES.find(m => m.id === id);
+  if (!S.module) return;
+  await runAnalysis(S.module.context, S.module.title);
+}
+
+/* ════ ADMIN UPLOAD + ANALYZE ════════════════════════════════ */
+function dzDg(e,t,on){e.preventDefault();document.getElementById('dz-'+t).classList.toggle('drag',!!on)}
+function dzDp(e,t){e.preventDefault();dzDg(e,t,0);const f=e.dataTransfer.files[0];if(f)handleFile(t,f)}
+
+async function handleFile(type, file) {
+  if (!file) return;
+  const icon = document.getElementById('dzi-'+type);
+  const name = document.getElementById('dzn-'+type);
+  icon.textContent = '⏳'; name.textContent = 'Reading…';
+  try {
+    if (type === 'zip') {
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      S.zip = await extractZip(zip);
+      icon.textContent = '✅';
+      name.textContent = file.name + ' · ' + S.zip.readFiles + ' files';
+    } else {
+      const txt = await file.text();
+      S.schema = parseSchema(txt);
+      icon.textContent = '✅';
+      name.textContent = file.name + ' · ' + S.schema.summary;
+    }
+    document.getElementById('dz-'+type).classList.add('done');
+    document.getElementById('dzx-'+type).style.display = 'block';
+    document.getElementById('analyze-btn').disabled = !(S.zip || S.schema);
+  } catch (err) {
+    icon.textContent = '❌'; name.textContent = 'Error: ' + err.message;
+  }
+}
+
+async function extractZip(zip) {
+  const els = [];
+  zip.forEach((path, entry) => {
+    if (!entry.dir && !SKIP.test(path) && CODE.test(path))
+      els.push({ path, entry, sz: entry._data?.uncompressedSize || 9999 });
+  });
+  els.sort((a,b) => {
+    const p = x => /\/api\/|\/lib\//.test(x)?0:/vercel|package/.test(x)?1:/\.js$/.test(x)?2:3;
+    return p(a.path)-p(b.path)||a.sz-b.sz;
+  });
+  const files = {}; let tot = 0;
+  for (const {path, entry} of els) {
+    if (tot >= MAX_TOTAL) break;
+    try {
+      let c = await entry.async('text');
+      if (c.length > MAX_FILE) c = c.substring(0, MAX_FILE)+'\n// …[truncated]';
+      files[path] = c; tot += c.length;
+    } catch(_) {}
+  }
+  return { files, totalFiles: els.length, readFiles: Object.keys(files).length };
+}
+
+function parseSchema(txt) {
+  let data;
+  try { data = JSON.parse(txt); }
+  catch(_) { return { tables:[], summary:'raw text', raw:txt.substring(0,40000) }; }
+
+  // FORMAT 1: BigQuery INFORMATION_SCHEMA.COLUMNS flat array
+  // [{table_name, column_name, data_type, is_nullable, ordinal_position}]
+  if (Array.isArray(data) && data.length > 0 && data[0].table_name && data[0].column_name) {
+    const tableMap = {};
+    for (const row of data) {
+      const t = row.table_name;
+      if (!tableMap[t]) tableMap[t] = [];
+      tableMap[t].push({
+        name:     row.column_name,
+        type:     row.data_type || row.column_type || '',
+        nullable: row.is_nullable === 'YES' || row.is_nullable === true,
+        key:      row.column_key || row.COLUMN_KEY || '',
+        extra:    row.extra || row.EXTRA || ''
+      });
+    }
+    const tables = Object.entries(tableMap).map(([name, fields]) => ({ name, fields }));
+    let raw = '=== DATABASE SCHEMA (BigQuery INFORMATION_SCHEMA) ===\n';
+    raw += 'Tables: ' + tables.length + ' | Total columns: ' + data.length + '\n\n';
+    for (const t of tables) {
+      raw += '-- ' + t.name + ' (' + t.fields.length + ' cols)\n';
+      for (const f of t.fields) {
+        raw += '  ' + f.name.padEnd(40) + (f.type||'').padEnd(16);
+        if (!f.nullable)     raw += ' NOT NULL';
+        if (f.key === 'PRI') raw += ' PK';
+        if (f.key === 'UNI') raw += ' UNIQUE';
+        if (f.extra)         raw += ' ' + f.extra;
+        raw += '\n';
+      }
+      raw += '\n';
+    }
+    return { tables, summary: tables.length + ' tables · ' + data.length + ' columns', type:'bq_information_schema', raw };
+  }
+
+  // FORMAT 2: [{table, fields:[]}]
+  if (Array.isArray(data) && data[0]?.fields) {
+    const tables = data.map(t => ({ name: t.table||t.name||'?', fields:(t.fields||[]).map(f=>typeof f==='string'?{name:f}:f) }));
+    let raw = '=== DATABASE SCHEMA ===\n';
+    for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+    return { tables, summary: tables.length + ' tables', type:'bigquery', raw };
+  }
+
+  // FORMAT 3: {tables:[...]}
+  if (data.tables && Array.isArray(data.tables)) {
+    const tables = data.tables.map(t => ({ name: t.table||t.name||'?', fields:(t.fields||t.columns||[]).map(f=>typeof f==='string'?{name:f}:f) }));
+    let raw = '=== DATABASE SCHEMA ===\n';
+    for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+    return { tables, summary: tables.length + ' tables', type:'schema', raw };
+  }
+
+  // FORMAT 4: {tableName: [{name,type}]}
+  if (typeof data === 'object' && !Array.isArray(data)) {
+    const vals = Object.values(data);
+    if (vals.some(v => Array.isArray(v))) {
+      const tables = Object.entries(data).map(([k,v]) => ({ name:k, fields:Array.isArray(v)?v.map(f=>typeof f==='string'?{name:f}:f):[] }));
+      let raw = '=== DATABASE SCHEMA ===\n';
+      for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+      return { tables, summary: tables.length + ' tables', type:'keyed', raw };
+    }
+    return { tables:[], summary: Object.keys(data).length + ' keys', type:'config', raw: JSON.stringify(data,null,2).substring(0,40000) };
+  }
+
+  // FORMAT 5: Generic array
+  return { tables:[], summary: Array.isArray(data) ? data.length+' records' : 'JSON data', type:'records', raw: JSON.stringify(data,null,2).substring(0,40000) };
+}
+
+function clearDz(type, e) {
+  e.stopPropagation();
+  S[type==='zip'?'zip':'schema'] = null;
+  document.getElementById('dz-'+type).classList.remove('done','drag');
+  document.getElementById('dzi-'+type).textContent = type==='zip'?'📦':'🗄️';
+  document.getElementById('dzn-'+type).textContent = '';
+  document.getElementById('dzx-'+type).style.display = 'none';
+  document.getElementById('analyze-btn').disabled = !(S.zip||S.schema);
+}
+
+function resetDropzones() {
+  ['zip','json'].forEach(t => {
+    const dz = document.getElementById('dz-'+t);
+    if (dz) { dz.classList.remove('done','drag'); }
+    const ic = document.getElementById('dzi-'+t);
+    if (ic) ic.textContent = t==='zip'?'📦':'🗄️';
+    const nm = document.getElementById('dzn-'+t);
+    if (nm) nm.textContent = '';
+    const cx = document.getElementById('dzx-'+t);
+    if (cx) cx.style.display = 'none';
+  });
+  S.zip = null; S.schema = null;
+  const ab = document.getElementById('analyze-btn');
+  if (ab) ab.disabled = true;
+}
+
+async function adminAnalyze() {
+  let ctx = '';
+  const parts = [];
+  if (S.zip)    parts.push('Code ZIP');
+  if (S.schema) parts.push('Database (' + S.schema.summary + ')');
+  const title = parts.join(' + ') || 'Uploaded Files';
+
+  if (S.zip) {
+    ctx += '=== CODEBASE ===\nTotal: '+S.zip.totalFiles+' | Indexed: '+S.zip.readFiles+'\n\nFILE LIST:\n'+Object.keys(S.zip.files).join('\n')+'\n\n';
+    for (const [path, content] of Object.entries(S.zip.files)) {
+      ctx += '\n--- '+path+' ---\n'+content+'\n';
+    }
+  }
+  if (S.schema) {
+    ctx += '\n\n' + S.schema.raw;
+  }
+  await runAnalysis(ctx, title);
+}
+
+/* ════ CORE ANALYSIS FLOW ════════════════════════════════════ */
+async function runAnalysis(context, title) {
+  const t0 = Date.now();
+  window._t0 = t0;
+  showScreen('s-loading');
+  document.getElementById('loading-title').textContent = 'Analysing ' + title + '…';
+
+  const steps = [
+    [1, 'Extracting files & schema', 500],
+    [2, 'Building context for AI', 400],
+    [3, 'AI analysing architecture', 200],
+    [4, 'Generating structured report', 200],
+    [5, 'Rendering output', 300]
+  ];
+
+  await runStep(1, steps[0][2]);
+  await runStep(2, steps[1][2]);
+  await runStep(3, 100);
+
+  let html = '';
+  try {
+    html = await callAI(context, title);
+  } catch(err) {
+    html = `<div class="note err"><strong>AI Error:</strong> ${H(err.message)}<br><small style="color:var(--text3);display:block;margin-top:4px">Check: API key is correct · Connected to internet · Key has credits</small></div>`;
+  }
+
+  await runStep(4, steps[3][2]);
+  await runStep(5, steps[4][2]);
+
+  const elapsed = ((Date.now()-t0)/1000).toFixed(1);
+  document.getElementById('rm-title').textContent = title + ' — Analysis Complete';
+  document.getElementById('rm-sub').textContent = 'Generated in ' + elapsed + 's · AI-powered reference guide';
+  document.getElementById('report-out').innerHTML = html;
+
+  // Wire tab function
+  window.showTab = function(id, btn) {
+    document.querySelectorAll('#report-out .sec').forEach(s => s.classList.remove('on'));
+    document.querySelectorAll('#report-out .tab').forEach(t => t.classList.remove('on'));
+    const s = document.getElementById('s-'+id); if(s) s.classList.add('on');
+    if(btn) btn.classList.add('on');
+  };
+
+  // ── MISSING THING #2: Inject "Copy Fix" buttons on security table rows ──
+  injectCopyFix();
+
+  buildAskChips(title);
+  document.getElementById('btn-export').classList.add('show');
+  document.getElementById('btn-pm').classList.add('show');
+  showScreen('s-report');
+
+  // Save to localStorage for reload
+  saveAnalysis(title, html);
+
+  // Save full report + schema to BigQuery (fire and forget)
+  if (S.project) {
+    saveReportToBigQuery(title, html);
+  }
+}
+
+async function saveReportToBigQuery(title, html) {
+  try {
+    const p = S.project || {};
+    await fetch('/api/knowledge-writer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project_name:   title,
+        project_type:   p.project_type   || 'web_app',
+        environment:    p.environment    || 'production',
+        repo_url:       p.repo_url       || null,
+        live_url:       p.live_url       || null,
+        description:    p.description    || null,
+        tech_stack:     p.tech_stack     || [],
+        team:           p.team           || [],
+        analysis_focus: p.analysis_focus || null,
+        priority:       p.analysis_priority || null,
+        depth:          p.analysis_depth   || null,
+        report_html:    html,
+        tables:         S.schema?.tables || [],
+        dataset_name:   null,
+        total_files:    S.zip?.readFiles || 0,
+        total_tables:   S.schema?.tables?.length || 0,
+        total_columns:  S.schema?.tables?.reduce(function(n,t){ return n+(t.fields?.length||0); }, 0) || 0,
+        analysed_by:    'admin'
+      })
+    });
+    console.log('[BQ] Project saved:', title);
+  } catch(e) {
+    console.warn('[BQ] Save failed:', e.message);
+  }
+}
+
+async function runStep(n, delay) {
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('step-'+i);
+    if (i < n) { el.className = 'step done'; }
+    else if (i === n) { el.className = 'step active'; }
+    else { el.className = 'step'; }
+  }
+  await new Promise(r => setTimeout(r, delay));
+}
+
+/* ════ AI CALL ════════════════════════════════════════════════ */
+async function callAI(context, title) {
+  const res = await fetch('/api/ai-proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 8000,
+      system: SYS(),
+      messages: [{ role: 'user', content: 'Analyse this codebase/module and generate the full structured HTML guide:\n\nProject/Module: ' + title + '\n\n' + context }]
+    })
+  });
+  if (!res.ok) {
+    var errMsg = 'HTTP ' + res.status;
+    try { var e = await res.json(); errMsg = e.error?.message || e.error || errMsg; } catch(_) {}
+    if (res.status === 504) errMsg = 'Analysis timed out (>' + Math.round((Date.now() - (window._t0||Date.now()))/1000) + 's). Try with a smaller ZIP file or without the schema.';
+    throw new Error(errMsg);
+  }
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content?.[0]?.text || '<div class="note err">No response from AI.</div>';
+}
+
+function SYS() {
+  const hasCode   = !!S.zip;
+  const hasSchema = !!S.schema;
+  const tblCount  = S.schema?.tables?.length || 0;
+  const colCount  = S.schema?.tables?.reduce((n,t) => n+(t.fields?.length||0), 0) || 0;
+  const tableList = S.schema?.tables?.map(t=>t.name).join(', ') || '';
+
+  return `You are a senior software architect generating a structured HTML reference guide for a developer team.
+${hasCode   ? 'Codebase provided — analyse architecture, API routes, pages, file structure, security, DevOps.' : ''}
+${hasSchema ? 'Database schema provided — ' + tblCount + ' tables (' + tableList + '), ' + colCount + ' columns. Cover ALL of them.' : ''}
+
+Output ONLY HTML starting with <div class="wrap">. No markdown, no backticks, no plain text outside HTML.
+
+REQUIRED STRUCTURE:
+<div class="wrap">
+<div class="stat-grid">
+  <div class="stat"><div class="stat-n" style="color:#185fa5">${tblCount||'N'}</div><div class="stat-l">Tables</div></div>
+  <div class="stat"><div class="stat-n" style="color:#854f0b">${colCount||'N'}</div><div class="stat-l">Columns</div></div>
+  <div class="stat"><div class="stat-n" style="color:#3c3489">N</div><div class="stat-l">FK Relations</div></div>
+  <div class="stat"><div class="stat-n" style="color:#3b6d11">N</div><div class="stat-l">API files</div></div>
+  <div class="stat"><div class="stat-n" style="color:#9a9890">N</div><div class="stat-l">Pages</div></div>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="showTab('overview',this)">Architecture</button>
+  <button class="tab" onclick="showTab('api',this)">API Files</button>
+  <button class="tab" onclick="showTab('pages',this)">Pages</button>
+  <button class="tab" onclick="showTab('db',this)">Database</button>
+  <button class="tab" onclick="showTab('flows',this)">Data Flows</button>
+  <button class="tab" onclick="showTab('security',this)">Security</button>
+  <button class="tab" onclick="showTab('devops',this)">DevOps</button>
+</div>
+<div id="s-overview" class="sec on">OVERVIEW CONTENT</div>
+<div id="s-api" class="sec">API CONTENT</div>
+<div id="s-pages" class="sec">PAGES CONTENT</div>
+<div id="s-db" class="sec">DB CONTENT</div>
+<div id="s-flows" class="sec">FLOWS CONTENT</div>
+<div id="s-security" class="sec">SECURITY CONTENT</div>
+<div id="s-devops" class="sec">DEVOPS CONTENT</div>
+</div>
+
+COMPONENTS — use only these exact classes:
+Cards: <div class="card"><div class="card-title">Title <span class="badge b-blue">tag</span></div>content</div>
+Tables: <table class="tbl"><thead><tr><th>H</th></tr></thead><tbody><tr><td>val</td></tr></tbody></table>
+Badges: <span class="badge b-green">Good</span> <span class="badge b-red">Critical</span> <span class="badge b-amber">Warning</span> <span class="badge b-blue">Info</span> <span class="badge b-purple">Feature</span> <span class="badge b-teal">Data</span> <span class="badge b-coral">Agent</span> <span class="badge b-gray">Neutral</span>
+Notes: <div class="note ok">✓ text</div> <div class="note warn">⚠ text</div> <div class="note err">✗ text</div> <div class="note">text</div>
+Flows: <div class="flow"><span class="badge b-blue">Trigger</span><span class="flow-arrow">→</span><span>functionName()</span><span class="flow-arrow">→</span><span>table_write</span></div>
+Health grid (MISSING THING #1 — use for Architecture and Security tabs):
+<div class="health-grid">
+  <div class="health-card rag-green"><div class="health-label">Category</div><div class="health-status"><span class="rag-dot"></span>Good</div></div>
+  <div class="health-card rag-amber"><div class="health-label">Category</div><div class="health-status"><span class="rag-dot"></span>Needs Work</div></div>
+  <div class="health-card rag-red"><div class="health-label">Category</div><div class="health-status"><span class="rag-dot"></span>Critical</div></div>
+</div>
+Code: <code>name</code>
+
+════ TAB CONTENT SPECIFICATIONS ════
+
+ARCHITECTURE TAB (s-overview):
+1. "Project Health" card — health-grid with RAG scores for: Security / Code Quality / Database / API Design / Documentation / DevOps. Score each Green/Amber/Red based on what you find.
+2. "System Overview" card — note with 2-3 sentence summary of what this project is. Then modules table: Module / Files / Audience / Status (badge)
+3. "Tech Stack" card — tbl: Layer / Technology / Purpose / Notes (e.g. Hosting/Vercel/Serverless Node.js/Zero config)
+4. "Infrastructure" card — tbl: Dataset / Location / What it stores / Used by
+
+API FILES TAB (s-api):
+One card per module group. Inside each card:
+- tbl: File / Route / Method / Auth Level (badge: b-green=public, b-amber=employee, b-red=admin) / Purpose
+- Then for each API file: one flow showing the execution steps
+- "Auth Matrix" card at end: tbl: Endpoint / Public / Employee / Admin (✓ or ✗)
+
+PAGES TAB (s-pages):
+One card per module group. tbl: File / URL / Calls API / Audience / Notes
+Final card: "Legacy / Cleanup" — flag any files that should be deleted
+
+DATABASE TAB (s-db): MUST cover ALL ${tblCount} tables.
+1. "Schema Overview" card — stat-grid: tables, columns, FKs, indexes, views
+2. "All Tables Reference" card — tbl: Table / Engine / Cols / FK Count / Purpose (one row per table, ALL ${tblCount})
+3. Grouped detail cards (group by prefix) — tbl: Column / Type / Nullable / Key / Notes
+4. "Foreign Key Map" card — tbl: From Table.Column → To Table.Column / Relationship type
+5. "Index Analysis" card — tbl: Table / Index / Type / Columns / Purpose
+6. "Normalisation Audit" card — flag issues with badge b-red/b-amber
+
+DATA FLOWS TAB (s-flows):
+5-6 flows. Each as a card with: title, description note, then flow elements showing exact function names and table writes.
+Cover: user query → AI answer, enrichment trigger → staging write, review → merge, report run → cache, company detail load, auth flow.
+
+SECURITY TAB (s-security):
+1. "Security Health" card — health-grid: Authentication / Input Validation / Data Exposure / SQL Injection / Secrets / CORS — each RAG rated
+2. "Critical Issues" card — tbl: Issue / Severity (badge) / File / Specific Fix  ← each Fix cell must contain the exact fix as <code>
+3. "Warnings" card — tbl: Issue / Severity / File / Recommendation
+4. "Good Practices" card — tbl: Practice / Where Implemented / Notes (b-green badges)
+5. "Quick Wins" card — tbl: Fix / Effort / Impact (things fixable in under 30 mins)
+
+DEVOPS TAB (s-devops): ← NEW TAB
+1. "Deployment Config" card — tbl: Setting / Value / Purpose / Risk (analyse vercel.json: routes, timeouts, headers)
+2. "Environment Variables" card — tbl: Variable / Required By / What Breaks If Missing / Sensitive (badge b-red=yes)
+3. "API Performance" card — tbl: Endpoint / Timeout / BigQuery Cost / Cache TTL / Risk
+4. "Caching Strategy" card — tbl: Cache Key / TTL / What's Cached / Miss Behaviour / Redis Dependency
+5. "Security Headers" card — tbl: Header / Value / Status (b-green=set, b-red=missing) / Recommendation
+6. "Failure Risk Map" card — tbl: Component / If It Fails / Impact / Mitigation
+7. "Cost Analysis" card — tbl: Query / Max Bytes Billed / Frequency / Monthly Estimate / Optimisation
+
+RULES:
+- Output ONLY HTML — never markdown, never ** or #, never plain text outside tags
+- Use health-grid for Architecture + Security tabs — this shows RAG status at a glance
+- Cite exact: <code>file.js</code>, <code>table_name</code>, <code>column_name</code>, <code>ENV_VAR</code>
+- Security "Fix" column: must contain actionable code snippet in <code> tags, not just description
+- Cover ALL ${tblCount} tables — never skip any
+- If no code: API/Pages/DevOps → <div class="note">No code uploaded for this analysis.</div>
+- If no schema: Database tab → <div class="note">No database schema uploaded.</div>
+- Minimum 3 cards per populated tab`;
+}
+
+/* ════ FOLLOW-UP ══════════════════════════════════════════════ */
+function buildAskChips(title) {
+  const hasSchema = !!S.schema;
+  const hasCode   = !!S.zip;
+  const tblN      = S.schema?.tables?.length || 0;
+
+  const chips = S.module ? [
+    'What are the security risks in this module?',
+    'Explain the complete data flow step by step',
+    'What BigQuery tables does this module use?',
+    'How does the authentication work?',
+    'What DevOps risks exist for this module?',
+    'What can be improved for performance?'
+  ] : [
+    ...(hasSchema ? [
+      'List all ' + tblN + ' tables with their purpose',
+      'Which columns are foreign keys or references?',
+      'Are there security issues in the database schema?',
+    ] : []),
+    ...(hasCode ? [
+      'What are the Critical security issues?',
+      'Show the DevOps deployment risks',
+      'What environment variables are required?',
+    ] : []),
+    'Summarise the top 3 things to fix first',
+    'What are the quick wins (under 30 mins to fix)?'
+  ];
+
+  document.getElementById('ask-chips').innerHTML = chips.slice(0,6)
+    .map(c => `<button class="ask-chip" onclick="setAsk('${A(c)}')">${H(c)}</button>`)
+    .join('');
+}
+
+function setAsk(t) { document.getElementById('ask-inp').value = t; document.getElementById('ask-inp').focus(); }
+
+async function askQ() {
+  const inp = document.getElementById('ask-inp');
+  const q = inp.value.trim(); if (!q) return;
+  const btn = document.getElementById('ask-btn');
+  const ans = document.getElementById('ask-ans');
+  btn.disabled = true;
+  ans.style.display = 'block';
+  ans.innerHTML = '<span class="mini-spin"></span><span style="font-size:11px;color:var(--text3)">Thinking…</span>';
+  const ctx = S.module ? S.module.context : (S.zip ? Object.entries(S.zip.files||{}).slice(0,10).map(([k,v])=>k+'\n'+v.substring(0,3000)).join('\n\n') : '');
+  S.history.push({ role:'user', content: q + '\n\nContext:\n' + ctx.substring(0,18000) });
+  try {
+    const res = await fetch('/api/ai-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system: 'You are a senior architect. Answer follow-up questions about the analysed codebase. Respond in HTML using: .card .card-title .tbl .badge b-* .note .note.warn .flow .flow-arrow code tags. Never use markdown.',
+        messages: S.history.slice(-4)
+      })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '';
+    S.history[S.history.length-1].content = q;
+    S.history.push({ role:'assistant', content: html });
+    ans.innerHTML = '<div class="wrap" style="padding:0">'+html+'</div>';
+    inp.value = '';
+  } catch(err) {
+    ans.innerHTML = `<div class="note err">Error: ${H(err.message)}</div>`;
+  }
+  btn.disabled = false;
+}
+
+/* ════ EXPORT ══════════════════════════════════════════════════ */
+function exportReport() {
+  const title = document.getElementById('rm-title').textContent;
+  const inner = document.getElementById('report-out').innerHTML;
+  const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${H(title)}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}:root{--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:"SF Mono","Fira Code",monospace}
+body{font-family:var(--sans);background:#f9f8f6;color:#1a1a18;font-size:13px;line-height:1.6;padding:24px 20px 60px}
+.wrap{max-width:880px;margin:0 auto;padding:16px 0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}.tab{padding:5px 12px;border-radius:20px;border:1px solid #d0cec5;font-size:11px;cursor:pointer;color:#5a5955;background:transparent;font-family:var(--sans);transition:all .15s}.tab.on{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.sec{display:none}.sec.on{display:block}
+.card{border:1px solid #e5e3dc;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}.card-title{font-size:13px;font-weight:500;color:#1a1a18;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl th{text-align:left;padding:6px 10px;font-size:10px;font-weight:500;color:#9a9890;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #e5e3dc;background:#f1efe8}.tbl td{padding:8px 10px;border-bottom:1px solid #e5e3dc;color:#5a5955;font-size:12px;vertical-align:top;line-height:1.6}.tbl tr:last-child td{border-bottom:none}.tbl td:first-child{font-family:var(--mono);font-size:11px;color:#1a1a18;white-space:nowrap}
+.badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-green{background:#eaf3de;color:#3b6d11}.b-red{background:#fcebeb;color:#a32d2d}.b-amber{background:#faeeda;color:#854f0b}.b-blue{background:#e6f1fb;color:#185fa5}.b-gray{background:#f1efe8;color:#5a5955}.b-purple{background:#eeedfe;color:#3c3489}.b-teal{background:#e1f5ee;color:#085041}.b-coral{background:#faece7;color:#993c1d}
+code{font-family:var(--mono);font-size:10px;background:#f1efe8;padding:1px 4px;border-radius:3px;color:#1a1a18}
+.note{font-size:11px;color:#5a5955;background:#f1efe8;border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.6;border-left:3px solid #d0cec5}.note.warn{border-left-color:#f5a623;background:#fffbf3}.note.ok{border-left-color:#5cba47;background:#f4fbee}.note.err{border-left-color:#a32d2d;background:#fcebeb}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e5e3dc;font-size:11px}.flow:last-child{border-bottom:none}.flow-arrow{color:#9a9890;font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}.stat{border:1px solid #e5e3dc;border-radius:10px;padding:8px;text-align:center;background:#fff}.stat-n{font-size:20px;font-weight:500;line-height:1}.stat-l{font-size:10px;margin-top:2px;color:#5a5955}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.health-card{border-radius:10px;padding:10px 12px;border:1px solid #e5e3dc}.health-label{font-size:10px;color:#9a9890;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}.health-status{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}.rag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rag-green{background:#f0fbf0;border-color:#b8dca0}.rag-green .rag-dot{background:#3b6d11}.rag-green .health-status{color:#3b6d11}
+.rag-amber{background:#fffbf0;border-color:#f5d080}.rag-amber .rag-dot{background:#854f0b}.rag-amber .health-status{color:#854f0b}
+.rag-red{background:#fff0f0;border-color:#f5b0b0}.rag-red .rag-dot{background:#a32d2d}.rag-red .health-status{color:#a32d2d}
+.copy-fix{display:none}
+h1{font-size:18px;font-weight:600;margin-bottom:4px}p.meta{font-size:12px;color:#5a5955;margin-bottom:12px}
+<\/style></head><body>
+<div style="max-width:880px;margin:0 auto;padding:20px 0 8px">
+<h1>${H(title)}</h1><p class="meta">Exported from QD Code &amp; Database Analyser · ${new Date().toLocaleString()}</p>
+<hr style="border:none;border-top:1px solid #e5e3dc;margin-bottom:20px">
+</div>
+${inner}
+<script>function showTab(id,btn){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));const s=document.getElementById('s-'+id);if(s)s.classList.add('on');if(btn)btn.classList.add('on');}<\/script>
+</body></html>`], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'qd-analysis-' + Date.now() + '.html';
+  a.click();
+}
+
+/* ════ MISSING THING #2A: INJECT COPY-FIX BUTTONS ═══════════
+   After AI renders, find the Security tab table rows that have
+   a "Fix" or "Recommended Fix" column and inject a copy button
+═══════════════════════════════════════════════════════════════ */
+function injectCopyFix() {
+  const secTab = document.getElementById('s-security');
+  if (!secTab) return;
+
+  // Find all table rows — look for rows with code elements (fix snippets)
+  secTab.querySelectorAll('.tbl tbody tr').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    // Last cell or cells containing <code> are fix columns
+    cells.forEach(cell => {
+      if (cell.querySelector('code') || cell.textContent.trim().length > 20) {
+        // Only add button once
+        if (cell.querySelector('.copy-fix')) return;
+        const fixText = cell.innerText.trim();
+        if (!fixText || fixText.length < 5) return;
+        const btn = document.createElement('button');
+        btn.className = 'copy-fix';
+        btn.textContent = 'Copy Fix';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(fixText).then(() => {
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = 'Copy Fix'; btn.classList.remove('copied'); }, 1500);
+          });
+        };
+        cell.appendChild(btn);
+      }
+    });
+  });
+}
+
+/* ════ MISSING THING #2B: PM SUMMARY EXPORT ═════════════════
+   One-click second AI call that generates a clean 1-page
+   client-ready summary from the existing report HTML.
+   Uses existing report content as context — no re-upload needed.
+═══════════════════════════════════════════════════════════════ */
+async function exportPMSummary() {
+  const btn = document.getElementById('btn-pm');
+  const title = document.getElementById('rm-title').textContent;
+  const reportText = document.getElementById('report-out').innerText.substring(0, 8000);
+
+  btn.textContent = 'Generating…';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/ai-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system: `You are a senior project manager writing a 1-page status report for a client or non-technical stakeholder.
+Given a technical analysis report, produce a clean HTML summary with these exact sections:
+
+<div style="font-family:-apple-system,sans-serif;max-width:720px;margin:0 auto;padding:32px;color:#1a1a18;font-size:14px;line-height:1.7">
+<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">PROJECT TITLE</h1>
+<p style="color:#5a5955;margin-bottom:24px">Status Report · DATE</p>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin-bottom:10px">What This Project Does</h2>
+<p>2-3 sentence plain English summary.</p>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Project Health</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+  [3-6 health cards with color-coded status — use inline styles: green=#f0fbf0, amber=#fffbf0, red=#fff0f0]
+</div>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Key Numbers</h2>
+[4-5 stat boxes inline]
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">What Needs Attention</h2>
+<ul>[3-5 bullet points in plain English — no code jargon. Each starts with impact: "Users' passwords could be exposed because..."]</ul>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Recommended Next Steps</h2>
+<ol>[3-5 prioritised actions, plain English, with estimated effort]</ol>
+</div>
+
+Output ONLY the HTML div — no markdown, no extra text.`,
+        messages: [{ role: 'user', content: 'Generate PM summary from this technical analysis:\n\n' + reportText }]
+      })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '<p>Could not generate summary.</p>';
+
+    // Download as standalone HTML
+    const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PM Summary — ${H(title)}</title></head><body style="background:#f9f8f6">${html}<p style="font-family:sans-serif;font-size:11px;color:#9a9890;text-align:center;padding:20px">Generated by QD Code &amp; Database Analyser · ${new Date().toLocaleString()}</p></body></html>`], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pm-summary-' + Date.now() + '.html';
+    a.click();
+
+  } catch(err) {
+    alert('PM Summary error: ' + err.message);
+  }
+
+  btn.textContent = 'PM Summary';
+  btn.disabled = false;
+}
+
+/* ════ MISSING THING #3: PERSISTENCE (localStorage) ══════════
+   Save → auto-called after every analysis
+   Load → shown on login screen if saved data exists
+   Clear → called on logout
+═══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'qd_analyser_v1';
+
+function saveAnalysis(title, html) {
+  try {
+    const payload = {
+      title,
+      html,
+      savedAt: new Date().toLocaleString(),
+      role: S.role
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+    // Show toast
+    const toast = document.getElementById('saved-toast');
+    if (toast) {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  } catch(_) {
+    // localStorage unavailable (private mode, quota full) — silently skip
+  }
+}
+
+function loadPreviousAnalysis() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const { title, html, savedAt, role } = JSON.parse(raw);
+
+    // Restore report without re-running AI
+    S.role = role || 'employee';
+    document.getElementById('role-badge').textContent = S.role === 'admin' ? '🔐 Admin' : '👤 Employee';
+    document.getElementById('role-badge').className = 'tb-role show ' + S.role;
+    document.getElementById('btn-logout').classList.add('show');
+
+    document.getElementById('rm-title').textContent = title;
+    document.getElementById('rm-sub').textContent = 'Saved analysis · ' + savedAt;
+    document.getElementById('report-out').innerHTML = html;
+
+    window.showTab = function(id, btn) {
+      document.querySelectorAll('#report-out .sec').forEach(s => s.classList.remove('on'));
+      document.querySelectorAll('#report-out .tab').forEach(t => t.classList.remove('on'));
+      const s = document.getElementById('s-'+id); if(s) s.classList.add('on');
+      if(btn) btn.classList.add('on');
+    };
+
+    injectCopyFix();
+    buildAskChips(title);
+    document.getElementById('btn-export').classList.add('show');
+    document.getElementById('btn-pm').classList.add('show');
+    showScreen('s-report');
+  } catch(_) {}
+}
+
+function clearSavedAnalysis() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(_) {}
+}
+
+/* ════ SCREEN MANAGEMENT ══════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ════ UTILS ══════════════════════════════════════════════════ */
+function H(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function A(s) { return String(s).replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>

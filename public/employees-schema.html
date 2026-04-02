@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employees — Table & Field Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0a0c0f;
+  --bg2:     #0f1217;
+  --bg3:     #151921;
+  --bg4:     #1c2230;
+  --border:  #1e2535;
+  --border2: #252e40;
+  --text:    #e2e8f0;
+  --text2:   #94a3b8;
+  --text3:   #64748b;
+  --text4:   #3d4f65;
+  --accent:  #f59e0b;
+  --blue:    #3b82f6;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --purple:  #8b5cf6;
+  --cyan:    #06b6d4;
+  --pink:    #ec4899;
+  --orange:  #f97316;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 0 0 80px;
+}
+
+/* ── Header ── */
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 24px 40px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.header-left { display: flex; flex-direction: column; gap: 4px; }
+.header-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.header-sub {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.header-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  text-align: right;
+  line-height: 1.8;
+}
+
+/* ── Nav ── */
+.nav {
+  display: flex;
+  gap: 0;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.nav-btn {
+  padding: 10px 18px;
+  background: none;
+  border: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.nav-btn:hover { color: var(--text2); }
+.nav-btn.active { color: var(--accent); border-color: var(--accent); }
+
+/* ── Content ── */
+.content { padding: 32px 40px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── Table block ── */
+.tbl-block {
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tbl-head {
+  padding: 13px 18px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tbl-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tbl-stats {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+}
+.api-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; }
+.api-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #1e3a5f;
+  color: #60a5fa;
+  border: 1px solid #1d4ed840;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  padding: 8px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text4);
+  background: var(--bg3);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  font-size: 12px;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg3); }
+tr.skip td { opacity: .4; }
+tr.skip:hover td { opacity: .6; background: var(--bg3); }
+
+.col-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: #7dd3fc;
+}
+.col-type {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+}
+.col-where { color: var(--text2); }
+.col-used-yes {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  font-weight: 600;
+}
+.col-used-no {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text4);
+}
+.col-pk {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #431407;
+  color: #fb923c;
+  border: 1px solid #7c2d1240;
+  margin-left: 4px;
+}
+.col-fk {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #1e1b4b;
+  color: #a78bfa;
+  border: 1px solid #6d28d940;
+  margin-left: 4px;
+}
+.col-interval {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #022c22;
+  color: #4ade80;
+  border: 1px solid #15803d40;
+  margin-left: 4px;
+}
+
+.section-divider {
+  padding: 5px 18px;
+  background: #0c1018;
+  border-bottom: 1px solid var(--border);
+}
+.section-divider span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text4);
+}
+
+/* ── Dept table ── */
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.dept-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dept-card-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dept-card-name { font-weight: 600; font-size: 13px; }
+.dept-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+}
+.dept-card-body { padding: 10px 16px; }
+.dept-ids {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.dept-roles {
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.dept-bar {
+  height: 3px;
+}
+
+/* ── Role map table ── */
+.diff { color: #fbbf24; }
+.same { color: var(--green); }
+
+/* ── Overview cards ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.ov-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.ov-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.ov-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.ov-table-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+.ov-fraction {
+  font-size: 28px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.ov-sub { font-size: 11px; color: var(--text3); }
+.ov-bar-bg {
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.ov-bar { height: 100%; border-radius: 2px; }
+
+/* ── Search ── */
+.search-wrap {
+  position: relative;
+  margin-bottom: 20px;
+  max-width: 400px;
+}
+.search-input {
+  width: 100%;
+  padding: 8px 12px 8px 32px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+}
+.search-input::placeholder { color: var(--text4); }
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text4);
+  font-size: 14px;
+}
+
+/* ── Unused table alert ── */
+.unused-banner {
+  background: #1a1000;
+  border: 1px solid #78350f40;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+}
+.unused-banner-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #d97706;
+  margin-bottom: 10px;
+}
+.unused-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #2a1c0030;
+  align-items: flex-start;
+}
+.unused-item:last-child { border-bottom: none; }
+.unused-tname {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: #fbbf24;
+  min-width: 260px;
+}
+.unused-desc { font-size: 11px; color: var(--text3); }
+
+/* ── Animations ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.section.active { animation: fadeIn .2s ease; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-title">Coinpedia AI Analyst · Admin</div>
+    <div class="header-sub">Employee Section — Table & Field Reference</div>
+  </div>
+  <div class="header-meta">
+    6 tables · 7 API routes<br>
+    qd_ul_ultimez_team dataset<br>
+    for-ga4-bitquery-new · GCP
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">Overview</button>
+  <button class="nav-btn" onclick="show('employees')">tbl_employees</button>
+  <button class="nav-btn" onclick="show('teamleaders')">team_leaders</button>
+  <button class="nav-btn" onclick="show('workreports')">work_reports</button>
+  <button class="nav-btn" onclick="show('alerts')">alerts</button>
+  <button class="nav-btn" onclick="show('alertdetails')">alerts_details</button>
+  <button class="nav-btn" onclick="show('ipmon')">ip_addresses</button>
+  <button class="nav-btn" onclick="show('roles')">Roles</button>
+  <button class="nav-btn" onclick="show('depts')">Departments</button>
+</nav>
+
+<div class="content">
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div class="section active" id="sec-overview">
+
+  <div class="overview-grid">
+    <div class="ov-card" style="--c:#7dd3fc">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#3b82f6"></div>
+      <div class="ov-title">tbl_employees</div>
+      <div class="ov-table-name">Core Employee Data</div>
+      <div class="ov-fraction" style="color:#3b82f6">17<span style="font-size:14px;color:var(--text3)">/48</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; 292 employees</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:35%;background:#3b82f6"></div></div>
+    </div>
+    <div class="ov-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#8b5cf6"></div>
+      <div class="ov-title">tbl_employees_team_leaders</div>
+      <div class="ov-table-name">TL Assignments</div>
+      <div class="ov-fraction" style="color:#8b5cf6">2<span style="font-size:14px;color:var(--text3)">/6</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; REGEXP join</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:33%;background:#8b5cf6"></div></div>
+    </div>
+    <div class="ov-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#22c55e"></div>
+      <div class="ov-title">tbl_employees_work_reports</div>
+      <div class="ov-table-name">Teramind Daily Reports</div>
+      <div class="ov-fraction" style="color:#22c55e">12<span style="font-size:14px;color:var(--text3)">/17</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; 38,172 rows</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:71%;background:#22c55e"></div></div>
+    </div>
+    <div class="ov-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#ef4444"></div>
+      <div class="ov-title">tbl_employees_work_reports_alerts</div>
+      <div class="ov-table-name">Alert Summaries</div>
+      <div class="ov-fraction" style="color:#ef4444">5<span style="font-size:14px;color:var(--text3)">/6</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; daily rollup</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:83%;background:#ef4444"></div></div>
+    </div>
+    <div class="ov-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#f59e0b"></div>
+      <div class="ov-title">tbl_employees_work_reports_alerts_details</div>
+      <div class="ov-table-name">Alert Rule Details</div>
+      <div class="ov-fraction" style="color:#f59e0b">4<span style="font-size:14px;color:var(--text3)">/10</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; STRING_AGG join</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:40%;background:#f59e0b"></div></div>
+    </div>
+    <div class="ov-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#06b6d4"></div>
+      <div class="ov-title">tbl_employees_auth_ip_addresses</div>
+      <div class="ov-table-name">Login IP Events</div>
+      <div class="ov-fraction" style="color:#06b6d4">5<span style="font-size:14px;color:var(--text3)">/7</span></div>
+      <div class="ov-sub">columns used &nbsp;·&nbsp; 89k+ events</div>
+      <div class="ov-bar-bg"><div class="ov-bar" style="width:71%;background:#06b6d4"></div></div>
+    </div>
+  </div>
+
+  <div class="unused-banner">
+    <div class="unused-banner-title">⚠ Tables not yet connected to any route</div>
+    <div class="unused-item">
+      <div class="unused-tname">tbl_employees_create_types</div>
+      <div class="unused-desc">Official role name lookup (29 rows). Should JOIN to employees route to replace hardcoded ROLE_MAP in EmpCard.tsx</div>
+    </div>
+    <div class="unused-item">
+      <div class="unused-tname">tbl_employees_departments</div>
+      <div class="unused-desc">Only 3 columns (id, department_name, status). No FK from tbl_employees — cannot directly connect. Departments tab uses role-based grouping instead.</div>
+    </div>
+    <div class="unused-item">
+      <div class="unused-tname">tbl_employees_used_apps_n_web</div>
+      <div class="unused-desc">App & web usage per employee (Teramind). Schema not confirmed — needed for App & Web Usage tab.</div>
+    </div>
+    <div class="unused-item">
+      <div class="unused-tname">tbl_employees_used_webs</div>
+      <div class="unused-desc">Website visits per employee (Teramind). Schema not confirmed — needed for App & Web Usage tab.</div>
+    </div>
+  </div>
+
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">API Route → Table mapping</span>
+    </div>
+    <table>
+      <thead><tr><th>API Route</th><th>Primary Table</th><th>Joins</th><th>Tab in UI</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="col-name">/api/admin/employees</td>
+          <td><span class="col-name">tbl_employees</span></td>
+          <td style="font-size:11px;color:var(--text3)">team_leaders · work_reports · alerts</td>
+          <td style="font-size:11px;color:var(--text2)">Employee List — all cards</td>
+        </tr>
+        <tr>
+          <td class="col-name">/api/admin/work-today</td>
+          <td><span class="col-name">tbl_employees_work_reports</span></td>
+          <td style="font-size:11px;color:var(--text3)">tbl_employees · alerts</td>
+          <td style="font-size:11px;color:var(--text2)">Work Productivity tab — full table</td>
+        </tr>
+        <tr>
+          <td class="col-name">/api/admin/alerts</td>
+          <td><span class="col-name">tbl_employees_work_reports_alerts</span></td>
+          <td style="font-size:11px;color:var(--text3)">tbl_employees · alerts_details</td>
+          <td style="font-size:11px;color:var(--text2)">Work Monitoring → Alerts tab</td>
+        </tr>
+        <tr>
+          <td class="col-name">/api/admin/ip-monitor</td>
+          <td><span class="col-name">tbl_employees_auth_ip_addresses</span></td>
+          <td style="font-size:11px;color:var(--text3)">tbl_employees</td>
+          <td style="font-size:11px;color:var(--text2)">Work Monitoring → IP Monitor tab</td>
+        </tr>
+        <tr>
+          <td class="col-name">/api/admin/departments</td>
+          <td><span class="col-name">tbl_employees</span></td>
+          <td style="font-size:11px;color:var(--text3)">none (REGEXP on create_type_row_id)</td>
+          <td style="font-size:11px;color:var(--text2)">Work Monitoring → Departments tab</td>
+        </tr>
+        <tr>
+          <td class="col-name">/api/admin/employee-detail</td>
+          <td><span class="col-name">tbl_employees_work_reports</span></td>
+          <td style="font-size:11px;color:var(--text3)">alerts · alerts_details</td>
+          <td style="font-size:11px;color:var(--text2)">EmpModal → 7d table · 30d stats · alerts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ TBL_EMPLOYEES ══════════ -->
+<div class="section" id="sec-employees">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search-input" placeholder="Filter columns…" oninput="filterRows(this, 'employees-tbl')">
+  </div>
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees</span>
+      <span class="tbl-stats">48 columns · 292 rows · joined in 6/7 routes</span>
+      <div class="api-tags">
+        <span class="api-tag">employees</span><span class="api-tag">work-today</span>
+        <span class="api-tag">alerts</span><span class="api-tag">ip-monitor</span>
+        <span class="api-tag">departments</span>
+      </div>
+    </div>
+    <table id="employees-tbl">
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>API alias</th><th>Shown in UI</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">employee_id</td><td class="col-where">Join key everywhere · card/table ID</td></tr>
+        <tr><td class="col-name">full_name</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">full_name</td><td class="col-where">Employee card name · modal header · all tables</td></tr>
+        <tr><td class="col-name">username</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">username</td><td class="col-where">EmpModal → Profile section</td></tr>
+        <tr><td class="col-name">email_id</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">email_id</td><td class="col-where">EmpModal · IP Monitor table</td></tr>
+        <tr><td class="col-name">position</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">position</td><td class="col-where">Card subtitle · modal · all work tables</td></tr>
+        <tr><td class="col-name">location</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">location</td><td class="col-where">Card footer · directory table</td></tr>
+        <tr><td class="col-name">mobile_number</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">mobile_number</td><td class="col-where">EmpModal → Profile section</td></tr>
+        <tr><td class="col-name">login_status</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">login_status</td><td class="col-where">Active / Ex tab filter · blue enabled dot on card</td></tr>
+        <tr><td class="col-name">ultimez_join_date</td><td class="col-type">DATE</td><td class="col-used-yes">✓</td><td class="col-type">ultimez_join_date</td><td class="col-where">Card tenure badge · EmpModal Joined field</td></tr>
+        <tr><td class="col-name">employee_type</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">employee_type</td><td class="col-where">EmpModal: Employee / Candidate / Freelancer</td></tr>
+        <tr><td class="col-name">employee_category_type</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">employee_category_type</td><td class="col-where">EmpModal: Standard / Freelancer / Intern</td></tr>
+        <tr><td class="col-name">salary</td><td class="col-type">NUMERIC(22,2)</td><td class="col-used-yes">✓</td><td class="col-type">salary</td><td class="col-where">EmpModal — shown only if &gt; 0</td></tr>
+        <tr><td class="col-name">allowances</td><td class="col-type">NUMERIC(22,2)</td><td class="col-used-yes">✓</td><td class="col-type">allowances</td><td class="col-where">EmpModal — shown only if &gt; 0</td></tr>
+        <tr><td class="col-name">profile_image</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">profile_image</td><td class="col-where">Card photo + modal identity (149/292 have it)</td></tr>
+        <tr><td class="col-name">create_type_row_id</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">create_type_row_id</td><td class="col-where">Role pills — split by comma → ROLE_MAP → colored badges</td></tr>
+        <tr><td class="col-name">date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-yes">✓</td><td class="col-type">created_at</td><td class="col-where">Fetched but not shown in UI yet</td></tr>
+        <tr><td class="col-name">agent_id</td><td class="col-type">INT64</td><td class="col-used-yes">✓ JOIN</td><td class="col-type">—</td><td class="col-where">Teramind tracking ID — join key to team_leaders</td></tr>
+        <tr class="section-divider"><td colspan="5"><span>Not used — 30 columns below</span></td></tr>
+        <tr class="skip"><td class="col-name">password</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Security — intentionally excluded</td></tr>
+        <tr class="skip"><td class="col-name">aadhar_card_number</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Sensitive — excluded</td></tr>
+        <tr class="skip"><td class="col-name">passport_number</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Sensitive — excluded</td></tr>
+        <tr class="skip"><td class="col-name">date_of_birth</td><td class="col-type">DATE</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Personal — could add to HR Module</td></tr>
+        <tr class="skip"><td class="col-name">marital_status</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Personal — could add to HR Module</td></tr>
+        <tr class="skip"><td class="col-name">spouse_name</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Personal — could add to HR Module</td></tr>
+        <tr class="skip"><td class="col-name">residential_address</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Personal — could add to HR Module</td></tr>
+        <tr class="skip"><td class="col-name">permanent_address</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Personal — could add to HR Module</td></tr>
+        <tr class="skip"><td class="col-name">last_consult_date</td><td class="col-type">DATE</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Unknown meaning — not shown</td></tr>
+        <tr class="skip"><td class="col-name">offpage_activity</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Unknown meaning — not shown</td></tr>
+        <tr class="skip"><td class="col-name">offpage_activity_ul</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Unknown meaning — not shown</td></tr>
+        <tr class="skip"><td class="col-name">author_type</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Unknown meaning — not shown</td></tr>
+        <tr class="skip"><td class="col-name">device_unqiue_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Internal auth — not shown</td></tr>
+        <tr class="skip"><td class="col-name">extension_otp</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Internal auth — not shown</td></tr>
+        <tr class="skip"><td class="col-name">candidate_row_id</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">FK to candidates table — page not built yet</td></tr>
+        <tr class="skip"><td class="col-name">project_access_type_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK — for QD Dev page</td></tr>
+        <tr class="skip"><td class="col-name">set_project_access_type</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK — for QD Dev page</td></tr>
+        <tr class="skip"><td class="col-name">developer_category_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK — for QD Dev page</td></tr>
+        <tr class="skip"><td class="col-name">data_analyst_type_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">data_analyst_category_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">data_analyst_project_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">designer_access_category_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">hr_assigned_jd_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK — HR Module page</td></tr>
+        <tr class="skip"><td class="col-name">hr_assigned_pathways_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK — HR Module page</td></tr>
+        <tr class="skip"><td class="col-name">module_overview_page_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">pitch_project_row_id</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Module FK</td></tr>
+        <tr class="skip"><td class="col-name">created_by</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Who created the record — not shown</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ TEAM LEADERS ══════════ -->
+<div class="section" id="sec-teamleaders">
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_team_leaders</span>
+      <span class="tbl-stats">6 columns · 2 columns used</span>
+      <div class="api-tags"><span class="api-tag">employees</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>How it works</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">employee_row_id<span class="col-fk">FK→emp</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-where">The team leader's employee ID → join to tbl_employees to get full_name</td></tr>
+        <tr><td class="col-name">juniors_row_ids</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-where">"5,82,115,274" — REGEXP_CONTAINS(juniors_row_ids, '(?:^|,){id}(?:,|$)') to find which TL manages employee X</td></tr>
+        <tr class="skip"><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-no">—</td><td class="col-where">Row PK — not needed</td></tr>
+        <tr class="skip"><td class="col-name">department_row_id</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td class="col-where">Always 0 in real data — unusable</td></tr>
+        <tr class="skip"><td class="col-name">date_only</td><td class="col-type">DATE</td><td class="col-used-no">—</td><td class="col-where">TL assignment date — not shown</td></tr>
+        <tr class="skip"><td class="col-name">date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-no">—</td><td class="col-where">Not shown</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text3);line-height:1.8">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text4);margin-bottom:8px">How the join works</div>
+    One row per team leader. <strong style="color:var(--text)">employee_row_id</strong> = the TL's employee ID.<br>
+    <strong style="color:var(--text)">juniors_row_ids</strong> = comma-separated string of all their juniors e.g. <code style="font-family:'IBM Plex Mono',monospace;color:#7dd3fc">"5,82,115,274"</code><br><br>
+    Some employees have 2 TLs — e.g. employee #5 appears in both TL #117 and TL #129's rows.<br>
+    We use <code style="font-family:'IBM Plex Mono',monospace;color:#4ade80">STRING_AGG(DISTINCT tl_emp.full_name LIMIT 1)</code> to get the first TL alphabetically.
+  </div>
+</div>
+
+<!-- ══════════ WORK REPORTS ══════════ -->
+<div class="section" id="sec-workreports">
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_work_reports</span>
+      <span class="tbl-stats">17 columns · 12 used · 38,172 rows · Dec 2023 → Mar 2026</span>
+      <div class="api-tags"><span class="api-tag">work-today</span><span class="api-tag">employee-detail</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>Conversion</th><th>UI field</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">employee_row_id<span class="col-fk">FK→emp</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">—</td><td class="col-where">Join key to tbl_employees.id</td></tr>
+        <tr><td class="col-name">date</td><td class="col-type">DATE</td><td class="col-used-yes">✓</td><td class="col-type">CAST AS STRING</td><td class="col-where">Date column · calendar from/to filter</td></tr>
+        <tr><td class="col-name">login_time<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → login_mins</td><td class="col-where">Login column — HH:MM format</td></tr>
+        <tr><td class="col-name">logout_time<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → logout_mins (NULL = active)</td><td class="col-where">Logout column — "Active" if null</td></tr>
+        <tr><td class="col-name">active_hours<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → active_mins</td><td class="col-where">Active column — Xh Ym format</td></tr>
+        <tr><td class="col-name">total_worked_hours<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → worked_mins</td><td class="col-where">Worked column — Xh Ym format</td></tr>
+        <tr><td class="col-name">over_time<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → ot_mins</td><td class="col-where">OT column</td></tr>
+        <tr><td class="col-name">idle_hours<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → idle_mins</td><td class="col-where">Idle column</td></tr>
+        <tr><td class="col-name">productive_hours<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → prod_mins</td><td class="col-where">Prod hrs column</td></tr>
+        <tr><td class="col-name">unproductive_hours<span class="col-interval">INTERVAL</span></td><td class="col-type">INTERVAL</td><td class="col-used-yes">✓</td><td class="col-type">IV() → unprod_mins</td><td class="col-where">Unprod column</td></tr>
+        <tr><td class="col-name">productivity_percentage</td><td class="col-type">NUMERIC(5,2)</td><td class="col-used-yes">✓</td><td class="col-type">ROUND(2) AS STRING</td><td class="col-where">Score bar + % label · stat cards</td></tr>
+        <tr><td class="col-name">report_type</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">CAST AS STRING</td><td class="col-where">1=Full · 2=Extended · 3=Session badge</td></tr>
+        <tr class="section-divider"><td colspan="5"><span>Not used — 5 columns</span></td></tr>
+        <tr class="skip"><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Row PK — not needed</td></tr>
+        <tr class="skip"><td class="col-name">version</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Teramind agent version string — not shown</td></tr>
+        <tr class="skip"><td class="col-name">login_status</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Per-report daily login status — unknown meaning</td></tr>
+        <tr class="skip"><td class="col-name">notification_status</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Was notification sent for this report — not shown</td></tr>
+        <tr class="skip"><td class="col-name">date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Exact report creation timestamp — not shown</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:14px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text3)">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text4)">INTERVAL conversion macro</span><br><br>
+    <code style="font-family:'IBM Plex Mono',monospace;color:#4ade80;font-size:11px">
+      CAST(SPLIT(REPLACE(CAST(col AS STRING),'0-0 0 ',''),':')[OFFSET(0)] AS INT64)*60<br>
+      + CAST(SPLIT(REPLACE(CAST(col AS STRING),'0-0 0 ',''),':')[OFFSET(1)] AS INT64)
+    </code><br><br>
+    Strips the BigQuery INTERVAL prefix <code style="font-family:'IBM Plex Mono',monospace;color:#fbbf24">"0-0 0 "</code>, splits on <code style="font-family:'IBM Plex Mono',monospace;color:#fbbf24">":"</code>, reads hours × 60 + minutes → total minutes.
+  </div>
+</div>
+
+<!-- ══════════ ALERTS ══════════ -->
+<div class="section" id="sec-alerts">
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_work_reports_alerts</span>
+      <span class="tbl-stats">6 columns · 5 used · 1 row per employee per day</span>
+      <div class="api-tags"><span class="api-tag">employees</span><span class="api-tag">work-today</span><span class="api-tag">alerts</span><span class="api-tag">employee-detail</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>UI field</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">employee_row_id<span class="col-fk">FK→emp</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-where">Join to tbl_employees.id for employee name</td></tr>
+        <tr><td class="col-name">agent_id<span class="col-fk">FK→details</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-where">Teramind ID — join key to alerts_details table</td></tr>
+        <tr><td class="col-name">alert_count</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-where">Count number on alert row · ⚠ badge on employee card</td></tr>
+        <tr><td class="col-name">date</td><td class="col-type">DATE</td><td class="col-used-yes">✓</td><td class="col-where">Date filter (30 days) · shown on each alert row</td></tr>
+        <tr><td class="col-name">alert_type</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-where">Fallback when details join returns no rule_name</td></tr>
+        <tr class="skip"><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-no">—</td><td class="col-where">Row PK — not needed</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_work_reports_alerts_details</span>
+      <span class="tbl-stats">10 columns · 4 used · N rows per agent per day</span>
+      <div class="api-tags"><span class="api-tag">alerts</span><span class="api-tag">employee-detail</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>How aggregated</th><th>UI field</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">agent_id<span class="col-fk">FK→alerts</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">JOIN key</td><td class="col-where">Matches to tbl_employees_work_reports_alerts.agent_id</td></tr>
+        <tr><td class="col-name">alert_date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-yes">✓</td><td class="col-type">DATE() for matching</td><td class="col-where">DATE(alert_date_n_time) = alerts.date to avoid fan-out</td></tr>
+        <tr><td class="col-name">rule_name</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">STRING_AGG(DISTINCT … LIMIT 5)</td><td class="col-where">"Social Media Alert, Idle Time…" on Alerts tab</td></tr>
+        <tr><td class="col-name">rule_group_name</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">STRING_AGG(DISTINCT … LIMIT 3)</td><td class="col-where">"Reminder Alerts, Social Media" group badge</td></tr>
+        <tr class="skip"><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Row PK — not needed</td></tr>
+        <tr class="skip"><td class="col-name">rule_id</td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Rule ID — rule_name is human-readable, not needed</td></tr>
+        <tr class="skip"><td class="col-name">rule_type</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Always "policy" in real data — not useful</td></tr>
+        <tr class="skip"><td class="col-name">description</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Internal Teramind key e.g. NOTIFICATIONS.ALERT__IS_IDLE… — not human-readable</td></tr>
+        <tr class="skip"><td class="col-name">website_url</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Always empty string in real data</td></tr>
+        <tr class="skip"><td class="col-name">date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Not used — alert_date_n_time is used for joining</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ IP MONITOR ══════════ -->
+<div class="section" id="sec-ipmon">
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_auth_ip_addresses</span>
+      <span class="tbl-stats">7 columns · 5 used · 89,000+ events</span>
+      <div class="api-tags"><span class="api-tag">ip-monitor</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Used</th><th>Values confirmed</th><th>UI field</th></tr></thead>
+      <tbody>
+        <tr><td class="col-name">employee_row_id<span class="col-fk">FK→emp</span></td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">—</td><td class="col-where">Join to tbl_employees.id for name + position</td></tr>
+        <tr><td class="col-name">ip_address</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">IPv4 + IPv6 mixed</td><td class="col-where">OFFICE / IPv6 / REMOTE badge · unique IP stat card</td></tr>
+        <tr><td class="col-name">browser_details</td><td class="col-type">STRING</td><td class="col-used-yes">✓</td><td class="col-type">"Google Chrome" "Microsoft Edge" "Safari" "Mozilla Firefox"</td><td class="col-where">Browser column in IP Monitor table</td></tr>
+        <tr><td class="col-name">browser_type</td><td class="col-type">INT64</td><td class="col-used-yes">✓</td><td class="col-type">0=Teramind (46k) · 1=Mobile (3k) · 2=Desktop (41k)</td><td class="col-where">Desktop / Mobile / Teramind stat cards</td></tr>
+        <tr><td class="col-name">date_n_time</td><td class="col-type">DATETIME</td><td class="col-used-yes">✓</td><td class="col-type">—</td><td class="col-where">Auth Time column (YYYY-MM-DD HH:MM)</td></tr>
+        <tr class="skip"><td class="col-name">id<span class="col-pk">PK</span></td><td class="col-type">INT64</td><td class="col-used-no">—</td><td>—</td><td class="col-where">Row PK — not needed</td></tr>
+        <tr class="skip"><td class="col-name">location_details</td><td class="col-type">STRING</td><td class="col-used-no">—</td><td>Always empty string</td><td class="col-where">Always empty in real data — cannot be used</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ ROLES ══════════ -->
+<div class="section" id="sec-roles">
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">tbl_employees_create_types</span>
+      <span class="tbl-stats">4 columns · 29 rows · ⚠ NOT YET JOINED in any route</span>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Official name (DB)</th><th>Our hardcoded name</th><th>Active emps</th><th>Match?</th></tr></thead>
+      <tbody>
+        <tr><td class="col-type">1</td><td>Author</td><td class="col-type">Author</td><td class="col-type">29</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">2</td><td>Editor</td><td class="col-type">Editor</td><td class="col-type">11</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">3</td><td>Event Manager</td><td class="col-type">Event Manager</td><td class="col-type">0</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">4</td><td>Leads</td><td class="col-type">Leads</td><td class="col-type">9</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">5</td><td>Marketing</td><td class="col-type">Marketing</td><td class="col-type">3</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">6</td><td>Pitch <strong>Department</strong></td><td class="col-type diff">Pitch Dept</td><td class="col-type">7</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">7</td><td>Sales <strong>Department</strong></td><td class="col-type diff">Sales Dept</td><td class="col-type">4</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">8</td><td>Backlinks & <strong>Promotion</strong></td><td class="col-type diff">Backlinks & Promo</td><td class="col-type">13</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">9</td><td>Developer</td><td class="col-type">Developer</td><td class="col-type">24</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">10</td><td>Publisher</td><td class="col-type">Publisher</td><td class="col-type">1</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">11</td><td><strong>System Administrator</strong></td><td class="col-type diff">Sys Admin</td><td class="col-type">5</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">12</td><td>Tasks</td><td class="col-type">Tasks</td><td class="col-type">1</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">13</td><td>Designer</td><td class="col-type">Designer</td><td class="col-type">9</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">14</td><td>HR <strong>Management</strong></td><td class="col-type diff">HR Mgmt</td><td class="col-type">2</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">15</td><td><strong>Set Backlinks Team Lead</strong></td><td class="col-type diff">BL Team Lead</td><td class="col-type">5</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">16</td><td>HR Head</td><td class="col-type">HR Head</td><td class="col-type">2</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">17</td><td>Community <strong>Manager</strong></td><td class="col-type diff">Community Mgr</td><td class="col-type">15</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">18</td><td>Partnership <strong>Manager</strong></td><td class="col-type diff">Partnership Mgr</td><td class="col-type">11</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">19</td><td>Listing <strong>Executive</strong></td><td class="col-type diff">Listing Exec</td><td class="col-type">10</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">20</td><td>Page Views</td><td class="col-type">Page Views</td><td class="col-type">1</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">21</td><td><strong>Business Development Manager</strong></td><td class="col-type diff">Biz Dev Mgr</td><td class="col-type">2</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">22</td><td>Data Analytics</td><td class="col-type">Data Analytics</td><td class="col-type">12</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">23</td><td><strong>Junior</strong> Recruiter</td><td class="col-type diff">Jr Recruiter</td><td class="col-type">7</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">24</td><td>Profile Viewer</td><td class="col-type">Profile Viewer</td><td class="col-type">6</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">25</td><td>Project <strong>Manager</strong></td><td class="col-type diff">Project Mgr</td><td class="col-type">7</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">26</td><td>Academy <strong>Junior</strong></td><td class="col-type diff">Academy Jr</td><td class="col-type">7</td><td class="diff">→ update</td></tr>
+        <tr><td class="col-type">27</td><td>Devops</td><td class="col-type">DevOps</td><td class="col-type">3</td><td class="same">✓ case only</td></tr>
+        <tr><td class="col-type">28</td><td>Testing</td><td class="col-type">Testing</td><td class="col-type">0</td><td class="same">✓</td></tr>
+        <tr><td class="col-type">29</td><td>HR Coordinator</td><td class="col-type">HR Coordinator</td><td class="col-type">2</td><td class="same">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ DEPARTMENTS ══════════ -->
+<div class="section" id="sec-depts">
+  <div style="margin-bottom:20px;padding:12px 16px;background:#1a1000;border:1px solid #78350f40;border-radius:8px;font-size:12px;color:#d97706">
+    Roles ARE the departments. <strong style="color:var(--text)">create_type_row_id</strong> (comma-separated role IDs on tbl_employees) is used to classify employees into departments — not tbl_employees_departments, which has no FK connection to employees.
+  </div>
+  <div class="dept-grid">
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#6366f1"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Content & Editorial</div>
+        <div class="dept-count" style="color:#6366f1">33</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 1, 2, 3, 10, 12, 20</div>
+        <div class="dept-roles">Author · Editor · Event Manager · Publisher · Tasks · Page Views</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#3b82f6"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Development</div>
+        <div class="dept-count" style="color:#3b82f6">30</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 9, 27, 28</div>
+        <div class="dept-roles">Developer · Devops · Testing</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#22c55e"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">SEO & Backlinks</div>
+        <div class="dept-count" style="color:#22c55e">18</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 8, 15, 19</div>
+        <div class="dept-roles">Backlinks & Promotion · Set Backlinks Team Lead · Listing Executive</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#06b6d4"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Marketing & Growth</div>
+        <div class="dept-count" style="color:#06b6d4">18</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 5, 17, 21</div>
+        <div class="dept-roles">Marketing · Community Manager · Business Development Manager</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#14b8a6"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Data & Analytics</div>
+        <div class="dept-count" style="color:#14b8a6">15</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 22, 25</div>
+        <div class="dept-roles">Data Analytics · Project Manager</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#8b5cf6"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">HR</div>
+        <div class="dept-count" style="color:#8b5cf6">14</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 14, 16, 23, 24, 29</div>
+        <div class="dept-roles">HR Management · HR Head · Junior Recruiter · Profile Viewer · HR Coordinator</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#f59e0b"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Sales & BD</div>
+        <div class="dept-count" style="color:#f59e0b">13</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 4, 6, 7, 18</div>
+        <div class="dept-roles">Leads · Pitch Department · Sales Department · Partnership Manager</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#ec4899"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Design</div>
+        <div class="dept-count" style="color:#ec4899">9</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 13</div>
+        <div class="dept-roles">Designer</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#f97316"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Academy</div>
+        <div class="dept-count" style="color:#f97316">7</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 26</div>
+        <div class="dept-roles">Academy Junior</div>
+      </div>
+    </div>
+    <div class="dept-card">
+      <div class="dept-bar" style="background:#ef4444"></div>
+      <div class="dept-card-head">
+        <div class="dept-card-name">Management</div>
+        <div class="dept-count" style="color:#ef4444">5</div>
+      </div>
+      <div class="dept-card-body">
+        <div class="dept-ids">IDs: 11</div>
+        <div class="dept-roles">System Administrator</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ALERTS DETAILS ══════════ -->
+<div class="section" id="sec-alertdetails">
+  <div style="padding:14px 18px;background:#1a1000;border:1px solid #78350f40;border-radius:8px;margin-bottom:20px;font-size:12px;color:#d97706">
+    This table has a <strong>fan-out problem</strong> — 1 alert row can match N detail rows (different rule_ids on the same agent+date). We pre-aggregate using <code style="font-family:'IBM Plex Mono',monospace">STRING_AGG(DISTINCT rule_name)</code> in a subquery before joining, to prevent duplicate alert rows in the UI.
+  </div>
+  <div class="tbl-block">
+    <div class="tbl-head">
+      <span class="tbl-name">Join strategy — alerts ↔ alerts_details</span>
+    </div>
+    <table>
+      <thead><tr><th>Step</th><th>SQL</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#f59e0b;white-space:nowrap">1. Pre-aggregate</td><td><code style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#4ade80">GROUP BY agent_id, DATE(alert_date_n_time)<br>STRING_AGG(DISTINCT rule_name LIMIT 5)<br>STRING_AGG(DISTINCT rule_group_name LIMIT 3)</code></td><td class="col-where">Collapses N detail rows per agent+day into 1 row</td></tr>
+        <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#f59e0b;white-space:nowrap">2. Join on</td><td><code style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#4ade80">det.agent_id = a.agent_id<br>AND det.alert_date = a.date</code></td><td class="col-where">1-to-1 join — no fan-out</td></tr>
+        <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#f59e0b;white-space:nowrap">3. Result</td><td><code style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#7dd3fc">rule_names: "Social Media Alert, Idle Time"<br>rule_groups: "Reminder Alerts, Social Media"</code></td><td class="col-where">Human-readable · shown on Alerts tab + EmpModal</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'))
+  document.getElementById('sec-' + id).classList.add('active')
+  event.target.classList.add('active')
+}
+
+function filterRows(input, tableId) {
+  const q = input.value.toLowerCase()
+  const rows = document.getElementById(tableId).querySelectorAll('tbody tr')
+  rows.forEach(row => {
+    if (row.classList.contains('section-divider')) { row.style.display = ''; return }
+    const text = row.textContent.toLowerCase()
+    row.style.display = text.includes(q) ? '' : 'none'
+  })
+}
+</script>
+</body>
+</html>

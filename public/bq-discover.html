@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BQ Discovery — CoinpediaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#06080c;--bg2:#111318;--bg3:#0d0f14;--bg4:#181c24;--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);--text:#e8eaf0;--text2:#8b90a0;--text3:#555c70;--gold:#f59e0b;--gold2:rgba(197,153,60,.12);--green:#22c55e;--blue:#3b82f6;--red:#ef4444;--teal:#14b8a6;--mono:'JetBrains Mono',monospace;--r:6px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:48px;background:var(--bg3);border-bottom:.5px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:0}
+.nav-brand{display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);text-decoration:none;margin-right:28px}
+.nav-brand-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.nav-links a{height:48px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:var(--text2);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+
+.page{margin-top:48px;padding:24px;height:calc(100vh - 48px);overflow-y:auto}
+
+.hero{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hero-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.hero-sub{font-size:12px;color:var(--text3);margin-top:4px;max-width:500px;line-height:1.6}
+.run-btn{height:36px;padding:0 18px;background:var(--gold2);border:.5px solid rgba(197,153,60,.4);border-radius:var(--r);color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.run-btn:hover{background:rgba(197,153,60,.2)}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.run-btn svg{transition:transform .4s}
+.run-btn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.progress-bar{height:2px;background:var(--bg4);border-radius:2px;margin-bottom:20px;overflow:hidden;display:none}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s;width:0%}
+
+/* STATUS CHIPS */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{height:28px;padding:0 12px;border-radius:14px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;border:.5px solid}
+.chip-ga4{background:rgba(245,158,11,.1);color:var(--gold);border-color:rgba(245,158,11,.25)}
+.chip-gsc{background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)}
+.chip-matomo{background:rgba(20,184,166,.1);color:#2dd4bf;border-color:rgba(20,184,166,.25)}
+.chip-unknown{background:rgba(255,255,255,.04);color:var(--text3);border-color:var(--border)}
+.chip-error{background:rgba(239,68,68,.1);color:#f87171;border-color:rgba(239,68,68,.25)}
+
+/* DATASET BLOCK */
+.ds-block{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.ds-header{padding:12px 16px;background:var(--bg3);border-bottom:.5px solid var(--border);display:flex;align-items:center;gap:10px;cursor:pointer}
+.ds-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text)}
+.ds-region{font-size:10px;font-family:var(--mono);color:var(--text3);background:var(--bg4);padding:2px 7px;border-radius:3px}
+.ds-count{font-size:11px;color:var(--text3);margin-left:auto}
+.ds-error{font-size:11px;color:var(--red);margin-left:auto}
+.ds-body{padding:0}
+.ds-body.hidden{display:none}
+
+/* TABLE ROWS */
+.tbl-row{padding:10px 16px;border-bottom:.5px solid var(--border);display:grid;grid-template-columns:28px 1fr 100px 100px 140px auto;align-items:center;gap:12px;cursor:pointer;transition:background .1s}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:var(--bg4)}
+.tbl-row.expanded{background:rgba(197,153,60,.04);border-left:2px solid var(--gold)}
+.tbl-num{font-size:10px;font-family:var(--mono);color:var(--text3);text-align:right}
+.tbl-name{font-family:var(--mono);font-size:12px;color:var(--text)}
+.tbl-rows{font-size:11px;font-family:var(--mono);color:var(--text2);text-align:right}
+.tbl-size{font-size:10px;color:var(--text3)}
+.purpose-badge{font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.p-ga4{background:rgba(245,158,11,.15);color:var(--gold)}
+.p-gsc{background:rgba(59,130,246,.15);color:#60a5fa}
+.p-matomo{background:rgba(20,184,166,.15);color:#2dd4bf}
+.p-pro{background:rgba(168,85,247,.15);color:#c084fc}
+.p-co{background:rgba(34,197,94,.15);color:#4ade80}
+.p-agent{background:rgba(239,68,68,.15);color:#f87171}
+.tbl-chevron{font-size:10px;color:var(--text3);transition:transform .2s}
+.tbl-row.expanded .tbl-chevron{transform:rotate(90deg)}
+
+/* DETAIL DRAWER */
+.tbl-detail{display:none;padding:14px 16px;background:var(--bg3);border-bottom:.5px solid var(--border)}
+.tbl-detail.show{display:block}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-section{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.col-list{display:flex;flex-wrap:wrap;gap:5px}
+.col-pill{font-size:10px;font-family:var(--mono);background:var(--bg4);border:.5px solid var(--border);padding:2px 7px;border-radius:3px;color:var(--text2)}
+.col-pill.key{border-color:rgba(197,153,60,.3);color:var(--gold);background:var(--gold2)}
+.sample-block{background:var(--bg2);border:.5px solid var(--border);border-radius:4px;padding:8px 10px;font-size:10px;font-family:var(--mono);color:var(--text2);max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+
+/* FOUND PANEL */
+.found-panel{background:var(--bg2);border:.5px solid rgba(34,197,94,.2);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;display:none}
+.found-panel.show{display:block}
+.found-title{font-size:12px;font-weight:600;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.found-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
+.found-item:last-child{border-bottom:none}
+.found-type{font-size:10px;font-weight:700;width:70px;flex-shrink:0;padding-top:2px}
+.found-path{font-family:var(--mono);font-size:11px;color:var(--text)}
+.found-note{font-size:11px;color:var(--text3);margin-top:2px}
+.copy-btn{height:22px;padding:0 8px;border-radius:3px;background:var(--bg4);border:.5px solid var(--border);color:var(--text3);font-size:10px;cursor:pointer;font-family:var(--mono);margin-left:auto;flex-shrink:0;transition:all .15s}
+.copy-btn:hover{color:var(--text);border-color:var(--border2)}
+
+/* SPINNER */
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+.loading-row{display:flex;align-items:center;justify-content:center;padding:32px;gap:10px;color:var(--text3);font-size:12px}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px;color:var(--text3);font-size:12px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="/dashboard-admin.html"><span class="nav-brand-dot"></span>CoinpediaAI</a>
+  <div class="nav-links" style="display:flex">
+    <a href="/dashboard-admin.html">Dashboard</a>
+    <a href="/professionals.html">Professionals</a>
+    <a href="/analytics.html">Analytics</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="hero">
+    <div>
+      <div class="hero-title">BigQuery Table Discovery</div>
+      <div class="hero-sub">Scans all datasets in <code style="font-family:var(--mono);font-size:11px;color:var(--gold)">for-ga4-bitquery-new</code> — finds real GA4 event tables, Search Console data, and Matomo tables so we can wire up the professionals page with actual traffic data.</div>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runDiscovery()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      Scan BigQuery
+    </button>
+  </div>
+
+  <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <!-- Chips showing what was found -->
+  <div class="chips" id="status-chips" style="display:none"></div>
+
+  <!-- Found tables summary -->
+  <div class="found-panel" id="found-panel">
+    <div class="found-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Identified Tables — copy these into the API config
+    </div>
+    <div id="found-items"></div>
+  </div>
+
+  <!-- Full dataset tree -->
+  <div id="ds-tree">
+    <div class="empty">Click <strong>Scan BigQuery</strong> to discover all tables</div>
+  </div>
+
+</div>
+
+<script>
+const API_TOKEN = 'coinpedia-admin-2026';
+
+// Key column names that indicate GA4/GSC tables
+const GA4_SIGNALS  = ['event_name','user_pseudo_id','event_timestamp','event_date','ga_session_id'];
+const GSC_SIGNALS  = ['query','clicks','impressions','ctr','position','data_date','url','page'];
+const MATOMO_SIGNALS = ['idvisitor','visit_total_actions','referer_url','visit_first_action_time','idsite'];
+
+async function runDiscovery(){
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.classList.add('spin');
+  btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Scanning…`;
+
+  const pb = document.getElementById('progress-bar');
+  pb.style.display = 'block';
+  animateProgress(0, 30, 800);
+
+  document.getElementById('ds-tree').innerHTML = '<div class="loading-row"><div class="spinner"></div><span>Querying INFORMATION_SCHEMA across all datasets…</span></div>';
+  document.getElementById('status-chips').style.display = 'none';
+  document.getElementById('found-panel').classList.remove('show');
+
+  try {
+    animateProgress(30, 70, 2000);
+    const r = await fetch('/api/bq-discover', { headers: { Authorization: 'Bearer '+API_TOKEN } });
+    if (!r.ok) throw new Error('API returned '+r.status);
+    const data = await r.json();
+    animateProgress(70, 100, 300);
+
+    setTimeout(() => { pb.style.display = 'none'; renderResults(data); }, 400);
+  } catch(e) {
+    pb.style.display = 'none';
+    document.getElementById('ds-tree').innerHTML = `<div class="empty" style="color:var(--red)">Discovery failed: ${e.message}<br><br><small style="color:var(--text3)">Make sure /api/bq-discover is deployed and your token is valid.</small></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('spin');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Re-Scan`;
+  }
+}
+
+function animateProgress(from, to, dur){
+  const fill = document.getElementById('progress-fill');
+  fill.style.transition = `width ${dur}ms ease`;
+  fill.style.width = to + '%';
+}
+
+function renderResults(data){
+  const datasets = data.datasets || {};
+  const found = { ga4:[], gsc:[], matomo:[] };
+  let totalTables = 0;
+
+  // Detect real table purposes from columns
+  for (const [dsId, ds] of Object.entries(datasets)) {
+    if (!ds.tables) continue;
+    totalTables += ds.tables.length;
+    for (const t of ds.tables) {
+      const cols = (t.columns||[]).map(c=>c.name.toLowerCase());
+      const fullPath = `for-ga4-bitquery-new.${dsId}.${t.name}`;
+
+      // GA4 detection
+      const ga4Score = GA4_SIGNALS.filter(s=>cols.includes(s)).length;
+      if (ga4Score >= 3 || t.likely_purpose === 'GA4_EVENTS') {
+        t._detected = 'GA4_EVENTS';
+        found.ga4.push({ path: fullPath, ds: dsId, table: t.name, cols: cols.filter(c=>GA4_SIGNALS.includes(c)), rows: t.row_count });
+      }
+      // GSC detection
+      const gscScore = GSC_SIGNALS.filter(s=>cols.includes(s)).length;
+      if (gscScore >= 4 || t.likely_purpose === 'GSC_DATA') {
+        t._detected = 'GSC_DATA';
+        found.gsc.push({ path: fullPath, ds: dsId, table: t.name, cols: cols.filter(c=>GSC_SIGNALS.includes(c)), rows: t.row_count });
+      }
+      // Matomo detection
+      const matomoScore = MATOMO_SIGNALS.filter(s=>cols.includes(s)).length;
+      if (matomoScore >= 3 || t.likely_purpose === 'MATOMO') {
+        t._detected = 'MATOMO';
+        found.matomo.push({ path: fullPath, ds: dsId, table: t.name, cols: cols.filter(c=>MATOMO_SIGNALS.includes(c)), rows: t.row_count });
+      }
+    }
+  }
+
+  // Render status chips
+  const chips = document.getElementById('status-chips');
+  chips.style.display = 'flex';
+  chips.innerHTML = `
+    <div class="chip chip-ga4"><span>GA4</span> ${found.ga4.length} table${found.ga4.length!==1?'s':''} found</div>
+    <div class="chip chip-gsc"><span>GSC</span> ${found.gsc.length} table${found.gsc.length!==1?'s':''} found</div>
+    <div class="chip chip-matomo"><span>Matomo</span> ${found.matomo.length} table${found.matomo.length!==1?'s':''} found</div>
+    <div class="chip chip-unknown">${totalTables} total tables</div>
+  `;
+
+  // Render found panel
+  if (found.ga4.length || found.gsc.length || found.matomo.length) {
+    const fp = document.getElementById('found-panel');
+    fp.classList.add('show');
+    const items = document.getElementById('found-items');
+    const rows = [];
+    found.ga4.forEach(t=>rows.push({ type:'GA4', typeClass:'p-ga4', ...t, note:`Matched columns: ${t.cols.slice(0,4).join(', ')}` }));
+    found.gsc.forEach(t=>rows.push({ type:'GSC', typeClass:'p-gsc', ...t, note:`Matched columns: ${t.cols.slice(0,4).join(', ')}` }));
+    found.matomo.forEach(t=>rows.push({ type:'Matomo', typeClass:'p-matomo', ...t, note:`Matched columns: ${t.cols.slice(0,4).join(', ')}` }));
+
+    items.innerHTML = rows.map(r=>`
+      <div class="found-item">
+        <span class="found-type purpose-badge ${r.typeClass}">${r.type}</span>
+        <div style="flex:1;min-width:0">
+          <div class="found-path">${r.path}</div>
+          <div class="found-note">${r.note} · ${(r.rows||0).toLocaleString()} rows</div>
+        </div>
+        <button class="copy-btn" onclick="copyText('${r.path}',this)">Copy</button>
+      </div>
+    `).join('');
+  }
+
+  // Render full dataset tree
+  const tree = document.getElementById('ds-tree');
+  tree.innerHTML = Object.entries(datasets).map(([dsId, ds]) => {
+    if (!ds.tables) {
+      return `<div class="ds-block"><div class="ds-header"><span class="ds-name">${dsId}</span><span class="ds-region">${ds.region||''}</span><span class="ds-error">Error: ${ds.error||'unknown'}</span></div></div>`;
+    }
+    const bodyId = 'body-'+dsId.replace(/[^a-z0-9]/gi,'');
+    return `
+      <div class="ds-block">
+        <div class="ds-header" onclick="toggleDs('${bodyId}')">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--gold)"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span class="ds-name">${dsId}</span>
+          <span class="ds-region">${ds.region||''}</span>
+          <span class="ds-count">${ds.tables.length} tables</span>
+        </div>
+        <div class="ds-body" id="${bodyId}">
+          ${ds.tables.length === 0
+            ? '<div class="empty">No tables found</div>'
+            : ds.tables.map((t,i) => renderTableRow(dsId, t, i)).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderTableRow(dsId, t, i){
+  const detailId = `detail-${dsId}-${i}`.replace(/[^a-z0-9-]/gi,'');
+  const rowId    = `row-${dsId}-${i}`.replace(/[^a-z0-9-]/gi,'');
+  const purpose  = t._detected || t.likely_purpose;
+  const purposeHtml = purpose ? `<span class="purpose-badge ${purposeClass(purpose)}">${purpose.replace('_',' ')}</span>` : '<span></span>';
+  const cols = (t.columns||[]);
+  const keySignals = [...GA4_SIGNALS,...GSC_SIGNALS,...MATOMO_SIGNALS];
+  const sampleJson = t.sample ? JSON.stringify(t.sample, null, 2) : null;
+
+  return `
+    <div class="tbl-row" id="${rowId}" onclick="toggleDetail('${rowId}','${detailId}')">
+      <span class="tbl-num">${i+1}</span>
+      <span class="tbl-name">${t.name}</span>
+      <span class="tbl-rows">${(t.row_count||0).toLocaleString()}</span>
+      <span class="tbl-size">${fmtBytes(t.size_bytes)}</span>
+      ${purposeHtml}
+      <span class="tbl-chevron">▶</span>
+    </div>
+    <div class="tbl-detail" id="${detailId}">
+      <div class="detail-grid">
+        <div>
+          <div class="detail-section">Columns (${cols.length})</div>
+          <div class="col-list">
+            ${cols.map(c=>`<span class="col-pill ${keySignals.includes(c.name.toLowerCase())?'key':''}">${c.name}</span>`).join('')}
+          </div>
+        </div>
+        ${sampleJson ? `
+        <div>
+          <div class="detail-section">Sample Row</div>
+          <div class="sample-block">${escHtml(sampleJson)}</div>
+        </div>` : '<div></div>'}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="copy-btn" style="height:26px;font-size:11px" onclick="copyText('for-ga4-bitquery-new.${dsId}.${t.name}',this)">Copy full path</button>
+        <button class="copy-btn" style="height:26px;font-size:11px" onclick="copyText('SELECT * FROM \`for-ga4-bitquery-new.${dsId}.${t.name}\` LIMIT 10',this)">Copy SELECT</button>
+      </div>
+    </div>`;
+}
+
+function purposeClass(p){
+  if(!p) return '';
+  if(p==='GA4_EVENTS') return 'p-ga4';
+  if(p==='GSC_DATA')   return 'p-gsc';
+  if(p==='MATOMO')     return 'p-matomo';
+  if(p==='PROFESSIONALS') return 'p-pro';
+  if(p==='COMPANIES')  return 'p-co';
+  if(p==='AGENT_STAGING') return 'p-agent';
+  return '';
+}
+
+function toggleDs(id){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('hidden');
+}
+
+function toggleDetail(rowId, detailId){
+  const row=document.getElementById(rowId);
+  const det=document.getElementById(detailId);
+  if(!row||!det) return;
+  const isOpen=det.classList.contains('show');
+  det.classList.toggle('show');
+  row.classList.toggle('expanded');
+}
+
+function fmtBytes(b){
+  b=parseInt(b||0);
+  if(b>1e9) return (b/1e9).toFixed(1)+'GB';
+  if(b>1e6) return (b/1e6).toFixed(1)+'MB';
+  if(b>1e3) return (b/1e3).toFixed(1)+'KB';
+  return b+'B';
+}
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function copyText(txt, btn){
+  navigator.clipboard.writeText(txt).then(()=>{
+    const orig=btn.textContent; btn.textContent='Copied!';
+    btn.style.color='var(--green)';
+    setTimeout(()=>{ btn.textContent=orig; btn.style.color=''; },1500);
+  });
+}
+</script>
+</body>
+</html>

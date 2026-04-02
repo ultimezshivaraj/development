@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CP Database — Application Understanding</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #212126;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0efec;
+    --muted: #888784;
+    --hint: #555452;
+    --blue: #4f8ef7;
+    --blue-bg: rgba(79,142,247,0.1);
+    --blue-border: rgba(79,142,247,0.25);
+    --green: #4db882;
+    --green-bg: rgba(77,184,130,0.1);
+    --amber: #e8a838;
+    --amber-bg: rgba(232,168,56,0.1);
+    --red: #e05555;
+    --red-bg: rgba(224,85,85,0.1);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 40px;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .header-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 540px;
+  }
+
+  /* Stats row */
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .stat-pill b { color: var(--text); font-weight: 500; }
+  .stat-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue); flex-shrink: 0;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 7px 18px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    outline: none;
+  }
+  .tab:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .tab.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    transition: border-color 0.18s;
+  }
+  .card:hover { border-color: var(--border2); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .row:last-child { border: none; padding-bottom: 0; }
+  .row-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 7px;
+  }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .dot-red { background: var(--red); }
+  .dot-blue { background: var(--blue); }
+  .dot-gray { background: var(--hint); }
+
+  /* Flow steps */
+  .flow-section { margin-bottom: 28px; }
+  .flow-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .fstep {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fnum {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-border);
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .farr { color: var(--hint); font-size: 16px; }
+
+  /* Observation cards */
+  .obs-card {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    padding: 14px 16px;
+    background: var(--surface);
+    transition: border-color 0.18s;
+  }
+  .obs-card:hover { border-right-color: var(--border2); border-top-color: var(--border2); border-bottom-color: var(--border2); }
+  .obs-green { border-left-color: var(--green); }
+  .obs-amber { border-left-color: var(--amber); }
+  .obs-red { border-left-color: var(--red); }
+  .obs-blue { border-left-color: var(--blue); }
+  .obs-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .obs-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Section title */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Database Analysis — cp_db</div>
+    <h1 class="header-title">Application Understanding</h1>
+    <p class="header-sub">Full breakdown of a crypto professional networking platform — modules, flows, entities, and key observations.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-pill"><div class="stat-dot"></div><b>200</b> collections</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--green)"></div><b>22</b> domains</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--amber)"></div><b>13</b> modules</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--red)"></div><b>5</b> auth providers</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--muted)"></div>Full SEO pipeline</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--muted)"></div>Admin moderation system</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('overview', this)">What is it?</button>
+    <button class="tab" onclick="show('modules', this)">All modules</button>
+    <button class="tab" onclick="show('userflow', this)">User flows</button>
+    <button class="tab" onclick="show('entities', this)">Core entities</button>
+    <button class="tab" onclick="show('observations', this)">My observations</button>
+    <button class="tab" onclick="show('news', this)">News</button>
+  </div>
+
+  <!-- WHAT IS IT -->
+  <div id="overview" class="section active">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--blue-bg)">🌐</div>
+          <div><div class="card-title">Platform type</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>A crypto-focused professional networking &amp; information platform</div>
+        <div class="row"><div class="row-dot dot-green"></div>Similar to LinkedIn + CoinMarketCap + Eventbrite — combined</div>
+        <div class="row"><div class="row-dot dot-green"></div>Targets crypto professionals, companies, investors &amp; enthusiasts</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Filename prefix "cp_" suggests CoinPedia or similar brand</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--green-bg)">👤</div>
+          <div><div class="card-title">Who uses it</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Professionals — create profiles, share expertise, get followers</div>
+        <div class="row"><div class="row-dot dot-green"></div>Companies — list businesses, products, funding, team members</div>
+        <div class="row"><div class="row-dot dot-green"></div>Admins / Sub-Admins — approve &amp; moderate all content</div>
+        <div class="row"><div class="row-dot dot-amber"></div>All content goes through approval_status before publishing</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--amber-bg)">📊</div>
+          <div><div class="card-title">Scale indicators</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>200 collections across 22 domains</div>
+        <div class="row"><div class="row-dot dot-green"></div>Score systems on professionals (9 scores) and companies (12 scores)</div>
+        <div class="row"><div class="row-dot dot-green"></div>Full SEO pipeline: meta, OG, Twitter, robots, schema</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Multi-auth: email, Google, Apple, Facebook, Telegram</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(168,100,255,0.12)">💡</div>
+          <div><div class="card-title">Revenue clues</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Advertisement banners with date-based scheduling</div>
+        <div class="row"><div class="row-dot dot-green"></div>Event ticketing with coupon/discount support</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Token launchpads and airdrop listings</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Premium membership / profile score incentives likely</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL MODULES -->
+  <div id="modules" class="section">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--blue-bg)">👤</div>
+          <div><div class="card-title">Professional profiles</div><div class="card-sub">LinkedIn-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Profile with bio, designation, gender, social links</div>
+        <div class="row"><div class="row-dot dot-green"></div>Work experience, awards, FAQs, portfolio wallets</div>
+        <div class="row"><div class="row-dot dot-green"></div>Follow/unfollow with confirm_request_status</div>
+        <div class="row"><div class="row-dot dot-green"></div>Profile score across 9 dimensions (SEO, social, FAQ…)</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Claim system for auto-created profiles</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--green-bg)">🏢</div>
+          <div><div class="card-title">Company directory</div><div class="card-sub">Crunchbase-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Company with 12 profile score dimensions</div>
+        <div class="row"><div class="row-dot dot-green"></div>Employees, products, holdings, revenue, social links</div>
+        <div class="row"><div class="row-dot dot-green"></div>Partner network, watchlists, NFT wallets</div>
+        <div class="row"><div class="row-dot dot-green"></div>Funding rounds with investor types &amp; amounts</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Regulatory type tracking per country</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(77,184,130,0.12)">📈</div>
+          <div><div class="card-title">Crypto market data</div><div class="card-sub">CoinMarketCap-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Tokens with live prices, 24h change, market cap, volume</div>
+        <div class="row"><div class="row-dot dot-green"></div>Trades, liquidity pools, tokenomics, launchpads</div>
+        <div class="row"><div class="row-dot dot-green"></div>Exchange TVL, airdrop listings, price history</div>
+        <div class="row"><div class="row-dot dot-green"></div>Contract address search with approval workflow</div>
+        <div class="row"><div class="row-dot dot-amber"></div>CoinGecko &amp; CoinMarketCap IDs mapped for price feeds</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--amber-bg)">📅</div>
+          <div><div class="card-title">Events platform</div><div class="card-sub">Eventbrite-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Events with speakers, sponsors, partners, tickets</div>
+        <div class="row"><div class="row-dot dot-green"></div>Attendees, invitations, collaboration requests</div>
+        <div class="row"><div class="row-dot dot-green"></div>Coupon codes, ticket types, FAQ, contact info</div>
+        <div class="row"><div class="row-dot dot-green"></div>8-dimension event profile score</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Webinar/online meeting support via meeting_link</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--red-bg)">💼</div>
+          <div><div class="card-title">Jobs board</div><div class="card-sub">Indeed-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Full job listing: title, skills, salary range, openings</div>
+        <div class="row"><div class="row-dot dot-green"></div>Applications with resume, CTC, experience</div>
+        <div class="row"><div class="row-dot dot-green"></div>Categories, roles, industries, languages, genders</div>
+        <div class="row"><div class="row-dot dot-amber"></div>cln_jobs_old suggests a major schema migration happened</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(130,100,255,0.12)">🎓</div>
+          <div><div class="card-title">Academy / LMS</div><div class="card-sub">Udemy-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Courses → Lessons → Quizzes → Certificates</div>
+        <div class="row"><div class="row-dot dot-green"></div>Per-lesson scoring, streak tracking, page tracking</div>
+        <div class="row"><div class="row-dot dot-green"></div>Reminder emails for incomplete courses</div>
+        <div class="row"><div class="row-dot dot-amber"></div>3 "old" collections = at least 2 LMS rewrites</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(255,100,150,0.1)">👥</div>
+          <div><div class="card-title">Community</div><div class="card-sub">Twitter/Reddit-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Posts with groups, reposts, likes, comments</div>
+        <div class="row"><div class="row-dot dot-green"></div>Threaded comments with parent_comment_id</div>
+        <div class="row"><div class="row-dot dot-green"></div>Article polling: questions, votes, email gates</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Community article publish request/review workflow</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--green-bg)">🖼️</div>
+          <div><div class="card-title">Portfolio &amp; NFTs</div><div class="card-sub">Zapper-style module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Wallet-linked NFT collections for users &amp; companies</div>
+        <div class="row"><div class="row-dot dot-green"></div>Token portfolio assets with network support</div>
+        <div class="row"><div class="row-dot dot-green"></div>Portfolio search by wallet address (IP tracked)</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Not-listed token support via manual address search</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--amber-bg)">🏆</div>
+          <div><div class="card-title">Weekly contests</div><div class="card-sub">Gamification module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Timed quiz contests with scoring</div>
+        <div class="row"><div class="row-dot dot-green"></div>Per-question MCQ with correct_answer stored</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Points system feeds leaderboard</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--blue-bg)">🔍</div>
+          <div><div class="card-title">SEO engine</div><div class="card-sub">Full-stack SEO module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Static URL metadata: title, description, OG, Twitter</div>
+        <div class="row"><div class="row-dot dot-green"></div>Schema type, robots index/follow, page type</div>
+        <div class="row"><div class="row-dot dot-green"></div>Change log tracks all SEO edits with before/after</div>
+        <div class="row"><div class="row-dot dot-green"></div>SEO scores on professionals, companies, events, tokens</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(255,120,60,0.1)">✉️</div>
+          <div><div class="card-title">Email &amp; notifications</div><div class="card-sub">SendGrid-powered module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Newsletter drip campaigns with day_number scheduling</div>
+        <div class="row"><div class="row-dot dot-green"></div>Bounce tracking, unsubscribes, category subscriptions</div>
+        <div class="row"><div class="row-dot dot-green"></div>Push notification preferences per user</div>
+        <div class="row"><div class="row-dot dot-amber"></div>sg_message_id in cln_emails_events = SendGrid confirmed</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(150,150,150,0.1)">🛡️</div>
+          <div><div class="card-title">Admin system</div><div class="card-sub">Multi-tier moderation</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Admins + sub-admins with granular access types</div>
+        <div class="row"><div class="row-dot dot-green"></div>IP tracking for all admin/professional logins</div>
+        <div class="row"><div class="row-dot dot-green"></div>Report issues with tab-level granularity</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Sub-admin disable with reason tracking</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(255,180,50,0.1)">📰</div>
+          <div><div class="card-title">News &amp; notifications</div><div class="card-sub">Media &amp; content alerts module</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>News categories mapped via cln_static_news_notifications_categories</div>
+        <div class="row"><div class="row-dot dot-green"></div>Per-category subscriptions in cln_subscribe_to_categories</div>
+        <div class="row"><div class="row-dot dot-green"></div>Global notifications broadcast to all users</div>
+        <div class="row"><div class="row-dot dot-green"></div>Thread-based notification grouping via cln_notifications_threads</div>
+        <div class="row"><div class="row-dot dot-amber"></div>Notification messages stored as reusable templates</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER FLOWS -->
+  <div id="userflow" class="section">
+    <div class="flow-section">
+      <div class="flow-label">Professional registration</div>
+      <div class="flow-steps">
+        <div class="fstep"><div class="fnum">1</div>Sign up (email / Google / Apple / Facebook / Telegram)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">2</div>Verify email (OTP via cln_auth_verify_emails)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">3</div>Build profile (bio, designation, social links)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">4</div>Admin approval (approval_status)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">5</div>Published — profile_score calculated</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="flow-section">
+      <div class="flow-label">Token listing workflow</div>
+      <div class="flow-steps">
+        <div class="fstep"><div class="fnum">1</div>User submits contract address</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">2</div>Stored in cln_markets_search_contract_addresses</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">3</div>Sub-admin reviews (approval_status / reject_reason)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">4</div>Price feeds pull from CoinGecko / CoinMarketCap IDs</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">5</div>Live in cln_markets_tokens with rank &amp; market data</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="flow-section">
+      <div class="flow-label">Event creation &amp; publishing</div>
+      <div class="flow-steps">
+        <div class="fstep"><div class="fnum">1</div>User/Company creates event</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">2</div>Add speakers, tickets, sponsors, FAQ</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">3</div>Admin approves (approval_status)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">4</div>Professionals notified (cln_event_notify_professionals)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">5</div>Attendees register, invitees tracked, watchlists built</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="flow-section">
+      <div class="flow-label">Academy learning path</div>
+      <div class="flow-steps">
+        <div class="fstep"><div class="fnum">1</div>Browse courses</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">2</div>Read lessons (reader IP logged)</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">3</div>Take quiz per lesson</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">4</div>Score tracked + streak updated</div>
+        <div class="farr">→</div>
+        <div class="fstep"><div class="fnum">5</div>Certificate issued on course completion</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CORE ENTITIES -->
+  <div id="entities" class="section">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--blue-bg)">🔑</div>
+          <div><div class="card-title">Central entity: Professional</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: notifications, followers, social links, awards</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: work experience, portfolios, SEO, points</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: academy progress, events, jobs, community</div>
+        <div class="row"><div class="row-dot dot-amber"></div>~20 related collections orbit this single entity</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--green-bg)">🔑</div>
+          <div><div class="card-title">Central entity: Company</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: employees, products, holdings, revenue</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: social links, FAQ, wallets, NFTs, followers</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: events (as organiser), jobs, funding rounds</div>
+        <div class="row"><div class="row-dot dot-amber"></div>~18 related collections orbit this entity</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:rgba(77,184,130,0.1)">🔑</div>
+          <div><div class="card-title">Central entity: Token</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: prices, history, exchanges, launchpads</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: tokenomics, team members, liquidity</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: watchlists, voting, ETF data</div>
+        <div class="row"><div class="row-dot dot-amber"></div>~15 related collections orbit this entity</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon" style="background:var(--amber-bg)">🔑</div>
+          <div><div class="card-title">Central entity: Event</div></div>
+        </div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: speakers, sponsors, partners, tickets</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: attendees, guests, FAQs, coupons</div>
+        <div class="row"><div class="row-dot dot-green"></div>Links to: counts, watchlists, contacts, tags</div>
+        <div class="row"><div class="row-dot dot-amber"></div>~16 related collections orbit this entity</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBSERVATIONS -->
+  <div id="observations" class="section">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Strength</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Warning</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Critical issue</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Notable pattern</div>
+    </div>
+    <div class="grid-3">
+      <div class="obs-card obs-green">
+        <div class="obs-title">Well-designed scoring system</div>
+        <div class="obs-desc">Both professionals and companies have multi-dimensional profile scores (9 and 12 fields). This cleverly gamifies profile completion and drives engagement.</div>
+      </div>
+      <div class="obs-card obs-green">
+        <div class="obs-title">Full approval pipeline</div>
+        <div class="obs-desc">Nearly every major entity has an approval_status field. Content moderation is deeply baked into the architecture from day one.</div>
+      </div>
+      <div class="obs-card obs-green">
+        <div class="obs-title">Multi-auth done right</div>
+        <div class="obs-desc">Separate collections for each OAuth provider (Google, Apple, Facebook, Telegram) plus email/OTP. Clean separation makes it easy to add new providers.</div>
+      </div>
+      <div class="obs-card obs-green">
+        <div class="obs-title">Strong SEO architecture</div>
+        <div class="obs-desc">Every major entity has SEO sub-documents. A dedicated change log tracks every SEO edit with before/after — this is production-grade SEO management.</div>
+      </div>
+      <div class="obs-card obs-amber">
+        <div class="obs-title">3 LMS rewrites visible</div>
+        <div class="obs-desc">cln_academy_courses_olds, _chapters_olds, _lessons_olds show the academy was rebuilt at least twice. Old collections should be archived immediately.</div>
+      </div>
+      <div class="obs-card obs-amber">
+        <div class="obs-title">Jobs module rebuilt too</div>
+        <div class="obs-desc">cln_jobs_old (38 fields) vs cln_jobs (20 fields) — a major simplification happened. Old data should be migrated or archived.</div>
+      </div>
+      <div class="obs-card obs-amber">
+        <div class="obs-title">Flat score fields</div>
+        <div class="obs-desc">8–12 score fields stored flat in professionals and companies. Should be embedded as a scores sub-document for atomic updates and cleaner queries.</div>
+      </div>
+      <div class="obs-card obs-amber">
+        <div class="obs-title">Typos in field names</div>
+        <div class="obs-desc">liqidity_row_id, liqiudity_updated_status, collobration_name — these are live in production and could cause inconsistent bugs in application code.</div>
+      </div>
+      <div class="obs-card obs-red">
+        <div class="obs-title">No TTL on OTP collections</div>
+        <div class="obs-desc">cln_auth_verify_emails stores OTPs with no expiry index. These accumulate indefinitely, creating both a security risk and storage bloat.</div>
+      </div>
+      <div class="obs-card obs-red">
+        <div class="obs-title">Missing unique indexes</div>
+        <div class="obs-desc">email_id on professionals, symbol on tokens, contract_address — these are logically unique but likely have no unique index enforcing it at the DB level.</div>
+      </div>
+      <div class="obs-card obs-blue">
+        <div class="obs-title">Claim system is sophisticated</div>
+        <div class="obs-desc">Both professionals and companies can be pre-created by admins and later "claimed" by the real owner. claim_status manages this across multiple collections.</div>
+      </div>
+      <div class="obs-card obs-blue">
+        <div class="obs-title">SendGrid deeply integrated</div>
+        <div class="obs-desc">cln_emails_events stores sg_message_id for delivery tracking. Combined with bounce/unsubscribe collections, this is a complete email lifecycle management system.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <!-- NEWS -->
+  <div id="news" class="section">
+
+    <!-- Search + filters -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+      <input id="news-search" type="text" placeholder="Search news..." oninput="filterNews()"
+        style="flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none">
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="news-filters">
+        <button class="nf-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="nf-btn" onclick="setFilter('market',this)">Market</button>
+        <button class="nf-btn" onclick="setFilter('platform',this)">Platform</button>
+        <button class="nf-btn" onclick="setFilter('defi',this)">DeFi</button>
+        <button class="nf-btn" onclick="setFilter('nft',this)">NFT</button>
+        <button class="nf-btn" onclick="setFilter('regulation',this)">Regulation</button>
+      </div>
+    </div>
+
+    <!-- Featured big card -->
+    <div class="news-featured" id="news-featured" style="margin-bottom:20px"></div>
+
+    <!-- News grid -->
+    <div class="news-grid" id="news-grid"></div>
+
+    <div id="news-empty" style="display:none;text-align:center;padding:40px;color:var(--muted);font-size:14px">No articles match your search.</div>
+  </div>
+
+<style>
+  .nf-btn {
+    font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 14px;border-radius:100px;
+    border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;
+  }
+  .nf-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.25)}
+  .nf-btn.active{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+
+  .news-grid {
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;
+  }
+
+  .news-card {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px 22px;display:flex;flex-direction:column;gap:10px;
+    cursor:pointer;transition:border-color .18s, transform .15s;
+  }
+  .news-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+
+  .news-cat {
+    font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;
+    padding:3px 10px;border-radius:100px;display:inline-flex;width:fit-content;
+  }
+  .cat-market  {background:var(--green-bg);color:var(--green)}
+  .cat-platform{background:var(--blue-bg);color:var(--blue)}
+  .cat-defi    {background:rgba(130,100,255,0.12);color:#a47fff}
+  .cat-nft     {background:rgba(255,100,180,0.1);color:#f07eb8}
+  .cat-regulation{background:var(--red-bg);color:var(--red)}
+
+  .news-title {
+    font-family:'Syne',sans-serif;font-size:14px;font-weight:600;
+    color:var(--text);line-height:1.4;
+  }
+  .news-summary {font-size:12px;color:var(--muted);line-height:1.55;flex:1}
+  .news-footer {display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+  .news-source {font-size:11px;color:var(--hint)}
+  .news-time   {font-size:11px;color:var(--hint)}
+
+  /* Featured */
+  .featured-card {
+    background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);
+    padding:28px 30px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;
+    cursor:pointer;transition:border-color .18s;
+  }
+  .featured-card:hover{border-color:rgba(255,255,255,0.22)}
+  .featured-label {
+    font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--amber);margin-bottom:10px;
+  }
+  .featured-title {
+    font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+    color:var(--text);line-height:1.3;margin-bottom:10px;
+  }
+  .featured-summary {font-size:13px;color:var(--muted);line-height:1.6;max-width:540px}
+  .featured-meta {display:flex;align-items:center;gap:14px;margin-top:14px;font-size:12px;color:var(--hint)}
+  .featured-badge {
+    display:flex;align-items:center;justify-content:center;
+    width:64px;height:64px;border-radius:14px;font-size:28px;
+    background:var(--surface2);flex-shrink:0;
+  }
+</style>
+
+<script>
+const NEWS = [
+  {
+    id:1, cat:'market', featured:true,
+    emoji:'📈',
+    title:'Bitcoin surpasses $100K — crypto professionals see surge in platform signups',
+    summary:'Following Bitcoin\'s historic milestone, CoinPedia-tracked professional profiles increased by 34% week-over-week. Token watchlist additions in cln_tokens_wishlists hit a new all-time high as retail and institutional interest converged.',
+    source:'CoinPedia Market Desk', time:'2 hours ago'
+  },
+  {
+    id:2, cat:'platform',
+    title:'New Academy streak system drives 3× course completion rates',
+    summary:'The newly added cln_academy_streaks collection, tracking daily learning consistency, has shown measurable impact. Users maintaining 7+ day streaks complete courses at triple the rate of non-streak users.',
+    source:'Platform Update', time:'5 hours ago'
+  },
+  {
+    id:3, cat:'defi',
+    title:'Liquidity pool data expanded: 12 new DEX integrations added to cln_markets_liquidity_details',
+    summary:'The market data module now tracks liquidity from 12 additional decentralised exchanges, bringing total monitored pools to over 3,400. Trade volumes and pair token data are updated in real time.',
+    source:'DeFi Desk', time:'8 hours ago'
+  },
+  {
+    id:4, cat:'nft',
+    title:'NFT portfolio tracker launches multi-chain support for company wallets',
+    summary:'cln_company_wallet_address_nfts now supports assets across Ethereum, Polygon, and Solana. Companies can link multiple wallets and showcase their NFT holdings directly on their profiles.',
+    source:'NFT & Web3', time:'1 day ago'
+  },
+  {
+    id:5, cat:'regulation',
+    title:'New regulatory body mappings added for 18 countries in cln_exchange_bodies',
+    summary:'Compliance data has been updated for crypto exchanges operating in the EU, UAE, Singapore, and South Korea. The cln_company_regulatory_types collection reflects the latest licensing frameworks.',
+    source:'Regulation Watch', time:'1 day ago'
+  },
+  {
+    id:6, cat:'platform',
+    title:'Event ticketing module upgraded — dynamic coupon codes now live',
+    summary:'The cln_event_coupons collection has been extended to support percentage-based and fixed-amount discounts. Organisers can now create time-limited coupon codes directly from the event dashboard.',
+    source:'Platform Update', time:'2 days ago'
+  },
+  {
+    id:7, cat:'market',
+    title:'Weekly contest engagement up 60% — leaderboard powered by cln_professionals_points_lists',
+    summary:'Gamification is working. The weekly crypto quiz contests now attract thousands of participants, with the top leaderboard positions correlating strongly with higher profile view counts and follower growth.',
+    source:'CoinPedia Market Desk', time:'2 days ago'
+  },
+  {
+    id:8, cat:'defi',
+    title:'Token launchpad listings hit record 48 active IDOs tracked this month',
+    summary:'cln_tokens_launchpads is seeing record activity as new projects leverage the platform\'s visibility. Soft cap, token allocation, and payment type data are now surfaced on token detail pages.',
+    source:'DeFi Desk', time:'3 days ago'
+  },
+  {
+    id:9, cat:'nft',
+    title:'Community NFT watchlists gain social sharing feature',
+    summary:'Users can now make their cln_users_nft_collections_watchlists public, enabling profile visitors to see which NFT collections a professional is following. Early data shows a 22% increase in cross-profile discovery.',
+    source:'NFT & Web3', time:'3 days ago'
+  },
+  {
+    id:10, cat:'regulation',
+    title:'SendGrid bounce rate drops to 0.4% after email hygiene overhaul',
+    summary:'Following a cleanup of cln_bounced_emails and improvements to the unsubscribe flow, the platform\'s email deliverability score improved significantly. Newsletter open rates rose from 18% to 27%.',
+    source:'Platform Ops', time:'4 days ago'
+  },
+  {
+    id:11, cat:'platform',
+    title:'SEO change log now tracks 100K+ edits across professionals, companies and events',
+    summary:'cln_seo_change_logs has crossed a major milestone. The audit trail covering meta titles, descriptions and OG tags is now used by the content team to roll back accidental SEO changes within minutes.',
+    source:'Platform Update', time:'5 days ago'
+  },
+  {
+    id:12, cat:'market',
+    title:'Exchange TVL data integrated from 200+ protocols via cln_markets_exchanges_tvls',
+    summary:'Total Value Locked data now covers over 200 DeFi protocols. The chainTvls breakdown allows users to filter TVL by individual blockchain, giving a granular view of liquidity distribution.',
+    source:'CoinPedia Market Desk', time:'6 days ago'
+  },
+];
+
+let currentFilter = 'all';
+
+function renderNews(list) {
+  const featured = list.find(n => n.featured && currentFilter === 'all');
+  const cards = list.filter(n => !n.featured || currentFilter !== 'all');
+
+  const featuredEl = document.getElementById('news-featured');
+  const gridEl = document.getElementById('news-grid');
+  const emptyEl = document.getElementById('news-empty');
+
+  if (featured) {
+    featuredEl.style.display = 'block';
+    featuredEl.innerHTML = `
+      <div class="featured-card">
+        <div>
+          <div class="featured-label">Featured</div>
+          <div class="featured-title">${featured.title}</div>
+          <div class="featured-summary">${featured.summary}</div>
+          <div class="featured-meta">
+            <span class="news-cat cat-${featured.cat}">${featured.cat}</span>
+            <span>${featured.source}</span>
+            <span>${featured.time}</span>
+          </div>
+        </div>
+        <div class="featured-badge">${featured.emoji || '📰'}</div>
+      </div>`;
+  } else {
+    featuredEl.style.display = 'none';
+  }
+
+  if (!cards.length && !featured) {
+    gridEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  gridEl.innerHTML = cards.map(n => `
+    <div class="news-card">
+      <span class="news-cat cat-${n.cat}">${n.cat}</span>
+      <div class="news-title">${n.title}</div>
+      <div class="news-summary">${n.summary}</div>
+      <div class="news-footer">
+        <span class="news-source">${n.source}</span>
+        <span class="news-time">${n.time}</span>
+      </div>
+    </div>`).join('');
+}
+
+function filterNews() {
+  const q = document.getElementById('news-search').value.trim().toLowerCase();
+  let list = NEWS.filter(n =>
+    (currentFilter === 'all' || n.cat === currentFilter) &&
+    (n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q))
+  );
+  renderNews(list);
+}
+
+function setFilter(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.nf-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  filterNews();
+}
+
+renderNews(NEWS);
+</script>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

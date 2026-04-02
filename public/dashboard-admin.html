@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Coinpedia AI Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080c;--bg2:#111318;--bg3:#0d0f14;--border:#1e2028;--border2:#25272f;--text:#e4e4e7;--text2:#a1a1aa;--text3:#71717a;--text4:#52525b;--accent-c:#f59e0b;--gold:#c9993c;--gdim:rgba(201,153,60,0.1);--gbd:rgba(201,153,60,0.25);--green:#47a876;--grdim:rgba(71,168,118,0.1);--grbd:rgba(71,168,118,0.25);--red:#d94f4f;--reddim:rgba(217,79,79,0.1);--redbd:rgba(217,79,79,0.25);--blue:#4f8ef0;--bluedim:rgba(79,142,240,0.1);--bluebd:rgba(79,142,240,0.22);--purple:#9b72e8}
+[data-theme="light"]{--bg:#f8f9fb;--bg2:#ffffff;--bg3:#f1f3f5;--border:#e2e4e8;--border2:#d1d5db;--text:#1a1a2e;--text2:#4a4a5a;--text3:#6b7280;--text4:#9ca3af}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
+
+/* Nav */
+.topnav{height:48px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:90}
+.nav-brand{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin-right:24px;text-decoration:none}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-c)}
+.nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;height:48px;font-size:12px;font-weight:500;color:var(--text3);text-decoration:none;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.nav-link:hover{color:var(--text);background:var(--bg3)}
+.nav-link.active{color:var(--text);border-bottom-color:var(--accent-c)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.theme-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.theme-btn:hover{border-color:var(--accent-c);color:var(--accent-c)}
+
+/* Layout */
+.app{max-width:1280px;margin:0 auto;padding:24px}
+
+/* Page header */
+.page-header{margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.refresh-btn{padding:7px 14px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:6px}
+.refresh-btn:hover{border-color:var(--accent-c);color:var(--accent-c)}
+.refresh-btn.loading .spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Stats Grid */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;transition:all .2s;position:relative;overflow:hidden}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--bar-color,var(--accent-c));opacity:.6}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-weight:500}
+.stat-value{font-size:26px;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:5px}
+.stat-link{display:block;text-decoration:none;color:inherit}
+.stat-link:hover .stat-value{color:var(--accent-c)}
+
+/* Section header */
+.sec{margin-bottom:24px}
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.sec-link{font-size:11px;color:var(--accent-c);text-decoration:none;opacity:.8}
+.sec-link:hover{opacity:1}
+
+/* Two column layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+@media(max-width:900px){.two-col,.three-col{grid-template-columns:1fr}}
+
+/* Card */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card-title-label{font-size:10px;font-weight:400;color:var(--text3)}
+
+/* Row in card */
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.row:last-child{border:none;padding-bottom:0}
+.row-key{color:var(--text2)}
+.row-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);font-weight:500}
+.row-val.gold{color:var(--accent-c)}
+.row-val.green{color:var(--green)}
+.row-val.red{color:var(--red)}
+.row-val.blue{color:var(--blue)}
+
+/* Agent status */
+.agent-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.agent-row:last-child{border:none}
+.agent-company{color:var(--text);font-weight:500}
+.agent-count{font-size:10px;padding:2px 8px;border-radius:100px;font-family:monospace}
+.ac-pend{background:var(--gdim);color:var(--accent-c);border:0.5px solid var(--gbd)}
+.ac-appr{background:var(--bluedim);color:var(--blue);border:0.5px solid var(--bluebd)}
+.ac-merg{background:var(--grdim);color:var(--green);border:0.5px solid var(--grbd)}
+
+/* Quick links */
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.qlink{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);text-decoration:none;color:var(--text);transition:all .2s}
+.qlink:hover{border-color:var(--border2);background:var(--bg3)}
+.qlink-icon{font-size:18px;flex-shrink:0}
+.qlink-label{font-size:12px;font-weight:500;color:var(--text)}
+.qlink-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.qlink-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:100px;background:var(--gdim);color:var(--accent-c);border:0.5px solid var(--gbd);font-family:monospace}
+
+/* Loading skeleton */
+.skel{background:var(--border);border-radius:4px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}
+
+/* Error */
+.err-msg{font-size:11px;color:var(--red);padding:4px 0}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* Toast */
+.toast{position:fixed;top:16px;right:16px;padding:10px 16px;border-radius:8px;font-size:12px;z-index:200;transition:all .22s;pointer-events:none;opacity:0;transform:translateY(-8px)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:var(--grdim);border:1px solid var(--grbd);color:var(--green)}
+.toast.error{background:var(--reddim);border:1px solid var(--redbd);color:var(--red)}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="/dashboard-admin.html"><span class="nav-dot"></span>Coinpedia AI Analyst</a>
+  <a class="nav-link active" href="/dashboard-admin.html">📊 Dashboard</a>
+  <a class="nav-link" href="/Employees-Ultimez.html">👥 Employees</a>
+  <a class="nav-link" href="/companies.html">🏢 Companies</a>
+  <a class="nav-link" href="/admin.html">📈 QD Reports</a>
+  <div class="nav-right">
+    <a class="nav-link" href="/agent-review.html" style="font-size:11px;padding:0 12px">📋 Review Queue <span id="nav-pending" style="font-size:10px;color:var(--accent-c)"></span></a>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+</nav>
+
+<div class="app">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Admin Dashboard</div>
+      <div class="page-sub" id="last-updated">Loading...</div>
+    </div>
+    <button class="refresh-btn" onclick="loadAll()" id="refresh-btn">
+      <span class="spin" id="spin">↻</span> Refresh
+    </button>
+  </div>
+
+  <!-- Platform Live Counts -->
+  <div class="sec-header">
+    <span class="sec-title">Platform Overview</span>
+  </div>
+  <div class="stats-grid" id="platform-stats">
+    <div class="stat-card"><div class="stat-label">Companies</div><div class="stat-value skel" style="height:26px;width:80px"></div></div>
+    <div class="stat-card"><div class="stat-label">Events</div><div class="stat-value skel" style="height:26px;width:60px"></div></div>
+    <div class="stat-card"><div class="stat-label">Markets</div><div class="stat-value skel" style="height:26px;width:60px"></div></div>
+    <div class="stat-card"><div class="stat-label">News</div><div class="stat-value skel" style="height:26px;width:60px"></div></div>
+    <div class="stat-card"><div class="stat-label">Professionals</div><div class="stat-value skel" style="height:26px;width:60px"></div></div>
+  </div>
+
+  <!-- Agent + Traffic row -->
+  <div class="two-col">
+
+    <!-- Agent Status -->
+    <div class="sec">
+      <div class="sec-header">
+        <span class="sec-title">Agent Status</span>
+        <a class="sec-link" href="/agent-review.html">Open Review Queue →</a>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px" id="agent-stats">
+        <div class="stat-card" style="--bar-color:var(--accent-c)"><div class="stat-label">Pending Review</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+        <div class="stat-card" style="--bar-color:var(--blue)"><div class="stat-label">Approved</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+        <div class="stat-card" style="--bar-color:var(--green)"><div class="stat-label">Merged</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top companies by pending rows <span class="card-title-label">needs review</span></div>
+        <div id="top-pending"><div class="skel" style="height:12px;width:100%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:80%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:90%;border-radius:3px"></div></div>
+      </div>
+    </div>
+
+    <!-- GA4 Traffic -->
+    <div class="sec">
+      <div class="sec-header">
+        <span class="sec-title">Traffic (GA4)</span>
+        <a class="sec-link" href="/dashboard.html">Full Reports →</a>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px" id="traffic-stats">
+        <div class="stat-card" style="--bar-color:var(--blue)"><div class="stat-label">Users Today</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+        <div class="stat-card" style="--bar-color:var(--purple)"><div class="stat-label">Sessions</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+        <div class="stat-card" style="--bar-color:var(--green)"><div class="stat-label">Pageviews</div><div class="stat-value skel" style="height:26px;width:50px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Traffic by section <span class="card-title-label">last 7 days</span></div>
+        <div id="traffic-breakdown"><div class="skel" style="height:12px;width:100%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:70%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:85%;border-radius:3px"></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick Links -->
+  <div class="sec-header">
+    <span class="sec-title">Quick Actions</span>
+  </div>
+  <div class="quick-links" id="quick-links">
+    <a class="qlink" href="/companies.html">
+      <span class="qlink-icon">🏢</span>
+      <div><div class="qlink-label">Companies</div><div class="qlink-sub">Manage 3,070 companies</div></div>
+    </a>
+    <a class="qlink" href="/agent-review.html">
+      <span class="qlink-icon">📋</span>
+      <div><div class="qlink-label">Review Queue</div><div class="qlink-sub">Approve agent-staged rows</div></div>
+      <span class="qlink-badge" id="ql-pending">—</span>
+    </a>
+    <a class="qlink" href="/admin.html">
+      <span class="qlink-icon">📈</span>
+      <div><div class="qlink-label">QD Reports</div><div class="qlink-sub">84 reports across 12 categories</div></div>
+    </a>
+    <a class="qlink" href="/Employees-Ultimez.html">
+      <span class="qlink-icon">👥</span>
+      <div><div class="qlink-label">Employees</div><div class="qlink-sub">Team management</div></div>
+    </a>
+    <a class="qlink" href="/dashboard.html">
+      <span class="qlink-icon">📊</span>
+      <div><div class="qlink-label">Employee Reports</div><div class="qlink-sub">Traffic, content, SEO</div></div>
+    </a>
+    <a class="qlink" href="/" target="_blank">
+      <span class="qlink-icon">💬</span>
+      <div><div class="qlink-label">Public Chatbot</div><div class="qlink-sub">Live at coinpedia.org</div></div>
+    </a>
+  </div>
+
+  <!-- Data Quality -->
+  <div class="sec">
+    <div class="sec-header">
+      <span class="sec-title">Data Quality — Companies</span>
+      <a class="sec-link" href="/companies.html">View All →</a>
+    </div>
+    <div class="three-col" id="dq-grid">
+      <div class="card">
+        <div class="card-title">Enrichment Coverage</div>
+        <div id="dq-coverage"><div class="skel" style="height:12px;width:100%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:75%;border-radius:3px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Profile Score Distribution</div>
+        <div id="dq-score"><div class="skel" style="height:12px;width:100%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:60%;border-radius:3px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Agent Last Run</div>
+        <div id="agent-lastrun"><div class="skel" style="height:12px;width:100%;border-radius:3px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:80%;border-radius:3px"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var AUTH = 'Bearer coinpedia-admin-2026';
+var HEADERS = { Authorization: AUTH };
+
+function toggleTheme() {
+  var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '🌙' : '☀️';
+}
+(function() {
+  var t = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '🌙' : '☀️';
+})();
+
+function fmtNum(n) {
+  n = parseInt(n) || 0;
+  return n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(1)+'k' : String(n);
+}
+
+function toast(msg, type) {
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast ' + (type||'') + ' show';
+  setTimeout(function() { el.classList.remove('show'); }, 3000);
+}
+
+// ── Load platform counts ────────────────────────────────────────────────────
+async function loadPlatformCounts() {
+  try {
+    var res = await fetch('/api/agent-companies?page=1&limit=1', { headers: HEADERS });
+    var d = await res.json();
+    var total = d.total || '—';
+
+    document.getElementById('platform-stats').innerHTML =
+      statCard('Companies', fmtNum(total), '/companies.html', 'var(--accent-c)', 'All registered') +
+      statCard('Events', '—', '#', 'var(--blue)', 'Loading...') +
+      statCard('Markets', '—', '#', 'var(--purple)', 'Loading...') +
+      statCard('News', '—', '#', 'var(--green)', 'Loading...') +
+      statCard('Professionals', '74k+', '/companies.html', 'var(--text3)', 'Registered users');
+  } catch(e) {
+    document.getElementById('platform-stats').innerHTML = '<div style="color:var(--red);font-size:11px;padding:8px">Failed to load platform stats</div>';
+  }
+}
+
+function statCard(label, val, href, color, sub) {
+  return '<a class="stat-link" href="' + href + '">'
+    + '<div class="stat-card" style="--bar-color:' + color + '">'
+    + '<div class="stat-label">' + label + '</div>'
+    + '<div class="stat-value">' + val + '</div>'
+    + '<div class="stat-sub">' + sub + '</div>'
+    + '</div></a>';
+}
+
+// ── Load agent stats ────────────────────────────────────────────────────────
+async function loadAgentStats() {
+  try {
+    var res = await fetch('/api/agent-queue?status=all&limit=1', { headers: HEADERS });
+    var d = await res.json();
+    var s = d.summary || {};
+
+    var pending  = s.pending  || 0;
+    var approved = s.approved || 0;
+    var merged   = s.merged   || 0;
+
+    document.getElementById('nav-pending').textContent = pending > 0 ? pending : '';
+    document.getElementById('ql-pending').textContent = pending || '—';
+
+    document.getElementById('agent-stats').innerHTML =
+      '<div class="stat-card" style="--bar-color:var(--accent-c)"><div class="stat-label">Pending Review</div><div class="stat-value gold" style="color:var(--accent-c)">' + pending + '</div><div class="stat-sub">needs action</div></div>' +
+      '<div class="stat-card" style="--bar-color:var(--blue)"><div class="stat-label">Approved</div><div class="stat-value" style="color:var(--blue)">' + approved + '</div><div class="stat-sub">ready to merge</div></div>' +
+      '<div class="stat-card" style="--bar-color:var(--green)"><div class="stat-label">Merged</div><div class="stat-value" style="color:var(--green)">' + merged + '</div><div class="stat-sub">live in DB</div></div>';
+
+    // Top pending companies
+    var rows = (d.items || []).filter(function(r) { return r.status === 'pending'; });
+    var coMap = {};
+    rows.forEach(function(r) {
+      if (!coMap[r.company_id]) coMap[r.company_id] = { name: r.company_name || r.company_id, count: 0 };
+      coMap[r.company_id].count++;
+    });
+    var top = Object.values(coMap).sort(function(a,b) { return b.count - a.count; }).slice(0, 5);
+
+    if (!top.length) {
+      document.getElementById('top-pending').innerHTML = '<div style="font-size:11px;color:var(--text4);font-style:italic;padding:4px 0">No pending rows</div>';
+    } else {
+      document.getElementById('top-pending').innerHTML = top.map(function(c) {
+        return '<div class="agent-row"><span class="agent-company">' + esc(c.name) + '</span>'
+          + '<span class="agent-count ac-pend">' + c.count + ' pending</span></div>';
+      }).join('');
+    }
+  } catch(e) {
+    document.getElementById('agent-stats').innerHTML = '<div class="err-msg">Failed to load agent stats</div>';
+  }
+}
+
+// ── Load GA4 traffic ────────────────────────────────────────────────────────
+async function loadTraffic() {
+  try {
+    var res = await fetch('/api/overview', { headers: HEADERS });
+    var d = await res.json();
+
+    var users    = d.users_today      || d.usersToday    || 0;
+    var sessions = d.sessions_today   || d.sessions      || 0;
+    var pv       = d.pageviews_today  || d.pageviews     || 0;
+
+    document.getElementById('traffic-stats').innerHTML =
+      '<div class="stat-card" style="--bar-color:var(--blue)"><div class="stat-label">Users Today</div><div class="stat-value" style="color:var(--blue)">' + fmtNum(users) + '</div><div class="stat-sub">active users</div></div>' +
+      '<div class="stat-card" style="--bar-color:var(--purple)"><div class="stat-label">Sessions</div><div class="stat-value" style="color:var(--purple)">' + fmtNum(sessions) + '</div></div>' +
+      '<div class="stat-card" style="--bar-color:var(--green)"><div class="stat-label">Pageviews</div><div class="stat-value" style="color:var(--green)">' + fmtNum(pv) + '</div></div>';
+
+    // Section breakdown — use whatever top_pages or section data is available
+    var topPages = d.top_pages || d.topPages || [];
+    var sectionData = [
+      { label: 'Companies', val: d.companies_views || '—' },
+      { label: 'News', val: d.news_views || '—' },
+      { label: 'Markets', val: d.markets_views || '—' },
+    ];
+
+    if (topPages.length) {
+      document.getElementById('traffic-breakdown').innerHTML = topPages.slice(0,5).map(function(p) {
+        return '<div class="row"><span class="row-key">' + esc(String(p.page||p.path||'—').substring(0,40)) + '</span><span class="row-val blue">' + fmtNum(p.views||p.pageviews||0) + '</span></div>';
+      }).join('');
+    } else {
+      document.getElementById('traffic-breakdown').innerHTML = sectionData.map(function(s) {
+        return '<div class="row"><span class="row-key">' + s.label + '</span><span class="row-val blue">' + s.val + '</span></div>';
+      }).join('') + '<div style="font-size:11px;color:var(--text4);margin-top:8px">Full breakdown in QD Reports →</div>';
+    }
+  } catch(e) {
+    document.getElementById('traffic-stats').innerHTML = '<div class="err-msg">GA4 data unavailable — <a href="/dashboard.html" style="color:var(--blue)">view in Reports</a></div>';
+    document.getElementById('traffic-breakdown').innerHTML = '<a href="/dashboard.html" style="font-size:12px;color:var(--blue)">Open QD Reports for traffic data →</a>';
+  }
+}
+
+// ── Load data quality ───────────────────────────────────────────────────────
+async function loadDataQuality() {
+  try {
+    var res = await fetch('/api/agent-queue?status=all&limit=1', { headers: HEADERS });
+    var d = await res.json();
+    var s = d.summary || {};
+
+    var total    = (s.pending||0) + (s.approved||0) + (s.merged||0) + (s.rejected||0);
+    var enriched = (s.approved||0) + (s.merged||0);
+    var pct      = total > 0 ? Math.round((enriched/total)*100) : 0;
+
+    document.getElementById('dq-coverage').innerHTML =
+      '<div class="row"><span class="row-key">Enriched rows</span><span class="row-val green">' + enriched.toLocaleString() + '</span></div>' +
+      '<div class="row"><span class="row-key">Total rows</span><span class="row-val">' + total.toLocaleString() + '</span></div>' +
+      '<div class="row"><span class="row-key">Coverage</span><span class="row-val gold">' + pct + '%</span></div>';
+
+    var high = s.high_score || 0, med = s.med_score || 0, low = s.low_score || 0;
+    document.getElementById('dq-score').innerHTML =
+      '<div class="row"><span class="row-key">80+ (Strong)</span><span class="row-val green">' + (high||'—') + '</span></div>' +
+      '<div class="row"><span class="row-key">50-79 (Moderate)</span><span class="row-val gold">' + (med||'—') + '</span></div>' +
+      '<div class="row"><span class="row-key">0-49 (Needs work)</span><span class="row-val red">' + (low||'—') + '</span></div>';
+
+    var lastRun = s.last_run || d.last_run;
+    var lastRunStr = lastRun ? new Date(lastRun).toLocaleString('en-GB') : 'No runs yet';
+    document.getElementById('agent-lastrun').innerHTML =
+      '<div class="row"><span class="row-key">Last run</span><span class="row-val">' + lastRunStr + '</span></div>' +
+      '<div class="row"><span class="row-key">Pending review</span><span class="row-val gold">' + (s.pending||0) + '</span></div>' +
+      '<div class="row"><span class="row-key">Rejected</span><span class="row-val red">' + (s.rejected||0) + '</span></div>' +
+      '<div style="margin-top:10px"><a href="/agent-review.html" style="font-size:11px;color:var(--accent-c);text-decoration:none">Open Review Queue →</a></div>';
+  } catch(e) {
+    document.getElementById('dq-coverage').innerHTML = '<div class="err-msg">Failed to load</div>';
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function loadAll() {
+  var btn = document.getElementById('refresh-btn');
+  var spin = document.getElementById('spin');
+  btn.classList.add('loading');
+  spin.style.display = 'inline-block';
+
+  document.getElementById('last-updated').textContent = 'Loading...';
+
+  await Promise.allSettled([
+    loadPlatformCounts(),
+    loadAgentStats(),
+    loadTraffic(),
+    loadDataQuality()
+  ]);
+
+  btn.classList.remove('loading');
+  spin.style.display = '';
+  var now = new Date().toLocaleString('en-GB');
+  document.getElementById('last-updated').textContent = 'Last updated: ' + now;
+}
+
+window.addEventListener('DOMContentLoaded', loadAll);
+</script>
+</body>
+</html>

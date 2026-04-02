@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Professionals — CoinpediaAI Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── DESIGN TOKENS ──────────────────────────────────────── */
+:root {
+  --bg:       #06080c;
+  --bg2:      #111318;
+  --bg3:      #0d0f14;
+  --bg4:      #181c24;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #e8eaf0;
+  --text2:    #8b90a0;
+  --text3:    #555c70;
+  --accent-c: #f59e0b;
+  --gold:     #c9993c;
+  --gold2:    rgba(197,153,60,0.12);
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --blue:     #3b82f6;
+  --purple:   #a855f7;
+  --nav-h:    48px;
+  --sidebar-w:220px;
+  --panel-w:  680px;
+  --radius:   6px;
+  --mono:     'JetBrains Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;overflow:hidden}
+
+/* ── SCROLLBAR ──────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* ── TOPNAV ─────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:var(--nav-h);
+  background:var(--bg3);
+  border-bottom:0.5px solid var(--border);
+  display:flex;align-items:center;gap:0;
+  padding:0 20px;
+}
+.nav-brand{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  color:var(--text);text-decoration:none;
+  margin-right:28px;flex-shrink:0;
+}
+.nav-brand-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent-c);
+  box-shadow:0 0 8px var(--accent-c);
+}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1}
+.nav-links a{
+  height:var(--nav-h);display:flex;align-items:center;
+  padding:0 14px;font-size:13px;font-weight:500;
+  color:var(--text2);text-decoration:none;
+  border-bottom:2px solid transparent;
+  transition:color .15s,border-color .15s;
+  white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--accent-c);border-bottom-color:var(--accent-c)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-right a{
+  height:32px;padding:0 12px;border-radius:var(--radius);
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;color:var(--text2);
+  text-decoration:none;border:0.5px solid var(--border);
+  transition:all .15s;
+}
+.nav-right a:hover{color:var(--text);border-color:var(--border2)}
+.nav-right a.active{color:var(--accent-c);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.layout{
+  display:flex;
+  margin-top:var(--nav-h);
+  height:calc(100vh - var(--nav-h));
+  overflow:hidden;
+}
+
+/* ── SIDEBAR ────────────────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg3);
+  border-right:0.5px solid var(--border);
+  overflow-y:auto;
+  padding:16px 0;
+}
+.sidebar-section{margin-bottom:20px}
+.sidebar-title{
+  font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);
+  padding:0 16px;margin-bottom:8px;
+}
+.filter-group{padding:0 16px;margin-bottom:12px}
+.filter-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block}
+.filter-select{
+  width:100%;background:var(--bg4);border:0.5px solid var(--border2);
+  border-radius:var(--radius);color:var(--text);font-size:12px;
+  padding:6px 10px;outline:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b90a0'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:28px;
+}
+.filter-select:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(197,153,60,.12)}
+.score-range-wrap{display:flex;flex-direction:column;gap:6px}
+.range-row{display:flex;align-items:center;gap:8px}
+.range-row label{font-size:11px;color:var(--text3);width:28px;flex-shrink:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:3px;border-radius:2px;
+  background:var(--bg4);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--gold);cursor:pointer;
+}
+.range-val{
+  font-size:10px;font-family:var(--mono);color:var(--accent-c);
+  min-width:24px;text-align:right;
+}
+.sidebar-stat{
+  padding:8px 16px;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;
+}
+.sidebar-stat-label{color:var(--text3)}
+.sidebar-stat-val{
+  font-family:var(--mono);font-size:11px;color:var(--accent-c);
+  background:var(--gold2);padding:1px 6px;border-radius:3px;
+}
+.sidebar-btn{
+  margin:0 16px;width:calc(100% - 32px);
+  background:var(--gold2);border:0.5px solid rgba(197,153,60,.35);
+  border-radius:var(--radius);color:var(--accent-c);
+  font-size:12px;font-weight:600;padding:7px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;letter-spacing:.03em;
+  transition:all .15s;
+}
+.sidebar-btn:hover{background:rgba(197,153,60,.2)}
+.sidebar-btn:active{transform:scale(.98)}
+
+/* ── MAIN ───────────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── TOOLBAR ────────────────────────────────────────────── */
+.toolbar{
+  padding:12px 20px;
+  border-bottom:0.5px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg3);flex-shrink:0;
+}
+.search-wrap{
+  flex:1;max-width:400px;position:relative;
+}
+.search-wrap svg{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--text3);pointer-events:none;
+}
+.search-wrap input{
+  width:100%;background:var(--bg4);
+  border:0.5px solid var(--border2);border-radius:var(--radius);
+  color:var(--text);font-size:13px;
+  padding:7px 12px 7px 34px;outline:none;
+  font-family:'DM Sans',sans-serif;
+  transition:border-color .15s;
+}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(197,153,60,.1)}
+.sort-select{
+  background:var(--bg4);border:0.5px solid var(--border2);
+  border-radius:var(--radius);color:var(--text2);font-size:12px;
+  padding:7px 28px 7px 10px;outline:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b90a0'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.sort-select:focus{border-color:var(--gold)}
+.toolbar-count{
+  margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--text3);
+  white-space:nowrap;
+}
+.toolbar-count span{color:var(--accent-c)}
+
+/* ── PROFESSIONALS LIST ─────────────────────────────────── */
+.list-area{
+  flex:1;overflow-y:auto;padding:12px 20px;
+  display:flex;flex-direction:column;gap:6px;
+}
+
+/* Professional row card */
+.pro-card{
+  background:var(--bg2);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:12px 16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:all .15s;position:relative;
+}
+.pro-card:hover{
+  border-color:var(--border2);
+  background:var(--bg4);
+}
+.pro-card.active{
+  border-color:rgba(197,153,60,.4);
+  background:rgba(197,153,60,.04);
+}
+.pro-card::before{
+  content:'';
+  position:absolute;left:0;top:8px;bottom:8px;
+  width:2px;border-radius:0 2px 2px 0;
+  background:transparent;transition:background .15s;
+}
+.pro-card.active::before{background:var(--gold)}
+
+/* Avatar */
+.pro-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--bg4);border:0.5px solid var(--border2);
+  flex-shrink:0;overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.pro-avatar img{
+  width:100%;height:100%;object-fit:cover;
+  border-radius:50%;
+}
+.pro-avatar-initials{
+  font-size:14px;font-weight:600;color:var(--gold);
+  font-family:'Syne',sans-serif;
+}
+.pro-avatar-score{
+  position:absolute;bottom:-2px;right:-2px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--bg3);border:1.5px solid var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-family:var(--mono);font-weight:500;
+}
+
+/* Main info */
+.pro-info{flex:1;min-width:0}
+.pro-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pro-name{
+  font-size:13px;font-weight:600;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pro-username{
+  font-size:11px;font-family:var(--mono);color:var(--text3);
+}
+.pro-meta{
+  font-size:12px;color:var(--text2);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pro-meta-sep{color:var(--text3);margin:0 5px}
+
+/* Badges */
+.badge{
+  display:inline-flex;align-items:center;
+  font-size:10px;font-weight:600;letter-spacing:.04em;
+  padding:2px 6px;border-radius:3px;
+  white-space:nowrap;flex-shrink:0;
+}
+.badge-green{background:rgba(34,197,94,.12);color:#4ade80;border:0.5px solid rgba(34,197,94,.2)}
+.badge-red{background:rgba(239,68,68,.12);color:#f87171;border:0.5px solid rgba(239,68,68,.2)}
+.badge-gold{background:var(--gold2);color:var(--accent-c);border:0.5px solid rgba(197,153,60,.3)}
+.badge-blue{background:rgba(59,130,246,.12);color:#60a5fa;border:0.5px solid rgba(59,130,246,.2)}
+.badge-purple{background:rgba(168,85,247,.12);color:#c084fc;border:0.5px solid rgba(168,85,247,.2)}
+.badge-dim{background:rgba(255,255,255,.05);color:var(--text3);border:0.5px solid var(--border)}
+
+/* Score pill */
+.score-pill{
+  display:flex;align-items:center;gap:5px;
+  flex-shrink:0;
+}
+.score-bar{
+  width:50px;height:3px;background:var(--bg4);
+  border-radius:2px;overflow:hidden;flex-shrink:0;
+}
+.score-fill{height:100%;border-radius:2px;transition:width .3s}
+.score-num{
+  font-size:11px;font-family:var(--mono);color:var(--text2);
+  min-width:22px;text-align:right;
+}
+
+/* Social icons row */
+.pro-socials{display:flex;gap:5px;flex-shrink:0}
+.social-dot{
+  width:22px;height:22px;border-radius:4px;
+  background:var(--bg4);border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;transition:all .15s;
+}
+.social-dot:hover{border-color:var(--border2);background:var(--bg3)}
+.social-dot svg{color:var(--text3)}
+
+/* ── DETAIL PANEL ───────────────────────────────────────── */
+.panel{
+  width:0;flex-shrink:0;
+  background:var(--bg3);
+  border-left:0.5px solid var(--border);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:width .25s cubic-bezier(.4,0,.2,1);
+}
+.panel.open{width:var(--panel-w)}
+.panel-inner{
+  width:var(--panel-w);
+  display:flex;flex-direction:column;
+  height:100%;overflow:hidden;
+}
+
+/* Panel header */
+.panel-header{
+  padding:16px 20px 0;
+  border-bottom:0.5px solid var(--border);
+  flex-shrink:0;
+}
+.panel-header-top{
+  display:flex;align-items:flex-start;gap:14px;
+  margin-bottom:12px;
+}
+.panel-avatar{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--bg4);border:0.5px solid var(--border2);
+  flex-shrink:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.panel-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.panel-avatar-initials{font-size:20px;font-weight:700;color:var(--gold);font-family:'Syne',sans-serif}
+.panel-name-block{flex:1;min-width:0}
+.panel-name{
+  font-family:'Syne',sans-serif;font-size:17px;font-weight:700;
+  color:var(--text);line-height:1.3;
+}
+.panel-username{
+  font-size:12px;font-family:var(--mono);color:var(--text3);margin-top:2px;
+}
+.panel-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.panel-close{
+  width:28px;height:28px;border-radius:var(--radius);
+  background:transparent;border:0.5px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.panel-close:hover{background:var(--bg4);color:var(--text)}
+
+/* Tabs */
+.panel-tabs{
+  display:flex;gap:0;overflow-x:auto;
+  margin-top:8px;
+}
+.panel-tabs::-webkit-scrollbar{display:none}
+.panel-tab{
+  height:36px;padding:0 14px;
+  font-size:12px;font-weight:500;color:var(--text3);
+  cursor:pointer;border:none;background:transparent;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all .15s;
+  font-family:'DM Sans',sans-serif;
+}
+.panel-tab:hover{color:var(--text2)}
+.panel-tab.active{color:var(--accent-c);border-bottom-color:var(--accent-c)}
+
+/* Panel body */
+.panel-body{flex:1;overflow-y:auto;padding:0}
+.tab-pane{display:none;padding:16px 20px}
+.tab-pane.active{display:block}
+
+/* Section heading inside panel */
+.panel-section-title{
+  font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:10px;margin-top:16px;
+}
+.panel-section-title:first-child{margin-top:0}
+
+/* Field grid */
+.field-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.field-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.field-item{display:flex;flex-direction:column;gap:3px}
+.field-item.full{grid-column:1/-1}
+.field-key{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.field-val{
+  font-size:12px;color:var(--text);font-family:var(--mono);
+  word-break:break-all;
+}
+.field-val.normal{font-family:'DM Sans',sans-serif;font-size:13px}
+.field-val a{color:var(--accent-c);text-decoration:none}
+.field-val a:hover{text-decoration:underline}
+
+/* Score display */
+.score-display{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg4);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 14px;
+  margin-bottom:12px;
+}
+.score-big{
+  font-family:'Syne',sans-serif;font-size:28px;font-weight:700;
+}
+.score-bar-big{
+  flex:1;height:5px;background:var(--bg3);
+  border-radius:3px;overflow:hidden;
+}
+.score-fill-big{height:100%;border-radius:3px;transition:width .6s .1s}
+.score-label{font-size:11px;color:var(--text3)}
+
+/* Work experience card */
+.work-card{
+  background:var(--bg2);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;
+  margin-bottom:8px;position:relative;
+}
+.work-card-header{display:flex;align-items:flex-start;gap:10px}
+.work-company-logo{
+  width:32px;height:32px;border-radius:4px;
+  background:var(--bg4);border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;overflow:hidden;font-size:11px;color:var(--text3);
+}
+.work-company-logo img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.work-title{font-size:13px;font-weight:600;color:var(--text)}
+.work-company{font-size:12px;color:var(--accent-c);margin-top:1px}
+.work-dates{
+  font-size:11px;font-family:var(--mono);color:var(--text3);margin-top:4px;
+}
+.work-current{
+  display:inline-flex;align-items:center;
+  font-size:9px;font-weight:700;letter-spacing:.08em;
+  background:rgba(34,197,94,.12);color:#4ade80;
+  padding:1px 5px;border-radius:2px;margin-left:6px;
+  vertical-align:middle;
+}
+
+/* Social links panel */
+.social-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.social-link-card{
+  background:var(--bg2);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 12px;
+  display:flex;align-items:center;gap:8px;
+  text-decoration:none;transition:all .15s;
+}
+.social-link-card:hover{border-color:var(--border2);background:var(--bg4)}
+.social-link-icon{
+  width:28px;height:28px;border-radius:5px;
+  background:var(--bg4);border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.social-link-name{font-size:11px;font-weight:600;color:var(--text2)}
+.social-link-handle{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:1px;word-break:break-all}
+
+/* Enrichment table */
+.enrich-summary{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  margin-bottom:14px;
+}
+.enrich-stat{
+  background:var(--bg2);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 12px;text-align:center;
+}
+.enrich-stat-num{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+}
+.enrich-stat-label{font-size:10px;color:var(--text3);margin-top:2px}
+.enrich-row{
+  background:var(--bg2);border:0.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 12px;
+  margin-bottom:6px;cursor:pointer;
+  transition:border-color .15s;
+}
+.enrich-row:hover{border-color:var(--border2)}
+.enrich-row-header{display:flex;align-items:center;gap:8px}
+.enrich-section{font-size:11px;font-family:var(--mono);color:var(--text3);width:70px;flex-shrink:0}
+.enrich-field{font-size:12px;font-weight:500;color:var(--text);flex:1}
+.enrich-body{
+  display:none;margin-top:10px;padding-top:10px;
+  border-top:0.5px solid var(--border);
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.enrich-body.hidden{display:none}
+.enrich-col-label{font-size:10px;color:var(--text3);margin-bottom:4px}
+.enrich-val{font-size:11px;color:var(--text2);background:var(--bg4);padding:6px 8px;border-radius:4px;word-break:break-word;min-height:28px}
+
+/* Divider */
+.divider{
+  border:none;border-top:0.5px solid var(--border);
+  margin:12px 0;
+}
+
+/* Empty state */
+.empty{
+  text-align:center;padding:40px 20px;color:var(--text3);
+}
+.empty svg{margin-bottom:10px;opacity:.4}
+.empty p{font-size:13px}
+
+/* Loader spinner */
+.spinner{
+  width:20px;height:20px;
+  border:2px solid var(--border);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  margin:auto;
+}
+.loading-row{
+  display:flex;justify-content:center;align-items:center;
+  padding:40px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:20px;right:20px;z-index:999;
+  background:var(--bg4);border:0.5px solid var(--border2);
+  border-radius:var(--radius);padding:10px 16px;
+  font-size:12px;color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+  transform:translateY(20px);opacity:0;
+  transition:all .2s;pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* Pagination */
+.pagination{
+  display:flex;align-items:center;gap:6px;
+  padding:12px 20px;border-top:0.5px solid var(--border);
+  background:var(--bg3);flex-shrink:0;
+}
+.page-btn{
+  height:28px;min-width:28px;padding:0 8px;
+  background:var(--bg4);border:0.5px solid var(--border);
+  border-radius:4px;color:var(--text2);font-size:12px;
+  cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+}
+.page-btn:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+.page-btn.active{background:var(--gold2);border-color:rgba(197,153,60,.4);color:var(--accent-c)}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.page-info{margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--text3)}
+
+/* Placeholder shimmer */
+.shimmer{
+  background:linear-gradient(90deg,var(--bg2) 25%,var(--bg4) 50%,var(--bg2) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.2s infinite;
+  border-radius:3px;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-line{height:10px;margin-bottom:6px}
+.sk-circle{border-radius:50%}
+
+/* Run agent button */
+.run-agent-btn{
+  height:32px;padding:0 14px;
+  background:var(--gold2);
+  border:0.5px solid rgba(197,153,60,.4);
+  border-radius:var(--radius);
+  color:var(--accent-c);font-size:12px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:6px;
+  font-family:'DM Sans',sans-serif;
+  transition:all .15s;flex-shrink:0;
+}
+.run-agent-btn:hover{background:rgba(197,153,60,.2)}
+.run-agent-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── ANALYTICS TAB STYLES ───────────────────────────────── */
+.analytics-range{display:flex;gap:4px;margin-bottom:12px}
+.ar-btn{height:24px;padding:0 9px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:.5px solid var(--border);background:var(--bg4);color:var(--text3);transition:all .15s}
+.ar-btn.active{background:var(--gold2);border-color:rgba(197,153,60,.35);color:var(--accent-c)}
+.an-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.an-stat-row.cols3{grid-template-columns:1fr 1fr 1fr}
+.an-stat{background:var(--bg4);border:.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;position:relative;overflow:hidden}
+.an-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;border-radius:var(--radius) var(--radius) 0 0}
+.an-stat.c-gold::before{background:var(--accent-c)}
+.an-stat.c-blue::before{background:var(--blue)}
+.an-stat.c-green::before{background:var(--green)}
+.an-stat.c-teal::before{background:#14b8a6}
+.an-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.an-stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);line-height:1}
+.an-stat-delta{font-size:10px;margin-top:3px}
+.delta-up{color:var(--green)}.delta-down{color:var(--red)}.delta-flat{color:var(--text3)}
+.an-chart-card{background:var(--bg4);border:.5px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.an-chart-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.an-chart-wrap{position:relative;height:120px}
+.an-chart-wrap.sm{height:90px}
+.an-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg4)}
+.an-section{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.an-section::after{content:'';flex:1;height:.5px;background:var(--border)}
+.an-table{width:100%;border-collapse:collapse}
+.an-table th{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:5px 8px;border-bottom:.5px solid var(--border);text-align:left;white-space:nowrap}
+.an-table td{padding:5px 8px;border-bottom:.5px solid var(--border);font-size:11px;color:var(--text2)}
+.an-table tr:last-child td{border-bottom:none}
+.an-table td.mono{font-family:var(--mono);font-size:10px}
+.an-table td.url{color:var(--text);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.pos-b{display:inline-block;font-size:10px;font-family:var(--mono);padding:1px 5px;border-radius:3px;min-width:26px;text-align:center}
+.an-source-tabs{display:flex;gap:4px;margin-bottom:12px}
+.an-src-tab{height:26px;padding:0 10px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:.5px solid var(--border);background:var(--bg4);color:var(--text3);transition:all .15s;display:flex;align-items:center;gap:5px}
+.an-src-tab:hover{color:var(--text2)}
+.an-src-tab.active{color:var(--text);border-color:var(--border2);background:var(--bg2)}
+.an-src-tab .dot{width:5px;height:5px;border-radius:50%}
+.an-sub-pane{display:none}.an-sub-pane.active{display:block}
+.an-not-configured{background:rgba(239,68,68,.06);border:.5px solid rgba(239,68,68,.2);border-radius:var(--radius);padding:12px 14px;font-size:11px;color:#f87171;margin-bottom:12px}
+.an-not-configured code{font-family:var(--mono);font-size:10px;background:rgba(239,68,68,.1);padding:1px 5px;border-radius:3px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── TOPNAV ─────────────────────────────────────────── -->
+<nav class="nav">
+  <a class="nav-brand" href="/dashboard-admin.html">
+    <span class="nav-brand-dot"></span>CoinpediaAI
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard-admin.html">Dashboard</a>
+    <a href="/Employees-Ultimez.html">Employees</a>
+    <a href="/companies.html">Companies</a>
+    <a href="/professionals.html" class="active">Professionals</a>
+    <a href="/admin.html">QD Reports</a>
+  </div>
+  <div class="nav-right">
+    <a href="/agent-review.html" class="active">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Review Queue
+    </a>
+  </div>
+</nav>
+
+<!-- ── LAYOUT ──────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Stats</div>
+      <div class="sidebar-stat"><span class="sidebar-stat-label">Total</span><span class="sidebar-stat-val" id="stat-total">—</span></div>
+      <div class="sidebar-stat"><span class="sidebar-stat-label">Active</span><span class="sidebar-stat-val" id="stat-active">—</span></div>
+      <div class="sidebar-stat"><span class="sidebar-stat-label">Public</span><span class="sidebar-stat-val" id="stat-public">—</span></div>
+      <div class="sidebar-stat"><span class="sidebar-stat-label">Enriched</span><span class="sidebar-stat-val" id="stat-enriched">—</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Filters</div>
+      <div class="filter-group">
+        <label class="filter-label">Status</label>
+        <select class="filter-select" id="f-status" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Visibility</label>
+        <select class="filter-select" id="f-visibility" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Enrichment</label>
+        <select class="filter-select" id="f-enrichment" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="pending">Has Pending</option>
+          <option value="approved">Has Approved</option>
+          <option value="none">Not Enriched</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Profile Score</label>
+        <div class="score-range-wrap">
+          <div class="range-row">
+            <label>Min</label>
+            <input type="range" id="f-score-min" min="0" max="100" value="0" oninput="updateScoreRange()"/>
+            <span class="range-val" id="sv-min">0</span>
+          </div>
+          <div class="range-row">
+            <label>Max</label>
+            <input type="range" id="f-score-max" min="0" max="100" value="100" oninput="updateScoreRange()"/>
+            <span class="range-val" id="sv-max">100</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <button class="sidebar-btn" onclick="applyFilters()">Apply Filters</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Search name, username, email…" oninput="debounceSearch()"/>
+      </div>
+      <select class="sort-select" id="sort-select" onchange="applyFilters()">
+        <option value="score_desc">Score ↓</option>
+        <option value="score_asc">Score ↑</option>
+        <option value="name_asc">Name A–Z</option>
+        <option value="created_desc">Newest</option>
+        <option value="created_asc">Oldest</option>
+      </select>
+      <button class="run-agent-btn" id="bulk-btn" onclick="bulkRunAgent()" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Agent
+      </button>
+      <span class="toolbar-count">Showing <span id="showing-count">—</span> of <span id="total-count">—</span></span>
+    </div>
+
+    <!-- LIST -->
+    <div class="list-area" id="pro-list">
+      <div class="loading-row"><div class="spinner"></div></div>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination" id="pagination-bar">
+      <button class="page-btn" id="btn-prev" onclick="goPage(currentPage-1)" disabled>‹</button>
+      <div id="page-buttons" style="display:flex;gap:4px"></div>
+      <button class="page-btn" id="btn-next" onclick="goPage(currentPage+1)" disabled>›</button>
+      <span class="page-info" id="page-info"></span>
+    </div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="panel" id="detail-panel">
+    <div class="panel-inner">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <div class="panel-avatar" id="panel-avatar">
+            <span class="panel-avatar-initials" id="panel-initials">—</span>
+          </div>
+          <div class="panel-name-block">
+            <div class="panel-name" id="panel-name">—</div>
+            <div class="panel-username" id="panel-username">—</div>
+            <div class="panel-badges" id="panel-badges"></div>
+          </div>
+          <button class="panel-close" onclick="closePanel()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="panel-tabs">
+          <button class="panel-tab active" onclick="switchTab(this,'overview')">Overview</button>
+          <button class="panel-tab" onclick="switchTab(this,'experience')">Experience</button>
+          <button class="panel-tab" onclick="switchTab(this,'social')">Social</button>
+          <button class="panel-tab" onclick="switchTab(this,'analytics')" id="analytics-tab-btn">
+            Analytics
+          </button>
+          <button class="panel-tab" onclick="switchTab(this,'enrichment')">Enrichment</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- Overview -->
+        <div class="tab-pane active" id="tab-overview">
+          <div class="loading-row"><div class="spinner"></div></div>
+        </div>
+        <!-- Experience -->
+        <div class="tab-pane" id="tab-experience">
+          <div class="loading-row"><div class="spinner"></div></div>
+        </div>
+        <!-- Social -->
+        <div class="tab-pane" id="tab-social">
+          <div class="loading-row"><div class="spinner"></div></div>
+        </div>
+        <!-- Enrichment -->
+        <div class="tab-pane" id="tab-enrichment">
+          <div class="loading-row"><div class="spinner"></div></div>
+        </div>
+        <!-- Analytics -->
+        <div class="tab-pane" id="tab-analytics">
+          <div class="loading-row"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── CONFIG ─────────────────────────────────────────── */
+const API_TOKEN = 'coinpedia-admin-2026';
+const IMG_BASE  = 'https://image.coinpedia.org/app_uploads/profile/';
+const PROFILE_URL = 'https://app.coinpedia.org/';
+const PAGE_SIZE = 20;
+
+/* ── STATE ──────────────────────────────────────────── */
+let currentPage     = 1;
+let totalPages      = 1;
+let totalRecords    = 0;
+let activeProfId    = null;
+let searchTimer     = null;
+let currentProfData = null;
+
+/* ── MOCK DATA (dev fallback when API not yet built) ── */
+const MOCK_PROFESSIONALS = (function(){
+  const names=[
+    ['Vitalik','Buterin','vitalik'],['Changpeng','Zhao','cz_binance'],
+    ['Brian','Armstrong','brian_armstrong'],['Sam','Bankman-Fried','sbf'],
+    ['Anatoly','Yakovenko','anatoly'],['Gavin','Wood','gavinwood'],
+    ['Do','Kwon','dokwon'],['Justin','Sun','justinsuntron'],
+    ['Arthur','Hayes','arthurhayes'],['Balaji','Srinivasan','balajis'],
+    ['Andre','Cronje','andrecronje'],['Stani','Kulechov','stani'],
+    ['Hayden','Adams','haydenzadams'],['Michael','Saylor','michael_saylor'],
+    ['Meltem','Demirors','melt_dem'],['Cathie','Wood','cathiewood'],
+    ['Mark','Cuban','mcuban'],['Raoul','Pal','raoulgmi'],
+    ['Anthony','Pompliano','apompliano'],['Nic','Carter','nic__carter'],
+  ];
+  const roles=['Founder & CEO','Co-Founder','CTO','Head of Research','Product Lead','DeFi Architect','Protocol Engineer','Investment Director','Community Manager','Growth Lead'];
+  const companies=['Ethereum Foundation','Binance','Coinbase','FTX','Solana Labs','Parity Technologies','Terraform Labs','Tron Foundation','BitMEX','Balaji Labs'];
+  return names.map(([fn,ln,un],i)=>({
+    _id: String(1000+i),
+    full_name: fn+' '+ln,
+    username: un,
+    email: un+'@coinpedia.org',
+    role: roles[i%roles.length],
+    current_company: companies[i%companies.length],
+    location: ['San Francisco, CA','New York, NY','London, UK','Singapore','Remote'][i%5],
+    profile_score: Math.max(20,100-(i*3)),
+    login_status: i<18?1:0,
+    public_view: i<17?true:false,
+    profile_image: null,
+    enrichment_counts: {pending:Math.floor(Math.random()*5),approved:Math.floor(Math.random()*3),merged:Math.floor(Math.random()*10)},
+    has_twitter: i%3!==0,
+    has_linkedin: i%2===0,
+    created_on: new Date(Date.now()-(i*30*24*3600000)).toISOString().substring(0,10),
+  }));
+})();
+
+/* ── AUTH HEADER ─────────────────────────────────────── */
+function authH(){ return {Authorization:'Bearer '+API_TOKEN,'Content-Type':'application/json'} }
+
+/* ── FETCH WITH MOCK FALLBACK ────────────────────────── */
+async function fetchProfessionals(params){
+  const qs=new URLSearchParams(params).toString();
+  try{
+    const r=await fetch('/api/agent-professionals?'+qs,{headers:authH()});
+    if(!r.ok)throw new Error(r.status);
+    return await r.json();
+  }catch(e){
+    // Dev fallback — mock data
+    const search=(params.search||'').toLowerCase();
+    let data=[...MOCK_PROFESSIONALS];
+    if(search) data=data.filter(p=>p.full_name.toLowerCase().includes(search)||p.username.toLowerCase().includes(search));
+    if(params.status==='active') data=data.filter(p=>p.login_status===1);
+    if(params.status==='inactive') data=data.filter(p=>p.login_status!==1);
+    if(params.visibility==='public') data=data.filter(p=>p.public_view);
+    const scoreMin=parseInt(params.score_min||0);
+    const scoreMax=parseInt(params.score_max||100);
+    data=data.filter(p=>p.profile_score>=scoreMin&&p.profile_score<=scoreMax);
+    const sort=params.sort||'score_desc';
+    if(sort==='score_desc') data.sort((a,b)=>b.profile_score-a.profile_score);
+    else if(sort==='score_asc') data.sort((a,b)=>a.profile_score-b.profile_score);
+    else if(sort==='name_asc') data.sort((a,b)=>a.full_name.localeCompare(b.full_name));
+    else if(sort==='created_desc') data.sort((a,b)=>b._id-a._id);
+    const total=data.length;
+    const page=parseInt(params.page||1);
+    const limit=parseInt(params.limit||PAGE_SIZE);
+    const slice=data.slice((page-1)*limit,page*limit);
+    return{professionals:slice,total,page,pages:Math.ceil(total/limit)};
+  }
+}
+
+async function fetchProfessionalDetail(id){
+  try{
+    const r=await fetch('/api/agent-professional-detail?professional_id='+id,{headers:authH()});
+    if(!r.ok)throw new Error(r.status);
+    return await r.json();
+  }catch(e){
+    const p=MOCK_PROFESSIONALS.find(x=>x._id===id)||MOCK_PROFESSIONALS[0];
+    return{
+      professional:{
+        ...p,
+        bio:'Experienced blockchain professional and thought leader with deep expertise in decentralized systems, crypto economics, and Web3 infrastructure.',
+        twitter_url: p.has_twitter?'https://twitter.com/'+p.username:null,
+        linkedin_url: p.has_linkedin?'https://linkedin.com/in/'+p.username:null,
+        telegram_url: null,
+        github_url: Math.random()>0.5?'https://github.com/'+p.username:null,
+        website_url: 'https://'+p.username+'.xyz',
+      },
+      work_experiences:[
+        {company_name:p.current_company,role_title:p.role,start_date:'2020-01',end_date:null,is_current:true,company_logo:null},
+        {company_name:'Ethereum Foundation',role_title:'Research Contributor',start_date:'2018-06',end_date:'2020-01',is_current:false,company_logo:null},
+      ],
+      enrichment:[
+        {section:'about',field_name:'bio',current_value:'',agent_value:p.bio,status:'pending'},
+        {section:'details',field_name:'location',current_value:p.location,agent_value:p.location+', Earth',status:'approved'},
+        {section:'social',field_name:'twitter_url',current_value:'',agent_value:'https://twitter.com/'+p.username,status:'merged'},
+      ],
+    };
+  }
+}
+
+/* ── RENDER HELPERS ──────────────────────────────────── */
+function scoreColor(s){
+  if(s>=80)return'#22c55e';
+  if(s>=50)return'#f59e0b';
+  return'#ef4444';
+}
+function initials(name){
+  return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+function fmtDate(d){
+  if(!d)return'—';
+  return new Date(d).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+}
+function escHtml(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── RENDER PROFESSIONAL ROW ─────────────────────────── */
+function renderProCard(p){
+  const sc=p.profile_score||0;
+  const col=scoreColor(sc);
+  const ini=initials(p.full_name||'?');
+  const imgSrc=p.profile_image?IMG_BASE+p.profile_image:'';
+  const isActive=p._id===activeProfId;
+
+  const avatarHtml=imgSrc
+    ?`<img src="${escHtml(imgSrc)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" alt=""/><span class="pro-avatar-initials" style="display:none">${escHtml(ini)}</span>`
+    :`<span class="pro-avatar-initials">${escHtml(ini)}</span>`;
+
+  const statusBadge=p.login_status===1
+    ?`<span class="badge badge-green">Active</span>`
+    :`<span class="badge badge-red">Inactive</span>`;
+  const visiBadge=p.public_view
+    ?`<span class="badge badge-blue">Public</span>`
+    :`<span class="badge badge-dim">Private</span>`;
+
+  const enrich=p.enrichment_counts||{};
+  const enrichBadge=enrich.pending>0
+    ?`<span class="badge badge-gold">${enrich.pending} pending</span>`:'';
+
+  const socials=[];
+  if(p.has_twitter) socials.push(`<a class="social-dot" href="https://twitter.com/${escHtml(p.username)}" target="_blank" title="Twitter">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+  </a>`);
+  if(p.has_linkedin) socials.push(`<a class="social-dot" href="https://linkedin.com/in/${escHtml(p.username)}" target="_blank" title="LinkedIn">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+  </a>`);
+
+  return `<div class="pro-card${isActive?' active':''}" id="card-${escHtml(p._id)}" onclick="openPanel('${escHtml(p._id)}')">
+    <div class="pro-avatar">
+      ${avatarHtml}
+      <div class="pro-avatar-score" style="color:${col}">${sc}</div>
+    </div>
+    <div class="pro-info">
+      <div class="pro-name-row">
+        <span class="pro-name">${escHtml(p.full_name)}</span>
+        <span class="pro-username">@${escHtml(p.username)}</span>
+        ${statusBadge}${visiBadge}${enrichBadge}
+      </div>
+      <div class="pro-meta">
+        ${escHtml(p.role||'—')}
+        ${p.current_company?`<span class="pro-meta-sep">·</span>${escHtml(p.current_company)}`:''}
+        ${p.location?`<span class="pro-meta-sep">·</span>${escHtml(p.location)}`:''}
+      </div>
+    </div>
+    <div class="score-pill">
+      <div class="score-bar">
+        <div class="score-fill" style="width:${sc}%;background:${col}"></div>
+      </div>
+      <span class="score-num" style="color:${col}">${sc}</span>
+    </div>
+    <div class="pro-socials">${socials.join('')}</div>
+  </div>`;
+}
+
+/* ── LOAD LIST ────────────────────────────────────────── */
+async function loadList(page){
+  page=page||1;
+  currentPage=page;
+  const list=document.getElementById('pro-list');
+  list.innerHTML='<div class="loading-row"><div class="spinner"></div></div>';
+
+  const params={
+    page,
+    limit:PAGE_SIZE,
+    search:document.getElementById('search-input').value.trim(),
+    status:document.getElementById('f-status').value,
+    visibility:document.getElementById('f-visibility').value,
+    enrichment:document.getElementById('f-enrichment').value,
+    score_min:document.getElementById('f-score-min').value,
+    score_max:document.getElementById('f-score-max').value,
+    sort:document.getElementById('sort-select').value,
+  };
+
+  try{
+    const data=await fetchProfessionals(params);
+    const profs=data.professionals||[];
+    totalPages=data.pages||1;
+    totalRecords=data.total||0;
+
+    document.getElementById('showing-count').textContent=profs.length;
+    document.getElementById('total-count').textContent=totalRecords.toLocaleString();
+
+    if(profs.length===0){
+      list.innerHTML=`<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><p>No professionals found</p></div>`;
+    }else{
+      list.innerHTML=profs.map(renderProCard).join('');
+    }
+
+    renderPagination();
+    loadSidebarStats(data);
+  }catch(err){
+    list.innerHTML=`<div class="empty"><p style="color:var(--red)">Failed to load data</p></div>`;
+  }
+}
+
+/* ── SIDEBAR STATS ───────────────────────────────────── */
+function loadSidebarStats(data){
+  // Could be from API; for now derive from list or use API totals
+  if(data.stats){
+    document.getElementById('stat-total').textContent=(data.stats.total||0).toLocaleString();
+    document.getElementById('stat-active').textContent=(data.stats.active||0).toLocaleString();
+    document.getElementById('stat-public').textContent=(data.stats.public||0).toLocaleString();
+    document.getElementById('stat-enriched').textContent=(data.stats.enriched||0).toLocaleString();
+  }else{
+    // Estimate from mock
+    document.getElementById('stat-total').textContent='74,000';
+    document.getElementById('stat-active').textContent='~62,000';
+    document.getElementById('stat-public').textContent='~58,000';
+    document.getElementById('stat-enriched').textContent='—';
+  }
+}
+
+/* ── PAGINATION ──────────────────────────────────────── */
+function renderPagination(){
+  const prev=document.getElementById('btn-prev');
+  const next=document.getElementById('btn-next');
+  const info=document.getElementById('page-info');
+  const btns=document.getElementById('page-buttons');
+
+  prev.disabled=currentPage<=1;
+  next.disabled=currentPage>=totalPages;
+  info.textContent=`Page ${currentPage} of ${totalPages}`;
+
+  const pages=[];
+  let start=Math.max(1,currentPage-2);
+  let end=Math.min(totalPages,start+4);
+  if(end-start<4) start=Math.max(1,end-4);
+
+  btns.innerHTML='';
+  for(let p=start;p<=end;p++){
+    const btn=document.createElement('button');
+    btn.className='page-btn'+(p===currentPage?' active':'');
+    btn.textContent=p;
+    btn.onclick=((pp)=>()=>goPage(pp))(p);
+    btns.appendChild(btn);
+  }
+}
+
+function goPage(p){
+  if(p<1||p>totalPages)return;
+  loadList(p);
+  document.querySelector('.list-area').scrollTop=0;
+}
+
+/* ── FILTERS ─────────────────────────────────────────── */
+function applyFilters(){ loadList(1) }
+
+function updateScoreRange(){
+  const mn=parseInt(document.getElementById('f-score-min').value);
+  const mx=parseInt(document.getElementById('f-score-max').value);
+  if(mn>mx) document.getElementById('f-score-min').value=mx;
+  document.getElementById('sv-min').textContent=document.getElementById('f-score-min').value;
+  document.getElementById('sv-max').textContent=mx;
+}
+
+function debounceSearch(){
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>loadList(1),350);
+}
+
+/* ── PANEL ───────────────────────────────────────────── */
+async function openPanel(id){
+  if(activeProfId===id){closePanel();return}
+  activeProfId=id;
+
+  // Mark active card
+  document.querySelectorAll('.pro-card').forEach(c=>c.classList.remove('active'));
+  const card=document.getElementById('card-'+id);
+  if(card) card.classList.add('active');
+
+  // Open panel
+  document.getElementById('detail-panel').classList.add('open');
+
+  // Spinners in all tabs
+  ['overview','experience','social','enrichment','analytics'].forEach(t=>{
+    document.getElementById('tab-'+t).innerHTML='<div class="loading-row"><div class="spinner"></div></div>';
+  });
+  analyticsUsername=null; // force reload when analytics tab is next opened
+  document.getElementById('panel-name').textContent='Loading…';
+  document.getElementById('panel-username').textContent='';
+  document.getElementById('panel-badges').innerHTML='';
+  document.getElementById('panel-initials').textContent='…';
+
+  try{
+    const data=await fetchProfessionalDetail(id);
+    currentProfData=data;
+    renderPanel(data);
+  }catch(e){
+    showToast('Failed to load profile');
+  }
+}
+
+function closePanel(){
+  activeProfId=null;
+  document.getElementById('detail-panel').classList.remove('open');
+  document.querySelectorAll('.pro-card').forEach(c=>c.classList.remove('active'));
+}
+
+function switchTab(el,name){
+  document.querySelectorAll('.panel-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  // Lazy-load analytics when that tab is clicked
+  if(name==='analytics'){
+    const username=currentAnalyticsUser();
+    if(username && username!==analyticsUsername){
+      loadAnalyticsTab(username);
+    }
+  }
+}
+
+/* ── RENDER PANEL ────────────────────────────────────── */
+function renderPanel(data){
+  const p=data.professional||{};
+  const ini=initials(p.full_name||'?');
+  const sc=p.profile_score||0;
+  const col=scoreColor(sc);
+
+  // Header
+  document.getElementById('panel-name').textContent=p.full_name||'—';
+  document.getElementById('panel-username').textContent='@'+(p.username||'—');
+  document.getElementById('panel-initials').textContent=ini;
+
+  // Avatar
+  if(p.profile_image){
+    document.getElementById('panel-avatar').innerHTML=`
+      <img src="${IMG_BASE+escHtml(p.profile_image)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" alt=""/>
+      <span class="panel-avatar-initials" style="display:none">${escHtml(ini)}</span>`;
+  }
+
+  // Header badges
+  const badges=[];
+  if(p.login_status===1) badges.push(`<span class="badge badge-green">Active</span>`);
+  else badges.push(`<span class="badge badge-red">Inactive</span>`);
+  if(p.public_view) badges.push(`<span class="badge badge-blue">Public</span>`);
+  document.getElementById('panel-badges').innerHTML=badges.join('');
+
+  // ── TAB: OVERVIEW ──
+  const profileLink=PROFILE_URL+(p.username||'');
+  document.getElementById('tab-overview').innerHTML=`
+    <div class="score-display">
+      <div>
+        <div class="score-big" style="color:${col}">${sc}</div>
+        <div class="score-label">Profile Score</div>
+      </div>
+      <div class="score-bar-big">
+        <div class="score-fill-big" style="width:${sc}%;background:${col}"></div>
+      </div>
+    </div>
+
+    <p class="panel-section-title">Identity</p>
+    <div class="field-grid">
+      <div class="field-item"><span class="field-key">Full Name</span><span class="field-val normal">${escHtml(p.full_name||'—')}</span></div>
+      <div class="field-item"><span class="field-key">Username</span><span class="field-val">${escHtml(p.username||'—')}</span></div>
+      <div class="field-item full"><span class="field-key">Email</span><span class="field-val">${escHtml(p.email||'—')}</span></div>
+      <div class="field-item full"><span class="field-key">Live Profile</span><span class="field-val"><a href="${escHtml(profileLink)}" target="_blank">${escHtml(profileLink)}</a></span></div>
+    </div>
+
+    <hr class="divider"/>
+    <p class="panel-section-title">Professional</p>
+    <div class="field-grid">
+      <div class="field-item"><span class="field-key">Role</span><span class="field-val normal">${escHtml(p.role||'—')}</span></div>
+      <div class="field-item"><span class="field-key">Company</span><span class="field-val normal">${escHtml(p.current_company||'—')}</span></div>
+      <div class="field-item full"><span class="field-key">Location</span><span class="field-val normal">${escHtml(p.location||'—')}</span></div>
+    </div>
+
+    ${p.bio?`<hr class="divider"/>
+    <p class="panel-section-title">Bio</p>
+    <p style="font-size:12px;color:var(--text2);line-height:1.6">${escHtml(p.bio)}</p>`:''}
+
+    <hr class="divider"/>
+    <p class="panel-section-title">Account</p>
+    <div class="field-grid cols-3">
+      <div class="field-item"><span class="field-key">Status</span><span class="field-val normal">${p.login_status===1?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Inactive</span>'}</span></div>
+      <div class="field-item"><span class="field-key">Visibility</span><span class="field-val normal">${p.public_view?'<span class="badge badge-blue">Public</span>':'<span class="badge badge-dim">Private</span>'}</span></div>
+      <div class="field-item"><span class="field-key">Joined</span><span class="field-val">${escHtml(p.created_on||'—')}</span></div>
+    </div>
+
+    <hr class="divider"/>
+    <div style="display:flex;gap:8px">
+      <a href="${escHtml(profileLink)}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;background:var(--gold2);border:0.5px solid rgba(197,153,60,.3);border-radius:6px;font-size:12px;font-weight:600;color:var(--accent-c);text-decoration:none">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Profile
+      </a>
+      <button onclick="runAgentForPro('${escHtml(p._id||'')}')" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;background:var(--bg4);border:0.5px solid var(--border2);border-radius:6px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Agent
+      </button>
+    </div>
+  `;
+
+  // ── TAB: EXPERIENCE ──
+  const exps=data.work_experiences||[];
+  if(exps.length===0){
+    document.getElementById('tab-experience').innerHTML=`<div class="empty"><p>No work experience found</p></div>`;
+  }else{
+    document.getElementById('tab-experience').innerHTML=exps.map(ex=>{
+      const logoHtml=ex.company_logo
+        ?`<img src="${IMG_BASE+escHtml(ex.company_logo)}" onerror="this.innerHTML='?'" alt=""/>`
+        :`<span style="font-size:11px;color:var(--text3)">${escHtml((ex.company_name||'?').substring(0,2).toUpperCase())}</span>`;
+      const dateStr=fmtDate(ex.start_date)+' — '+(ex.is_current?'Present':fmtDate(ex.end_date));
+      return`<div class="work-card">
+        <div class="work-card-header">
+          <div class="work-company-logo">${logoHtml}</div>
+          <div>
+            <div class="work-title">${escHtml(ex.role_title||'—')}${ex.is_current?'<span class="work-current">CURRENT</span>':''}</div>
+            <div class="work-company">${escHtml(ex.company_name||'—')}</div>
+            <div class="work-dates">${escHtml(dateStr)}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── TAB: SOCIAL ──
+  const socialPlatforms=[
+    {key:'twitter_url',  name:'Twitter/X',  icon:'x'},
+    {key:'linkedin_url', name:'LinkedIn',   icon:'in'},
+    {key:'telegram_url', name:'Telegram',   icon:'tg'},
+    {key:'github_url',   name:'GitHub',     icon:'gh'},
+    {key:'website_url',  name:'Website',    icon:'🌐'},
+    {key:'discord_url',  name:'Discord',    icon:'dc'},
+    {key:'instagram_url',name:'Instagram',  icon:'ig'},
+    {key:'facebook_url', name:'Facebook',   icon:'fb'},
+    {key:'youtube_url',  name:'YouTube',    icon:'yt'},
+  ];
+  const activeSocials=socialPlatforms.filter(s=>p[s.key]);
+  if(activeSocials.length===0){
+    document.getElementById('tab-social').innerHTML=`<div class="empty"><p>No social links found</p></div>`;
+  }else{
+    document.getElementById('tab-social').innerHTML=`<div class="social-grid">${
+      activeSocials.map(s=>`
+        <a class="social-link-card" href="${escHtml(p[s.key])}" target="_blank">
+          <div class="social-link-icon">
+            <span style="font-size:11px;font-weight:700;color:var(--text2);font-family:var(--mono)">${escHtml(s.icon)}</span>
+          </div>
+          <div>
+            <div class="social-link-name">${escHtml(s.name)}</div>
+            <div class="social-link-handle">${escHtml(p[s.key])}</div>
+          </div>
+        </a>`).join('')
+    }</div>`;
+  }
+
+  // ── TAB: ENRICHMENT ──
+  const enrich=data.enrichment||[];
+  const counts={pending:0,approved:0,merged:0,rejected:0};
+  enrich.forEach(r=>{if(counts.hasOwnProperty(r.status))counts[r.status]++});
+  const countColors={pending:'var(--accent-c)',approved:'#22c55e',merged:'#3b82f6',rejected:'#ef4444'};
+
+  const enrichRows=enrich.map((row,i)=>{
+    const statusBadge={
+      pending:`<span class="badge badge-gold">PENDING</span>`,
+      approved:`<span class="badge badge-green">APPROVED</span>`,
+      merged:`<span class="badge badge-blue">MERGED</span>`,
+      rejected:`<span class="badge badge-red">REJECTED</span>`,
+    }[row.status]||`<span class="badge badge-dim">${escHtml(row.status)}</span>`;
+    return`<div class="enrich-row" onclick="toggleEnrich(this)">
+      <div class="enrich-row-header">
+        <span class="enrich-section">${escHtml(row.section)}</span>
+        <span class="enrich-field">${escHtml(row.field_name)}</span>
+        ${statusBadge}
+      </div>
+      <div class="enrich-body hidden">
+        <div><div class="enrich-col-label">Current Value</div><div class="enrich-val">${escHtml(row.current_value||'—')}</div></div>
+        <div><div class="enrich-col-label">Agent Value</div><div class="enrich-val">${escHtml(row.agent_value||'—')}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tab-enrichment').innerHTML=`
+    <div class="enrich-summary">
+      ${['pending','approved','merged','rejected'].map(k=>`
+        <div class="enrich-stat">
+          <div class="enrich-stat-num" style="color:${countColors[k]}">${counts[k]}</div>
+          <div class="enrich-stat-label">${k}</div>
+        </div>`).join('')}
+    </div>
+    ${enrich.length===0
+      ?`<div class="empty"><p>No enrichment data</p></div>`
+      :enrichRows}
+    <div style="margin-top:12px">
+      <button onclick="runAgentForPro('${escHtml(p._id||'')}')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;background:var(--gold2);border:0.5px solid rgba(197,153,60,.35);border-radius:6px;font-size:12px;font-weight:600;color:var(--accent-c);cursor:pointer;font-family:'DM Sans',sans-serif">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Agent for This Professional
+      </button>
+    </div>
+  `;
+}
+
+/* ── ENRICHMENT EXPAND ───────────────────────────────── */
+function toggleEnrich(el){
+  const body=el.querySelector('.enrich-body');
+  body.classList.toggle('hidden');
+}
+
+/* ── RUN AGENT ───────────────────────────────────────── */
+async function runAgentForPro(id){
+  if(!id)return;
+  showToast('Starting agent… (not yet wired to API)');
+  // TODO: POST /api/agent-professional { professional_id: id }
+}
+function bulkRunAgent(){
+  showToast('Bulk run not yet implemented');
+}
+
+/* ── TOAST ───────────────────────────────────────────── */
+function showToast(msg,dur){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur||2500);
+}
+
+/* ── SCORE RANGE DISPLAY ─────────────────────────────── */
+function updateScoreRange(){
+  let mn=parseInt(document.getElementById('f-score-min').value);
+  let mx=parseInt(document.getElementById('f-score-max').value);
+  if(mn>mx){document.getElementById('f-score-min').value=mx;mn=mx;}
+  document.getElementById('sv-min').textContent=mn;
+  document.getElementById('sv-max').textContent=mx;
+}
+
+/* ── KEYBOARD ────────────────────────────────────────── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closePanel();
+  if(e.key==='ArrowLeft'&&document.activeElement.tagName!=='INPUT') goPage(currentPage-1);
+  if(e.key==='ArrowRight'&&document.activeElement.tagName!=='INPUT') goPage(currentPage+1);
+});
+
+/* ── INIT ────────────────────────────────────────────── */
+loadList(1);
+
+/* ══════════════════════════════════════════════════════
+   ANALYTICS TAB
+   Source: /api/professional-analytics?username=X&days=28
+   Falls back to mock data if API not yet configured
+══════════════════════════════════════════════════════ */
+
+// ── Config flags (set after running bq-discover) ──────
+// These tell the tab whether the real tables exist yet.
+// Flip to true once /api/bq-discover confirms the tables.
+const ANALYTICS_CONFIGURED = {
+  ga4:    (window.GA4_READY    !== false), // override via window.GA4_READY=false
+  gsc:    (window.GSC_READY    !== false),
+};
+
+let analyticsCharts = {};
+let analyticsUsername = null;
+let analyticsDays = 28;
+
+// ── Chart.js global defaults for this tab ─────────────
+function setupChartDefaults(){
+  if(!window.Chart) return;
+  Chart.defaults.color         = '#555c70';
+  Chart.defaults.font.family   = "'JetBrains Mono', monospace";
+  Chart.defaults.font.size     = 10;
+  Chart.defaults.borderColor   = 'rgba(255,255,255,.05)';
+  Chart.defaults.plugins.legend.display = false;
+}
+setupChartDefaults();
+
+function hexAlpha(hex, a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ── Formatters ────────────────────────────────────────
+function anFmt(n){ n=parseInt(n||0); if(n>=1e6)return(n/1e6).toFixed(1)+'M'; if(n>=1e3)return(n/1e3).toFixed(1)+'K'; return String(n); }
+function anPct(n){ return(parseFloat(n||0)*100).toFixed(1)+'%'; }
+function anDur(s){ s=Math.round(parseFloat(s||0)); const m=Math.floor(s/60),sec=s%60; return m?`${m}m ${sec<10?'0':''}${sec}s`:`${sec}s`; }
+function anDelta(cur,prev){
+  if(!prev||prev===0) return '<span class="delta-flat">—</span>';
+  const d=((cur-prev)/prev*100);
+  const sign=d>0?'+':'';
+  const cls=d>0?'delta-up':d<0?'delta-down':'delta-flat';
+  return `<span class="${cls}">${sign}${d.toFixed(1)}%</span>`;
+}
+function posColor(p){
+  p=parseFloat(p||99);
+  if(p<=3)  return '#22c55e';
+  if(p<=10) return '#f59e0b';
+  if(p<=20) return '#3b82f6';
+  return '#555c70';
+}
+
+// ── Destroy a chart safely ────────────────────────────
+function destroyAnChart(id){
+  if(analyticsCharts[id]){ analyticsCharts[id].destroy(); delete analyticsCharts[id]; }
+}
+
+// ── Mini line chart ───────────────────────────────────
+function anLineChart(id, labels, datasets){
+  destroyAnChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx||!window.Chart) return;
+  analyticsCharts[id]=new Chart(ctx,{
+    type:'line',
+    data:{labels, datasets:datasets.map(d=>({
+      label:d.label, data:d.data,
+      borderColor:d.color, backgroundColor:hexAlpha(d.color,.1),
+      borderWidth:1.5, fill:true, tension:.35,
+      pointRadius:0, pointHoverRadius:3,
+    }))},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        tooltip:{backgroundColor:'#111318',borderColor:'rgba(255,255,255,.1)',borderWidth:.5,titleColor:'#e8eaf0',bodyColor:'#8b90a0',padding:8},
+        legend:{display:datasets.length>1,position:'top',labels:{color:'#8b90a0',boxWidth:8,padding:12}},
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxTicksLimit:7,maxRotation:0}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{maxTicksLimit:4,callback:v=>anFmt(v)}},
+      },
+    },
+  });
+}
+
+// ── Horizontal bar chart ──────────────────────────────
+function anBarChart(id, labels, data, color){
+  destroyAnChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx||!window.Chart) return;
+  analyticsCharts[id]=new Chart(ctx,{
+    type:'bar',
+    data:{labels, datasets:[{data, backgroundColor:hexAlpha(color||'#f59e0b',.65), borderColor:color||'#f59e0b', borderWidth:1, borderRadius:3}]},
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{maxTicksLimit:4,callback:v=>anFmt(v)}},
+        y:{grid:{display:false},ticks:{font:{size:10}}},
+      },
+    },
+  });
+}
+
+// ── Mock analytics data (used when API not ready) ─────
+function mockAnalyticsData(username){
+  const days=analyticsDays;
+  const now=new Date();
+  const dailyGA4=[], dailyGSC=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    const dt=d.toISOString().substring(0,10);
+    const pv=Math.max(0,Math.round(180+Math.random()*120+Math.sin(i/7)*60));
+    dailyGA4.push({date:dt,pageviews:pv,users:Math.round(pv*.7)});
+    const cl=Math.max(0,Math.round(40+Math.random()*30+Math.sin(i/5)*20));
+    dailyGSC.push({date:dt,clicks:cl,impressions:cl*28});
+  }
+  const totPV=dailyGA4.reduce((s,x)=>s+x.pageviews,0);
+  const totCl=dailyGSC.reduce((s,x)=>s+x.clicks,0);
+  return {
+    username, profile_url:`https://app.coinpedia.org/${username}/`,
+    period:{days,start:dailyGA4[0].date,end:dailyGA4[dailyGA4.length-1].date},
+    ga4:{
+      stats:{pageviews:totPV,unique_users:Math.round(totPV*.68),avg_engage_sec:142,prev_pageviews:Math.round(totPV*.84),prev_users:Math.round(totPV*.68*.80)},
+      daily:dailyGA4,
+      sources:[{source:'organic',users:Math.round(totPV*.38)},{source:'direct',users:Math.round(totPV*.29)},{source:'referral',users:Math.round(totPV*.18)},{source:'social',users:Math.round(totPV*.15)}],
+      countries:[{country:'United States',users:Math.round(totPV*.31)},{country:'India',users:Math.round(totPV*.14)},{country:'UK',users:Math.round(totPV*.09)},{country:'Germany',users:Math.round(totPV*.07)},{country:'Singapore',users:Math.round(totPV*.05)}],
+      devices:[{device:'mobile',users:Math.round(totPV*.55)},{device:'desktop',users:Math.round(totPV*.38)},{device:'tablet',users:Math.round(totPV*.07)}],
+    },
+    gsc:{
+      stats:{clicks:totCl,impressions:totCl*28,ctr:totCl/(totCl*28),avg_position:14.2,prev_clicks:Math.round(totCl*.78),prev_impressions:Math.round(totCl*28*.75)},
+      daily:dailyGSC,
+      queries:[
+        {query:username,clicks:Math.round(totCl*.32),impressions:Math.round(totCl*28*.1),ctr:.048,avg_position:2.1},
+        {query:username+' crypto',clicks:Math.round(totCl*.18),impressions:Math.round(totCl*28*.12),ctr:.021,avg_position:8.4},
+        {query:username+' profile',clicks:Math.round(totCl*.12),impressions:Math.round(totCl*28*.08),ctr:.023,avg_position:5.8},
+        {query:username+' net worth',clicks:Math.round(totCl*.09),impressions:Math.round(totCl*28*.15),ctr:.009,avg_position:22.1},
+      ],
+      brand_queries:[
+        {query:username,clicks:Math.round(totCl*.44),impressions:8200,ctr:.071,avg_position:1.8},
+        {query:username+' coinpedia',clicks:Math.round(totCl*.11),impressions:1100,ctr:.14,avg_position:1.1},
+      ],
+    },
+  };
+}
+
+// ── Load analytics for current professional ───────────
+async function loadAnalyticsTab(username){
+  analyticsUsername=username;
+  document.getElementById('tab-analytics').innerHTML=`<div class="loading-row"><div class="spinner"></div></div>`;
+
+  let d;
+  try{
+    const r=await fetch(`/api/professional-analytics?username=${encodeURIComponent(username)}&days=${analyticsDays}`,{headers:authH()});
+    if(!r.ok) throw new Error(r.status);
+    d=await r.json();
+  }catch(e){
+    // Graceful fallback to mock — shows full UI so you can see what real data will look like
+    d=mockAnalyticsData(username);
+  }
+
+  renderAnalyticsTab(d);
+}
+
+// ── Render full analytics tab ─────────────────────────
+function renderAnalyticsTab(d){
+  const ga=d.ga4||{};
+  const gsc=d.gsc||{};
+  const gs=ga.stats||{};
+  const ss=gsc.stats||{};
+
+  // Check if this looks like real data (has rows) or mock
+  const isMock = !d._real;
+  const mockNotice = isMock
+    ? `<div class="an-not-configured">⚠ Showing <strong>mock data</strong>. Deploy <code>api/professional-analytics.js</code> and run <a href="/bq-discover.html" style="color:inherit;text-decoration:underline">BQ Discover</a> to connect real data.</div>`
+    : '';
+
+  // Range buttons
+  const rangeHtml=`
+    <div class="analytics-range">
+      ${[7,28,90].map(d=>`<button class="ar-btn ${d===analyticsDays?'active':''}" onclick="changeAnalyticsDays(${d},this)">${d}d</button>`).join('')}
+      <span style="margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--text3)">${d.period?.start} → ${d.period?.end}</span>
+    </div>`;
+
+  // Source tabs
+  const srcTabsHtml=`
+    <div class="an-source-tabs">
+      <button class="an-src-tab active" onclick="switchAnSrc(this,'an-ga4')"><span class="dot" style="background:#f59e0b"></span>GA4</button>
+      <button class="an-src-tab" onclick="switchAnSrc(this,'an-gsc')"><span class="dot" style="background:#3b82f6"></span>Search Console</button>
+    </div>`;
+
+  // ── GA4 PANEL ────────────────────────────────────────
+  const ga4Html=`
+    <div class="an-sub-pane active" id="an-ga4">
+      <div class="an-stat-row cols3">
+        <div class="an-stat c-gold">
+          <div class="an-stat-label">Pageviews</div>
+          <div class="an-stat-val">${anFmt(gs.pageviews)}</div>
+          <div class="an-stat-delta">${anDelta(gs.pageviews,gs.prev_pageviews)}</div>
+        </div>
+        <div class="an-stat c-blue">
+          <div class="an-stat-label">Unique Users</div>
+          <div class="an-stat-val">${anFmt(gs.unique_users)}</div>
+          <div class="an-stat-delta">${anDelta(gs.unique_users,gs.prev_users)}</div>
+        </div>
+        <div class="an-stat c-green">
+          <div class="an-stat-label">Avg. Engage</div>
+          <div class="an-stat-val">${anDur(gs.avg_engage_sec)}</div>
+        </div>
+      </div>
+
+      <div class="an-chart-card">
+        <div class="an-chart-label">
+          Daily Pageviews &amp; Users
+          <span style="color:var(--text3)">${analyticsDays}d</span>
+        </div>
+        <div class="an-chart-wrap"><canvas id="an-ga4-daily"></canvas></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="an-chart-card">
+          <div class="an-chart-label">Traffic Sources</div>
+          <div class="an-chart-wrap sm"><canvas id="an-ga4-sources"></canvas></div>
+        </div>
+        <div class="an-chart-card">
+          <div class="an-chart-label">Countries</div>
+          <div class="an-chart-wrap sm"><canvas id="an-ga4-countries"></canvas></div>
+        </div>
+      </div>
+
+      <div class="an-section">Devices</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${(ga.devices||[]).map(dv=>{
+          const total=(ga.devices||[]).reduce((s,x)=>s+x.users,0)||1;
+          const pct=Math.round(dv.users/total*100);
+          const col=dv.device==='mobile'?'#f59e0b':dv.device==='desktop'?'#3b82f6':'#14b8a6';
+          return `<div style="flex:1;min-width:80px;background:var(--bg4);border:.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;text-align:center">
+            <div style="font-size:18px;font-family:'Syne',sans-serif;font-weight:700;color:${col}">${pct}%</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:capitalize;margin-top:2px">${dv.device}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  // ── GSC PANEL ────────────────────────────────────────
+  const maxKwClicks=(gsc.queries||[])[0]?.clicks||1;
+  const gscHtml=`
+    <div class="an-sub-pane" id="an-gsc">
+      <div class="an-stat-row">
+        <div class="an-stat c-blue">
+          <div class="an-stat-label">Clicks</div>
+          <div class="an-stat-val">${anFmt(ss.clicks)}</div>
+          <div class="an-stat-delta">${anDelta(ss.clicks,ss.prev_clicks)}</div>
+        </div>
+        <div class="an-stat c-gold">
+          <div class="an-stat-label">Impressions</div>
+          <div class="an-stat-val">${anFmt(ss.impressions)}</div>
+          <div class="an-stat-delta">${anDelta(ss.impressions,ss.prev_impressions)}</div>
+        </div>
+        <div class="an-stat c-green">
+          <div class="an-stat-label">CTR</div>
+          <div class="an-stat-val">${anPct(ss.ctr)}</div>
+        </div>
+        <div class="an-stat c-teal">
+          <div class="an-stat-label">Avg. Position</div>
+          <div class="an-stat-val" style="color:${posColor(ss.avg_position)}">${(parseFloat(ss.avg_position||0)).toFixed(1)}</div>
+        </div>
+      </div>
+
+      <div class="an-chart-card">
+        <div class="an-chart-label">Daily Clicks &amp; Impressions</div>
+        <div class="an-chart-wrap"><canvas id="an-gsc-daily"></canvas></div>
+      </div>
+
+      <div class="an-section">Top Queries → this profile</div>
+      <table class="an-table">
+        <thead><tr><th>Query</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos.</th></tr></thead>
+        <tbody>
+          ${(gsc.queries||[]).map(q=>`
+            <tr>
+              <td style="color:var(--text)">${escHtml(q.query)}</td>
+              <td class="mono">${anFmt(q.clicks)}</td>
+              <td class="mono">${anFmt(q.impressions)}</td>
+              <td class="mono">${anPct(q.ctr)}</td>
+              <td><span class="pos-b" style="background:${hexAlpha(posColor(q.avg_position),.15)};color:${posColor(q.avg_position)}">${parseFloat(q.avg_position||0).toFixed(1)}</span></td>
+            </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">No data</td></tr>'}
+        </tbody>
+      </table>
+
+      <div class="an-section">Brand Queries (any page)</div>
+      <table class="an-table">
+        <thead><tr><th>Query</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos.</th></tr></thead>
+        <tbody>
+          ${(gsc.brand_queries||[]).map(q=>`
+            <tr>
+              <td style="color:var(--text)">${escHtml(q.query)}</td>
+              <td class="mono">${anFmt(q.clicks)}</td>
+              <td class="mono">${anFmt(q.impressions)}</td>
+              <td class="mono">${anPct(q.ctr)}</td>
+              <td><span class="pos-b" style="background:${hexAlpha(posColor(q.avg_position),.15)};color:${posColor(q.avg_position)}">${parseFloat(q.avg_position||0).toFixed(1)}</span></td>
+            </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">No data</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+
+  document.getElementById('tab-analytics').innerHTML = `
+    <div style="padding:16px 20px">
+      ${mockNotice}
+      ${rangeHtml}
+      ${srcTabsHtml}
+      ${ga4Html}
+      ${gscHtml}
+    </div>`;
+
+  // ── Render charts after DOM is ready ─────────────────
+  setTimeout(()=>{
+    // GA4 daily
+    if((ga.daily||[]).length){
+      anLineChart('an-ga4-daily',
+        ga.daily.map(x=>x.date.substring(5)),
+        [
+          {label:'Pageviews',data:ga.daily.map(x=>x.pageviews),color:'#f59e0b'},
+          {label:'Users',    data:ga.daily.map(x=>x.users),    color:'#3b82f6'},
+        ]
+      );
+    }
+    // GA4 sources bar
+    if((ga.sources||[]).length){
+      anBarChart('an-ga4-sources',
+        ga.sources.map(x=>x.source),
+        ga.sources.map(x=>x.users),
+        '#f59e0b'
+      );
+    }
+    // GA4 countries bar
+    if((ga.countries||[]).length){
+      anBarChart('an-ga4-countries',
+        ga.countries.map(x=>x.country.split(' ')[0]),
+        ga.countries.map(x=>x.users),
+        '#3b82f6'
+      );
+    }
+    // GSC daily
+    if((gsc.daily||[]).length){
+      anLineChart('an-gsc-daily',
+        gsc.daily.map(x=>x.date.substring(5)),
+        [
+          {label:'Clicks',      data:gsc.daily.map(x=>x.clicks),      color:'#3b82f6'},
+          {label:'Impr. (/10)', data:gsc.daily.map(x=>Math.round(x.impressions/10)), color:'#f59e0b'},
+        ]
+      );
+    }
+  }, 60);
+}
+
+// ── Range change ──────────────────────────────────────
+function changeAnalyticsDays(days, btn){
+  analyticsDays=days;
+  document.querySelectorAll('.ar-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(analyticsUsername) loadAnalyticsTab(analyticsUsername);
+}
+
+// ── Source tab switcher ───────────────────────────────
+function switchAnSrc(btn, paneId){
+  btn.closest('.an-source-tabs').querySelectorAll('.an-src-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.an-sub-pane').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById(paneId);
+  if(p) p.classList.add('active');
+}
+
+// ── currentAnalyticsUser helper ───────────────────────
+function currentAnalyticsUser(){
+  const u=document.getElementById('panel-username');
+  if(!u) return null;
+  return (u.textContent||'').replace('@','').trim()||null;
+}
+</script>
+</body>
+</html>

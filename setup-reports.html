@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Reports — One Click</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:#06080c;color:#e4e4e7;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .container{max-width:700px;padding:32px;width:100%}
+    h1{font-size:24px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+    .sub{color:#71717a;font-size:14px;margin-bottom:32px}
+    .input-row{display:flex;gap:8px;margin-bottom:24px}
+    input{flex:1;background:#111318;border:1px solid #25272f;color:#f4f4f5;padding:10px 16px;border-radius:8px;font-size:14px;font-family:inherit;outline:none}
+    input:focus{border-color:#f59e0b}
+    input::placeholder{color:#3f3f46}
+    .btn{padding:10px 24px;border-radius:8px;border:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+    .btn-go{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+    .btn-go:hover{box-shadow:0 0 20px rgba(245,158,11,.3)}
+    .btn-go:disabled{opacity:.5;cursor:not-allowed}
+    .progress{margin-top:24px}
+    .prog-bar{background:#1a1c24;border-radius:8px;height:8px;margin-bottom:12px;overflow:hidden}
+    .prog-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);border-radius:8px;transition:width .3s;width:0%}
+    .log{background:#111318;border:1px solid #1e2028;border-radius:12px;padding:16px;max-height:400px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8}
+    .log-item{display:flex;gap:8px;align-items:flex-start}
+    .log-ok{color:#6ee7b7}
+    .log-err{color:#fca5a5}
+    .log-info{color:#93c5fd}
+    .stats{display:flex;gap:16px;margin-top:16px}
+    .stat{background:#111318;border:1px solid #1e2028;border-radius:10px;padding:12px 16px;text-align:center;flex:1}
+    .stat-num{font-size:24px;font-weight:700}
+    .stat-label{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+    .done-msg{text-align:center;margin-top:24px;font-size:16px;font-weight:600;color:#6ee7b7}
+    a{color:#f59e0b;text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Setup 25 reports in one click</h1>
+    <p class="sub">This will create all pre-built reports in your admin dashboard</p>
+
+    <div class="input-row">
+      <input type="password" id="apiKey" placeholder="Admin API Key" value="coinpedia-admin-2026">
+      <input type="text" id="baseUrl" placeholder="Your Vercel URL" value="" style="flex:1.5">
+    </div>
+    <button class="btn btn-go" id="goBtn" onclick="setupAll()">Create All 25 Reports</button>
+
+    <div class="progress" id="progress" style="display:none">
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="log" id="log"></div>
+      <div class="stats" id="stats" style="display:none">
+        <div class="stat"><div class="stat-num log-ok" id="okCount">0</div><div class="stat-label">Created</div></div>
+        <div class="stat"><div class="stat-num log-err" id="errCount">0</div><div class="stat-label">Failed</div></div>
+      </div>
+      <div class="done-msg" id="doneMsg" style="display:none"></div>
+    </div>
+  </div>
+
+  <script>
+    // Auto-detect base URL
+    const currentUrl = window.location.origin;
+    document.getElementById('baseUrl').value = currentUrl;
+
+    const REPORTS = [
+      // Companies
+      { name: "All active companies", description: "Complete list of active companies with descriptions and locations", category: "Companies", sort_order: 1,
+        sql_query: "SELECT company_name, describe_in_one_line, company_location, city, state, view_counts, created_on FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL ORDER BY view_counts DESC LIMIT 200;" },
+
+      { name: "Top 50 most viewed companies", description: "Companies ranked by total page views", category: "Companies", sort_order: 2,
+        sql_query: "SELECT company_name, describe_in_one_line, company_location, view_counts, profile_score FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL ORDER BY view_counts DESC LIMIT 50;" },
+
+      { name: "Recently added companies", description: "Companies added in the last 30 days", category: "Companies", sort_order: 3,
+        sql_query: "SELECT company_name, describe_in_one_line, company_location, created_on, approval_status, profile_score FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND created_on >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) ORDER BY created_on DESC LIMIT 100;" },
+
+      { name: "Companies missing location data", description: "Active companies with no city, state, or coordinates", category: "Companies", sort_order: 4,
+        sql_query: "SELECT company_name, describe_in_one_line, company_location, city, state, latitude, longitude FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL AND (city IS NULL OR TRIM(city) = '' OR latitude IS NULL OR TRIM(latitude) = '') ORDER BY company_name LIMIT 200;" },
+
+      { name: "Companies by country", description: "Count of active companies grouped by location", category: "Companies", sort_order: 5,
+        sql_query: "SELECT CASE WHEN company_location IS NULL OR TRIM(company_location) = '' THEN 'Unknown' ELSE company_location END AS location, COUNT(*) AS company_count, ROUND(AVG(view_counts), 0) AS avg_views FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL GROUP BY location ORDER BY company_count DESC LIMIT 50;" },
+
+      { name: "Low profile score companies", description: "Companies with the lowest profile completion scores", category: "Companies", sort_order: 6,
+        sql_query: "SELECT company_name, describe_in_one_line, profile_score, basic_details_score, seo_details_score, social_media_score, owned_product_score, team_detail_score, faq_score FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL ORDER BY profile_score ASC LIMIT 50;" },
+
+      // Courses
+      { name: "All academy courses", description: "Complete list of courses with descriptions", category: "Courses", sort_order: 1,
+        sql_query: "SELECT course_name, course_description, expert_tag, meta_keywords, date_n_time AS created_date FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` WHERE course_name IS NOT NULL ORDER BY date_n_time DESC;" },
+
+      { name: "Courses missing descriptions", description: "Courses with no or very short descriptions", category: "Courses", sort_order: 2,
+        sql_query: "SELECT course_name, course_description, expert_tag, meta_keywords, LENGTH(course_description) AS desc_length FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` WHERE course_name IS NOT NULL AND (course_description IS NULL OR TRIM(course_description) = '' OR LENGTH(course_description) < 50) ORDER BY course_name;" },
+
+      { name: "Courses missing SEO fields", description: "Courses with empty meta keywords or description", category: "Courses", sort_order: 3,
+        sql_query: "SELECT course_name, meta_keywords, meta_description, CASE WHEN meta_keywords IS NULL OR TRIM(meta_keywords) = '' THEN 'MISSING' ELSE 'OK' END AS keywords_status, CASE WHEN meta_description IS NULL OR TRIM(meta_description) = '' THEN 'MISSING' ELSE 'OK' END AS meta_desc_status FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` WHERE course_name IS NOT NULL AND ((meta_keywords IS NULL OR TRIM(meta_keywords) = '') OR (meta_description IS NULL OR TRIM(meta_description) = '')) ORDER BY course_name;" },
+
+      { name: "Courses by expert/category", description: "Number of courses grouped by expert tag", category: "Courses", sort_order: 4,
+        sql_query: "SELECT COALESCE(expert_tag, 'Uncategorized') AS category, COUNT(*) AS course_count FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` WHERE course_name IS NOT NULL GROUP BY category ORDER BY course_count DESC;" },
+
+      // Content
+      { name: "Content audit — worst companies", description: "Companies with lowest content quality scores", category: "Content", sort_order: 1,
+        sql_query: "SELECT company_name, describe_in_one_line, content_score, seo_score, (content_score + seo_score) AS total_score, content_tier, about_length FROM `for-ga4-bitquery-new.app_events_mongodb._agent_content_audit` WHERE company_name IS NOT NULL ORDER BY (content_score + seo_score) ASC LIMIT 50;" },
+
+      { name: "Content audit — best companies", description: "Companies with highest content quality scores", category: "Content", sort_order: 2,
+        sql_query: "SELECT company_name, describe_in_one_line, content_score, seo_score, (content_score + seo_score) AS total_score, content_tier, about_length FROM `for-ga4-bitquery-new.app_events_mongodb._agent_content_audit` WHERE company_name IS NOT NULL ORDER BY (content_score + seo_score) DESC LIMIT 50;" },
+
+      { name: "Content score distribution", description: "Companies by content quality tier", category: "Content", sort_order: 3,
+        sql_query: "SELECT CASE WHEN content_score <= 3 THEN 'Needs rewrite (0-3)' WHEN content_score <= 6 THEN 'Needs improvement (4-6)' ELSE 'Good (7+)' END AS content_tier, COUNT(*) AS company_count, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 1) AS percentage FROM `for-ga4-bitquery-new.app_events_mongodb._agent_content_audit` WHERE company_name IS NOT NULL GROUP BY content_tier ORDER BY company_count DESC;" },
+
+      { name: "SEO score distribution", description: "Companies by SEO quality tier", category: "Content", sort_order: 4,
+        sql_query: "SELECT CASE WHEN seo_score <= 3 THEN 'Needs work (0-3)' WHEN seo_score <= 6 THEN 'Decent (4-6)' ELSE 'Optimized (7+)' END AS seo_tier, COUNT(*) AS company_count, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 1) AS percentage FROM `for-ga4-bitquery-new.app_events_mongodb._agent_content_audit` WHERE company_name IS NOT NULL GROUP BY seo_tier ORDER BY company_count DESC;" },
+
+      { name: "Content length distribution", description: "About page lengths across all companies", category: "Content", sort_order: 5,
+        sql_query: "SELECT CASE WHEN about_company IS NULL OR TRIM(about_company) = '' THEN 'Empty' WHEN LENGTH(about_company) < 100 THEN 'Very short (under 100)' WHEN LENGTH(about_company) < 300 THEN 'Short (100-300)' WHEN LENGTH(about_company) < 800 THEN 'Medium (300-800)' WHEN LENGTH(about_company) < 2000 THEN 'Good (800-2000)' ELSE 'Excellent (2000+)' END AS quality, COUNT(*) AS companies FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists_other_details` GROUP BY quality ORDER BY companies DESC;" },
+
+      // SEO
+      { name: "Companies missing SEO details", description: "Companies with missing meta or OG tags", category: "SEO", sort_order: 1,
+        sql_query: "SELECT cl.company_name, CASE WHEN od.meta_description IS NULL OR TRIM(od.meta_description) = '' THEN 'MISSING' ELSE 'OK' END AS meta_desc, CASE WHEN od.meta_keywords IS NULL OR TRIM(od.meta_keywords) = '' THEN 'MISSING' ELSE 'OK' END AS keywords, CASE WHEN od.og_description IS NULL OR TRIM(od.og_description) = '' THEN 'MISSING' ELSE 'OK' END AS og_desc, CASE WHEN od.twitter_description IS NULL OR TRIM(od.twitter_description) = '' THEN 'MISSING' ELSE 'OK' END AS twitter_desc FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists_other_details` od JOIN `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` cl ON od.company_row_id = cl._id WHERE cl.active_status = 1 AND cl.company_name IS NOT NULL AND (od.meta_description IS NULL OR TRIM(od.meta_description) = '' OR od.og_description IS NULL OR TRIM(od.og_description) = '') ORDER BY cl.company_name LIMIT 100;" },
+
+      { name: "SEO health overview", description: "Field completion rates for all SEO fields", category: "SEO", sort_order: 2,
+        sql_query: "SELECT 'meta_description' AS field, COUNTIF(meta_description IS NOT NULL AND TRIM(meta_description) != '') AS filled, COUNTIF(meta_description IS NULL OR TRIM(meta_description) = '') AS missing, COUNT(*) AS total, ROUND(COUNTIF(meta_description IS NOT NULL AND TRIM(meta_description) != '') * 100.0 / COUNT(*), 1) AS completion_pct FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists_other_details` UNION ALL SELECT 'meta_keywords', COUNTIF(meta_keywords IS NOT NULL AND TRIM(meta_keywords) != ''), COUNTIF(meta_keywords IS NULL OR TRIM(meta_keywords) = ''), COUNT(*), ROUND(COUNTIF(meta_keywords IS NOT NULL AND TRIM(meta_keywords) != '') * 100.0 / COUNT(*), 1) FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists_other_details` UNION ALL SELECT 'og_description', COUNTIF(og_description IS NOT NULL AND TRIM(og_description) != ''), COUNTIF(og_description IS NULL OR TRIM(og_description) = ''), COUNT(*), ROUND(COUNTIF(og_description IS NOT NULL AND TRIM(og_description) != '') * 100.0 / COUNT(*), 1) FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists_other_details` ORDER BY completion_pct ASC;" },
+
+      // Agent
+      { name: "Agent — location data preview", description: "AI-generated city, state, lat/long", category: "Agent", sort_order: 1,
+        sql_query: "SELECT company_name, company_location, generated_city, generated_state, generated_latitude, generated_longitude FROM `for-ga4-bitquery-new.app_events_mongodb._agent_location_data` WHERE generated_city IS NOT NULL ORDER BY _id LIMIT 100;" },
+
+      { name: "Agent — missing data scan", description: "Count of NULL fields across all key tables", category: "Agent", sort_order: 2,
+        sql_query: "SELECT 'cln_company_lists' AS tbl, 'city' AS field, COUNTIF(city IS NULL OR TRIM(city) = '') AS missing, COUNT(*) AS total FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 UNION ALL SELECT 'cln_company_lists', 'latitude', COUNTIF(latitude IS NULL OR TRIM(latitude) = ''), COUNT(*) FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 UNION ALL SELECT 'cln_academy_courses', 'course_description', COUNTIF(course_description IS NULL OR TRIM(course_description) = ''), COUNT(*) FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` UNION ALL SELECT 'cln_academy_courses', 'meta_keywords', COUNTIF(meta_keywords IS NULL OR TRIM(meta_keywords) = ''), COUNT(*) FROM `for-ga4-bitquery-new.app_events_mongodb.cln_academy_courses` ORDER BY missing DESC;" },
+
+      // Analytics
+      { name: "Database overview — all tables", description: "Row counts and sizes for every table", category: "Analytics", sort_order: 1,
+        sql_query: "SELECT table_name, row_count, ROUND(size_bytes / 1024 / 1024, 2) AS size_mb, TIMESTAMP_MILLIS(last_modified_time) AS last_modified FROM `for-ga4-bitquery-new.app_events_mongodb.__TABLES__` ORDER BY row_count DESC;" },
+
+      { name: "Company FAQs overview", description: "All FAQs with company names", category: "Analytics", sort_order: 2,
+        sql_query: "SELECT cl.company_name, fq.faq_question, SUBSTR(fq.faq_answer, 1, 300) AS answer_preview, LENGTH(fq.faq_answer) AS answer_length FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_faq_lists` fq JOIN `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` cl ON fq.company_row_id = cl._id WHERE fq.faq_question IS NOT NULL ORDER BY cl.company_name LIMIT 200;" },
+
+      { name: "Companies with most FAQs", description: "Top companies by FAQ count", category: "Analytics", sort_order: 3,
+        sql_query: "SELECT cl.company_name, COUNT(*) AS faq_count, ROUND(AVG(LENGTH(fq.faq_answer)), 0) AS avg_answer_length FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_faq_lists` fq JOIN `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` cl ON fq.company_row_id = cl._id WHERE fq.faq_question IS NOT NULL GROUP BY cl.company_name ORDER BY faq_count DESC LIMIT 30;" },
+
+      { name: "Embedded tables status", description: "Which tables have vector embeddings for chatbot", category: "Analytics", sort_order: 4,
+        sql_query: "SELECT t1.table_name AS original_table, t1.row_count AS original_rows, t2.table_name AS embedded_table, t2.row_count AS embedded_rows, CASE WHEN t2.table_name IS NOT NULL THEN 'Embedded' ELSE 'Not embedded' END AS status FROM `for-ga4-bitquery-new.app_events_mongodb.__TABLES__` t1 LEFT JOIN `for-ga4-bitquery-new.app_events_mongodb.__TABLES__` t2 ON t2.table_name = CONCAT(t1.table_name, '_embedded') WHERE t1.table_name LIKE 'cln_%' AND t1.table_name NOT LIKE '%_embedded' AND t1.table_name NOT LIKE '%_agent%' AND t1.row_count > 0 ORDER BY t1.row_count DESC;" },
+
+      { name: "Data freshness check", description: "When each table was last updated", category: "Analytics", sort_order: 5,
+        sql_query: "SELECT table_name, row_count, TIMESTAMP_MILLIS(last_modified_time) AS last_modified, TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), TIMESTAMP_MILLIS(last_modified_time), HOUR) AS hours_since_update, CASE WHEN TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), TIMESTAMP_MILLIS(last_modified_time), HOUR) < 24 THEN 'Fresh' WHEN TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), TIMESTAMP_MILLIS(last_modified_time), HOUR) < 168 THEN 'This week' ELSE 'Stale' END AS freshness FROM `for-ga4-bitquery-new.app_events_mongodb.__TABLES__` WHERE row_count > 0 ORDER BY last_modified_time DESC LIMIT 50;" },
+
+      { name: "Company profile completion", description: "Profile section scores for each company", category: "Analytics", sort_order: 6,
+        sql_query: "SELECT company_name, profile_score, basic_details_score, seo_details_score, social_media_score, owned_product_score, team_detail_score, faq_score, ROUND((basic_details_score + seo_details_score + social_media_score + owned_product_score + team_detail_score + faq_score) / 6.0, 1) AS avg_section_score FROM `for-ga4-bitquery-new.app_events_mongodb.cln_company_lists` WHERE active_status = 1 AND company_name IS NOT NULL ORDER BY profile_score ASC LIMIT 50;" },
+    ];
+
+    let ok = 0, err = 0;
+
+    async function setupAll() {
+      const key = document.getElementById('apiKey').value;
+      const base = document.getElementById('baseUrl').value.replace(/\/$/, '');
+      const btn = document.getElementById('goBtn');
+      const log = document.getElementById('log');
+      const prog = document.getElementById('progress');
+
+      if (!key || !base) { alert('Enter API key and Vercel URL'); return; }
+
+      btn.disabled = true;
+      prog.style.display = 'block';
+      document.getElementById('stats').style.display = 'flex';
+      log.innerHTML = '';
+      ok = 0; err = 0;
+
+      for (let i = 0; i < REPORTS.length; i++) {
+        const r = REPORTS[i];
+        const pct = Math.round(((i + 1) / REPORTS.length) * 100);
+        document.getElementById('progFill').style.width = pct + '%';
+
+        try {
+          const res = await fetch(`${base}/api/reports`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+            body: JSON.stringify(r)
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            ok++;
+            addLog(`${r.category} / ${r.name}`, 'ok');
+          } else {
+            err++;
+            addLog(`${r.name}: ${data.error}`, 'err');
+          }
+        } catch (e) {
+          err++;
+          addLog(`${r.name}: ${e.message}`, 'err');
+        }
+
+        document.getElementById('okCount').textContent = ok;
+        document.getElementById('errCount').textContent = err;
+
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      const msg = document.getElementById('doneMsg');
+      msg.style.display = 'block';
+      if (err === 0) {
+        msg.innerHTML = `All ${ok} reports created! <a href="${base}/admin.html">Open Admin Dashboard</a> or <a href="${base}/dashboard.html">Employee Dashboard</a>`;
+      } else {
+        msg.innerHTML = `Done. ${ok} created, ${err} failed. <a href="${base}/admin.html">Check Admin Dashboard</a>`;
+      }
+
+      btn.disabled = false;
+    }
+
+    function addLog(msg, type) {
+      const log = document.getElementById('log');
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = `<span class="log-${type}">${type === 'ok' ? '✓' : '✗'}</span> <span class="log-${type === 'ok' ? 'info' : 'err'}">${msg}</span>`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+</body>
+</html>

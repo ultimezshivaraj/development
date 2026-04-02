@@ -1,0 +1,125 @@
+<!--
+  =============================================
+  COINPEDIA CHATBOT — EMBED ON ANY WEBSITE
+  =============================================
+  
+  Copy this ENTIRE file's content and paste it 
+  just before </body> on any page of your website.
+  
+  Change API_URL below to your server's address.
+  =============================================
+-->
+
+<!-- Coinpedia AI Chatbot Widget -->
+<div id="coinpedia-chatbot-widget"></div>
+<style>
+  #cp-bubble{position:fixed;bottom:24px;right:24px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#059669,#10b981);border:none;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,.4);z-index:99999;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+  #cp-bubble:hover{transform:scale(1.08)}
+  #cp-bubble svg{width:26px;height:26px;color:#fff}
+  #cp-panel{display:none;position:fixed;bottom:96px;right:24px;width:400px;z-index:99998;font-family:'DM Sans',-apple-system,sans-serif}
+  #cp-panel.open{display:block}
+  #cp-panel *{margin:0;padding:0;box-sizing:border-box}
+  .cp-box{background:#111318;border:1px solid #1e2028;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:480px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  .cp-hdr{padding:14px 18px;border-bottom:1px solid #1e2028;display:flex;align-items:center;gap:10px;background:#0d0f14}
+  .cp-dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.5);animation:cppulse 2s ease-in-out infinite}
+  @keyframes cppulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .cp-hdr h3{font-size:13px;font-weight:600;color:#f4f4f5}
+  .cp-hdr span{font-size:10px;color:#52525b}
+  .cp-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+  .cp-msgs::-webkit-scrollbar{width:3px}.cp-msgs::-webkit-scrollbar-thumb{background:#27272a;border-radius:3px}
+  .cp-msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.55;animation:cpfade .2s ease-out}
+  @keyframes cpfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .cp-msg.u{align-self:flex-end;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-bottom-right-radius:4px}
+  .cp-msg.b{align-self:flex-start;background:#1a1c24;border:1px solid #25272f;color:#d4d4d8;border-bottom-left-radius:4px}
+  .cp-msg.b strong{color:#34d399}
+  .cp-msg.b p{margin-bottom:6px}.cp-msg.b p:last-child{margin-bottom:0}
+  .cp-msg.b ul{margin:6px 0 6px 18px}.cp-msg.b li{margin-bottom:3px}
+  .cp-meta{font-size:10px;color:#52525b;margin-top:4px}
+  .cp-welcome{text-align:center;padding:20px 12px;color:#71717a;font-size:12px;line-height:1.6}
+  .cp-typing{display:flex;gap:4px;padding:12px 16px}.cp-td{width:6px;height:6px;border-radius:50%;background:#52525b;animation:cpbounce 1.2s ease-in-out infinite}
+  .cp-td:nth-child(2){animation-delay:.15s}.cp-td:nth-child(3){animation-delay:.3s}
+  @keyframes cpbounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+  .cp-ipt-area{padding:12px 14px;border-top:1px solid #1e2028;display:flex;gap:8px;background:#0d0f14}
+  .cp-ipt{flex:1;background:#1a1c24;border:1px solid #25272f;color:#f4f4f5;font-size:13px;padding:9px 14px;border-radius:8px;font-family:inherit;outline:none;transition:border .2s}
+  .cp-ipt:focus{border-color:#34d399}.cp-ipt::placeholder{color:#52525b}
+  .cp-send{background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff;width:38px;height:38px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cp-send:disabled{opacity:.4;cursor:not-allowed}.cp-send svg{width:16px;height:16px}
+  @media(max-width:480px){#cp-panel{bottom:0;right:0;left:0;width:100%}.cp-box{height:70vh;border-radius:16px 16px 0 0}}
+</style>
+<script>
+(function(){
+  // ⚡ CHANGE THIS to your server URL
+  const API_URL = 'https://your-server.com/api/chat';
+  // For local testing: const API_URL = 'http://localhost:3000/api/chat';
+
+  // Create bubble
+  const bubble = document.createElement('button');
+  bubble.id = 'cp-bubble';
+  bubble.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>';
+  document.body.appendChild(bubble);
+
+  // Create panel
+  const panel = document.createElement('div');
+  panel.id = 'cp-panel';
+  panel.innerHTML = `
+    <div class="cp-box">
+      <div class="cp-hdr"><div class="cp-dot"></div><div><h3>Coinpedia AI</h3><span>Ask me anything</span></div></div>
+      <div class="cp-msgs" id="cp-msgs">
+        <div class="cp-welcome">✦<br><br>Hi! I'm Coinpedia's AI assistant.<br>Ask about crypto companies, courses, or our platform.</div>
+      </div>
+      <div class="cp-ipt-area">
+        <input class="cp-ipt" id="cp-ipt" placeholder="Ask me anything..." autocomplete="off">
+        <button class="cp-send" id="cp-send">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+        </button>
+      </div>
+    </div>`;
+  document.body.appendChild(panel);
+
+  // Toggle
+  let open = false;
+  bubble.onclick = function(){
+    open = !open;
+    panel.classList.toggle('open', open);
+    if(open) document.getElementById('cp-ipt').focus();
+  };
+
+  // Helpers
+  const msgs = document.getElementById('cp-msgs');
+  const ipt = document.getElementById('cp-ipt');
+  const btn = document.getElementById('cp-send');
+
+  function md(t){return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/`(.*?)`/g,'<code style="background:#25272f;padding:1px 4px;border-radius:3px;font-size:12px">$1</code>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}
+
+  function add(text, type, meta){
+    const w = msgs.querySelector('.cp-welcome'); if(w) w.remove();
+    const d = document.createElement('div');
+    d.className = 'cp-msg ' + type;
+    d.innerHTML = type === 'b' ? '<p>' + md(text) + '</p>' : text;
+    if(meta){const m=document.createElement('div');m.className='cp-meta';m.textContent=meta;d.appendChild(m)}
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    return d;
+  }
+
+  function typing(show){
+    if(show){const d=document.createElement('div');d.className='cp-msg b cp-typing';d.id='cp-typ';d.innerHTML='<div class="cp-td"></div><div class="cp-td"></div><div class="cp-td"></div>';msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+    else{const e=document.getElementById('cp-typ');if(e)e.remove()}
+  }
+
+  async function send(){
+    const t = ipt.value.trim(); if(!t) return;
+    add(t, 'u'); ipt.value = ''; btn.disabled = true; ipt.disabled = true;
+    typing(true);
+    try{
+      const r = await fetch(API_URL, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t})});
+      const d = await r.json(); typing(false);
+      add(d.answer || d.error || 'Error', 'b', d.responseTime ? '\u26A1 '+d.responseTime : null);
+    }catch(e){typing(false);add('Could not reach the server.','b')}
+    btn.disabled = false; ipt.disabled = false; ipt.focus();
+  }
+
+  btn.onclick = send;
+  ipt.onkeydown = function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+})();
+</script>
+<!-- End Coinpedia AI Chatbot Widget -->

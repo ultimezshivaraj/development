@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — QD Dev Analyser</title>
+<style>
+/* ══ TOKENS ══════════════════════════════════════════════════ */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono","Fira Code",monospace;
+  --bg:#f9f8f6;--bg2:#ffffff;--bg3:#f1efe8;--bg4:#e8e6dd;
+  --border:#e5e3dc;--border2:#d0cec5;
+  --text:#1a1a18;--text2:#5a5955;--text3:#9a9890;
+  --blue:#185fa5;--blue-bg:#e6f1fb;
+  --green:#3b6d11;--green-bg:#eaf3de;--green-mid:#5cba47;
+  --amber:#854f0b;--amber-bg:#faeeda;
+  --red:#a32d2d;--red-bg:#fcebeb;
+  --purple:#3c3489;--purple-bg:#eeedfe;
+  --teal:#085041;--teal-bg:#e1f5ee;
+  --coral:#993c1d;--coral-bg:#faece7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;min-height:100vh}
+
+/* ══ TOPBAR ══════════════════════════════════════════════════ */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:50px;display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:50}
+.tb-pill{background:var(--text);color:var(--bg2);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;letter-spacing:.03em}
+.tb-name{font-size:13px;font-weight:600;letter-spacing:-.2px}
+.tb-div{width:1px;height:18px;background:var(--border2)}
+.tb-role{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);display:none}
+.tb-role.show{display:inline-block}
+.tb-role.admin{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-bg)}
+.tb-role.employee{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-bg)}
+.tb-space{flex:1}
+.tb-logout{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-logout.show{display:block}
+.tb-logout:hover{background:var(--bg3);color:var(--text)}
+.tb-export{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-export.show{display:block}
+.tb-export:hover{background:var(--bg3);color:var(--text)}
+
+/* ══ PAGES ═══════════════════════════════════════════════════ */
+.page{max-width:900px;margin:0 auto;padding:32px 20px 60px}
+.screen{display:none}.screen.on{display:block}
+
+/* ══ LOGIN SCREEN ════════════════════════════════════════════ */
+.login-wrap{max-width:440px;margin:60px auto 0}
+.login-header{text-align:center;margin-bottom:32px}
+.login-header h1{font-size:22px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px}
+.login-header p{font-size:12px;color:var(--text2);line-height:1.7}
+.login-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.login-card{border:1.5px solid var(--border2);border-radius:14px;padding:20px;cursor:pointer;background:var(--bg2);transition:all .15s;text-align:center}
+.login-card:hover{border-color:var(--blue);background:#f5f9ff}
+.login-card.selected{border-color:var(--blue);background:var(--blue-bg)}
+.lc-icon{font-size:28px;margin-bottom:8px;display:block}
+.lc-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.lc-sub{font-size:11px;color:var(--text2);line-height:1.5}
+
+.login-btn{width:100%;padding:11px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.login-btn:hover{opacity:.8}
+
+
+/* ══ ADMIN SCREEN ════════════════════════════════════════════ */
+.admin-header{margin-bottom:24px}
+.admin-header h2{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
+.admin-header p{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ══ PROJECT SETUP SCREEN ════════════════════════════════════ */
+.setup-screen{max-width:640px;margin:0 auto}
+.setup-steps{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.setup-step{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--text3)}
+.setup-step-num{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;background:var(--bg2)}
+.setup-step.active .setup-step-num{background:var(--blue);border-color:var(--blue);color:#fff}
+.setup-step.done .setup-step-num{background:var(--green);border-color:var(--green);color:#fff}
+.setup-step.active{color:var(--text)}
+.setup-step.done{color:var(--green)}
+.setup-step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+.setup-step-line.done{background:var(--green)}
+
+.setup-section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.setup-section-title{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.setup-section-title span{font-size:16px}
+
+.field-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field-group.full{grid-template-columns:1fr}
+@media(max-width:520px){.field-group{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--border2);border-radius:9px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--bg2)}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field textarea{resize:vertical;min-height:70px;line-height:1.6}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23888' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+/* Team member rows */
+.team-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.team-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.team-row input,.team-row select{padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.team-row input:focus,.team-row select:focus{border-color:var(--blue)}
+.team-row .remove-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;color:var(--text3);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.team-row .remove-btn:hover{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.add-member-btn{font-size:11px;padding:6px 14px;border-radius:8px;border:1px dashed var(--border2);background:transparent;cursor:pointer;color:var(--text3);font-family:var(--sans);transition:all .15s;font-weight:500}
+.add-member-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+
+/* Tech stack chips */
+.tech-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tech-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .12s;font-weight:500;user-select:none}
+.tech-chip:hover{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue)}
+.tech-chip.selected{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue);font-weight:600}
+
+/* Setup actions */
+.setup-actions{display:flex;align-items:center;gap:10px;margin-top:20px}
+.setup-next-btn{flex:1;padding:11px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.setup-next-btn:hover{opacity:.8}
+.setup-next-btn:disabled{opacity:.35;cursor:not-allowed}
+.setup-back-btn{padding:11px 16px;background:transparent;color:var(--text2);border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.setup-back-btn:hover{background:var(--bg3)}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:520px){.upload-grid{grid-template-columns:1fr}}
+.dz{border:2px dashed var(--border2);border-radius:13px;padding:28px 18px;text-align:center;cursor:pointer;position:relative;background:var(--bg2);transition:all .15s}
+.dz:hover,.dz.drag{border-color:var(--blue);background:#f5f9ff}
+.dz.done{border-style:solid;border-color:var(--green-mid);background:var(--green-bg)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-ic{font-size:28px;display:block;margin-bottom:8px}
+.dz-t{font-size:12px;font-weight:500;margin-bottom:3px}
+.dz-s{font-size:10px;color:var(--text3);line-height:1.5}
+.dz-n{font-size:10px;color:var(--green);font-weight:500;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-x{position:absolute;top:7px;right:9px;font-size:13px;background:none;border:none;cursor:pointer;color:var(--text3);z-index:2;padding:1px 3px;line-height:1}
+.dz-x:hover{color:var(--red)}
+.analyze-row{text-align:center}
+.analyze-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;background:var(--text);color:var(--bg2);border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s;margin-bottom:8px}
+.analyze-btn:disabled{opacity:.35;cursor:not-allowed}
+.analyze-btn:hover:not(:disabled){opacity:.8}
+.analyze-hint{font-size:11px;color:var(--text3);line-height:1.7}
+
+/* ══ EMPLOYEE MODULE SELECT ══════════════════════════════════ */
+.emp-header{margin-bottom:24px}
+.emp-header h2{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
+.emp-header p{font-size:12px;color:var(--text2);line-height:1.7}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.module-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--module-color,var(--blue));opacity:.7}
+.module-card:hover{border-color:var(--module-color,var(--blue));transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.mc-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;margin-bottom:10px}
+.mc-title{font-size:14px;font-weight:600;margin-bottom:5px;letter-spacing:-.1px}
+.mc-sub{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.mc-files{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.mc-file{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.mc-cta{font-size:11px;font-weight:500;color:var(--module-color,var(--blue));display:flex;align-items:center;gap:4px}
+.mc-icon{font-size:26px;margin-bottom:10px;display:block;line-height:1}
+
+/* ══ LOADING SCREEN ══════════════════════════════════════════ */
+.loading-wrap{text-align:center;padding:70px 20px}
+.spinner{width:44px;height:44px;border:3px solid var(--border2);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-size:16px;font-weight:500;margin-bottom:6px}
+.loading-sub{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:28px}
+.steps-list{max-width:340px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);font-size:12px;color:var(--text3);transition:all .25s}
+.step.active{color:var(--text);border-color:var(--border2);background:var(--bg2)}
+.step.done{color:var(--green);border-color:#b8dca0;background:var(--green-bg)}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .25s}
+.step.active .step-dot{background:var(--blue);animation:blink .8s ease-in-out infinite}
+.step.done .step-dot{background:var(--green-mid)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.step-num{font-size:10px;font-weight:600;min-width:18px;text-align:right;color:var(--text3)}
+.step.active .step-num{color:var(--blue)}
+.step.done .step-num{color:var(--green)}
+
+/* ══ REPORT SCREEN ═══════════════════════════════════════════ */
+.report-meta{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.rm-info{flex:1;min-width:0}
+.rm-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.rm-sub{font-size:11px;color:var(--text2)}
+.rm-back{padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;font-size:11px;color:var(--text2);font-family:var(--sans);transition:all .12s}
+.rm-back:hover{background:var(--bg3);color:var(--text)}
+
+/* ══ TEMPLATE STYLES (exact match to Coinpedia guide) ════════ */
+.wrap{padding:0;font-family:var(--sans)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);font-size:11px;cursor:pointer;color:var(--text2);background:transparent;font-family:var(--sans);transition:all .15s}
+.tab.on{background:var(--text);color:var(--bg2);border-color:var(--text)}
+.sec{display:none}.sec.on{display:block}
+.card{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--bg2)}
+.card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:6px 10px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--bg3)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2);font-size:12px;vertical-align:top;line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-family:var(--mono);font-size:11px;color:var(--text);white-space:nowrap}
+.tbl tr:hover td{background:var(--bg3)}
+.badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-gray{background:var(--bg3);color:var(--text2)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.b-teal{background:var(--teal-bg);color:var(--teal)}
+.b-coral{background:var(--coral-bg);color:var(--coral)}
+code{font-family:var(--mono);font-size:10px;background:var(--bg3);padding:1px 4px;border-radius:3px;color:var(--text)}
+.note{font-size:11px;color:var(--text2);background:var(--bg3);border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.6;border-left:3px solid var(--border2)}
+.note.warn{border-left-color:#f5a623;background:#fffbf3}
+.note.ok{border-left-color:var(--green-mid);background:var(--green-bg)}
+.note.err{border-left-color:var(--red);background:var(--red-bg)}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px}
+.flow:last-child{border-bottom:none}
+.flow-arrow{color:var(--text3);font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:500px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+.stat{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:var(--bg2)}
+.stat-n{font-size:20px;font-weight:500;line-height:1}
+.stat-l{font-size:10px;margin-top:2px;color:var(--text2)}
+
+/* ══ FOLLOW-UP PANEL ═════════════════════════════════════════ */
+.ask-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:20px}
+.ask-panel h3{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.ask-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.ask-chip{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);font-size:11px;cursor:pointer;color:var(--text2);background:transparent;transition:all .12s;font-family:var(--sans)}
+.ask-chip:hover{background:var(--text);color:var(--bg2);border-color:var(--text)}
+.ask-row{display:flex;gap:8px}
+.ask-inp{flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.ask-inp:focus{border-color:var(--blue)}
+.ask-btn{padding:8px 16px;background:var(--text);color:var(--bg2);border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+.ask-btn:disabled{opacity:.35;cursor:not-allowed}
+.ask-btn:hover:not(:disabled){opacity:.8}
+.ask-ans{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
+.mini-spin{display:inline-block;width:12px;height:12px;border:1.5px solid var(--border2);border-top-color:var(--text);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:5px}
+
+/* ══ SCROLLBAR ═══════════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ══ HEALTH SCORES (Missing Thing #1) ═══════════════════════ */
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.health-card{border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+.health-card.rag-green{background:#f0fbf0;border-color:#b8dca0}
+.health-card.rag-amber{background:#fffbf0;border-color:#f5d080}
+.health-card.rag-red{background:#fff0f0;border-color:#f5b0b0}
+.health-label{font-size:10px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.health-status{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.rag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rag-green .rag-dot{background:#3b6d11}
+.rag-amber .rag-dot{background:#854f0b}
+.rag-red .rag-dot{background:#a32d2d}
+.rag-green .health-status{color:#3b6d11}
+.rag-amber .health-status{color:#854f0b}
+.rag-red .health-status{color:#a32d2d}
+
+/* ══ COPY-FIX BUTTON (Missing Thing #2) ══════════════════════ */
+.copy-fix{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text2);font-family:var(--sans);transition:all .1s;white-space:nowrap;margin-left:4px}
+.copy-fix:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.copy-fix.copied{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.tb-pm{font-size:11px;padding:4px 10px;border-radius:7px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--sans);display:none;transition:all .12s}
+.tb-pm.show{display:block}
+.tb-pm:hover{background:var(--purple-bg);color:var(--purple);border-color:var(--purple)}
+
+/* ══ PERSISTENCE TOAST (Missing Thing #3) ═══════════════════ */
+.saved-toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg2);font-size:11px;padding:8px 14px;border-radius:8px;z-index:99;opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none}
+.saved-toast.show{opacity:1;transform:translateY(0)}
+.load-prev{margin-top:12px;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;font-size:11px;color:var(--text2);font-family:var(--sans);width:100%;transition:all .15s;display:none}
+.load-prev.show{display:block}
+.load-prev:hover{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+
+
+/* ── PROJECTS PAGE SPECIFIC ── */
+.proj-page{max-width:1060px;margin:0 auto;padding:32px 24px 80px}
+.proj-topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.proj-topbar .tb-pill{background:linear-gradient(135deg,var(--blue-light,#2d7ff9),var(--purple,#7c3aed));color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:6px;letter-spacing:.06em}
+.proj-topbar-title{font-size:14px;font-weight:600;letter-spacing:-.2px}
+.proj-topbar-sub{font-size:12px;color:var(--text3)}
+.proj-topbar-space{flex:1}
+.proj-topbar-btn{font-size:12px;padding:7px 16px;border-radius:9px;border:none;cursor:pointer;font-family:var(--sans);font-weight:600;transition:all .15s}
+.proj-topbar-btn.primary{background:linear-gradient(135deg,#1459cc,#5530b8);color:#fff;box-shadow:0 2px 8px rgba(20,89,204,.25)}
+.proj-topbar-btn.primary:hover{opacity:.88}
+.proj-topbar-btn.ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.proj-topbar-btn.ghost:hover{background:var(--bg3)}
+
+/* Page header */
+.pg-head{margin-bottom:28px}
+.pg-badge{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1459cc;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.pg-badge::before{content:'';width:14px;height:1.5px;background:#1459cc;border-radius:1px}
+.pg-head h1{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+.pg-head p{font-size:13px;color:var(--text3);line-height:1.7;max-width:560px}
+
+/* Stats strip */
+.stats-strip{display:flex;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.strip-item{display:flex;align-items:baseline;gap:6px}
+.strip-num{font-size:22px;font-weight:700;letter-spacing:-.5px;font-family:var(--mono,"SF Mono",monospace)}
+.strip-lbl{font-size:12px;color:var(--text3)}
+
+/* Controls */
+.pg-controls{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.pg-search-wrap{position:relative;flex:1;min-width:180px;max-width:300px}
+.pg-search-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:14px;pointer-events:none}
+.pg-search{width:100%;padding:8px 12px 8px 30px;border:1px solid var(--border2);border-radius:9px;background:var(--bg2);font-size:12px;color:var(--text);font-family:var(--sans);outline:none;transition:all .15s}
+.pg-search:focus{border-color:#1459cc;box-shadow:0 0 0 3px rgba(20,89,204,.1)}
+.fc{font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);cursor:pointer;font-weight:500;transition:all .15s}
+.fc:hover{color:var(--text2)}
+.fc.on{background:var(--text);color:#fff;border-color:var(--text)}
+.pg-sort{font-size:12px;padding:7px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;font-family:var(--sans);outline:none;margin-left:auto}
+
+/* Project grid */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media(max-width:640px){.proj-grid{grid-template-columns:1fr}}
+
+/* Project card */
+.pc{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:0;cursor:pointer;transition:all .2s;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.05);overflow:hidden}
+.pc:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);transform:translateY(-2px);border-color:var(--border2)}
+.pc-accent{height:3px;background:var(--pc-color,#1459cc);width:100%}
+.pc-body{padding:18px 18px 14px}
+.pc-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.pc-icon{width:38px;height:38px;border-radius:10px;background:var(--pc-ibg,#edf2ff);border:1px solid var(--pc-ib,#b8ccf8);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.pc-name{font-size:14px;font-weight:600;letter-spacing:-.2px;margin-bottom:2px}
+.pc-type{font-size:11px;color:var(--text3);font-weight:500}
+.pc-desc{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.pc-stats{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pc-stat{font-size:11px;color:var(--text3)}
+.pc-stat strong{color:var(--text2);font-weight:600}
+.pc-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.pc-chip{font-size:10px;padding:2px 7px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text3);font-weight:500}
+.pc-foot{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+.pc-date{font-size:11px;color:var(--text4);flex:1}
+.pc-open{font-size:11px;padding:5px 13px;border-radius:8px;background:var(--text);color:#fff;border:none;cursor:pointer;font-family:var(--sans);font-weight:600}
+.pc-open:hover{opacity:.8}
+
+/* Empty / loading / error states */
+.pg-state{text-align:center;padding:80px 20px;grid-column:1/-1}
+.pg-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:#1459cc;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pg-state-title{font-size:17px;font-weight:600;margin-bottom:8px}
+.pg-state-sub{font-size:13px;color:var(--text3);line-height:1.75;margin-bottom:20px}
+
+/* MODAL OVERLAY for Upload + Analysis */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--bg2);border-radius:20px;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);transform:translateY(20px);transition:transform .25s}
+.modal-overlay.open .modal-box{transform:translateY(0)}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5;border-radius:20px 20px 0 0}
+.modal-title{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .15s}
+.modal-close:hover{background:var(--bg4);color:var(--text)}
+.modal-body{padding:20px 24px 24px}
+
+/* Inside modal - reuse analyser screens as panels */
+.mpanel{display:none}
+.mpanel.on{display:block}
+.modal-steps{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.mstep{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--text4)}
+.mstep.active{color:var(--text);font-weight:600}
+.mstep.done{color:var(--green)}
+.mstep-num{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.mstep-line{flex:1;height:1px;background:var(--border);margin:0 8px}
+
+
+
+/* ── TECH PICKER ───────────────────────────────── */
+.tech-cat-group{margin-bottom:10px}
+.tech-cat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:5px;padding-left:2px}
+#selected-chips-wrap .tech-chip.selected{background:var(--blue-bg,#eef4ff);border-color:var(--blue-border,#c3d8fc);color:var(--blue);font-weight:600}
+#selected-chips-wrap .tech-chip.custom{background:var(--purple-bg,#f3f0fd);border-color:var(--purple-border,#cfc4f5);color:var(--purple,#7c3aed)}
+.tech-chip-remove{font-size:10px;margin-left:4px;cursor:pointer;opacity:.6}
+.tech-chip-remove:hover{opacity:1;color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="proj-topbar">
+  <img src="/QDGold.png" alt="QD Dev" 
+     style="height:28px;width:auto;object-fit:contain;margin-right:4px">
+<span class="proj-topbar-title">QD Dev Analyser</span>
+  <span class="proj-topbar-sub" id="tb-count"></span>
+  <div class="proj-topbar-space"></div>
+  <button class="proj-topbar-btn primary" onclick="openModal()">+ New Analysis</button>
+</div>
+
+<div class="proj-page">
+
+  <!-- PAGE HEADER -->
+  <div class="pg-head">
+    <div class="pg-badge">QD Dev Analyser</div>
+    <h1>All Projects</h1>
+    <p>Upload a codebase ZIP and database schema to generate a new AI-powered project report, or open any existing project below.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-strip" id="stats-strip" style="display:none">
+    <div class="strip-item"><span class="strip-num" id="sn-total">—</span><span class="strip-lbl">Projects</span></div>
+    <div class="strip-item"><span class="strip-num" id="sn-tables">—</span><span class="strip-lbl">Total Tables</span></div>
+    <div class="strip-item"><span class="strip-num" id="sn-files">—</span><span class="strip-lbl">Total Files</span></div>
+    <div class="strip-item"><span class="strip-num" id="sn-cols">—</span><span class="strip-lbl">Total Columns</span></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="pg-controls" id="pg-controls" style="display:none">
+    <div class="pg-search-wrap">
+      <span class="pg-search-ic">⌕</span>
+      <input class="pg-search" id="search" type="text" placeholder="Search projects…" oninput="renderGrid()">
+    </div>
+    <button class="fc on" data-f="all" onclick="setFilter('all',this)">All</button>
+    <button class="fc" data-f="dashboard" onclick="setFilter('dashboard',this)">Dashboards</button>
+    <button class="fc" data-f="api" onclick="setFilter('api',this)">APIs</button>
+    <button class="fc" data-f="web_app" onclick="setFilter('web_app',this)">Web Apps</button>
+    <select class="pg-sort" id="sort" onchange="renderGrid()">
+      <option value="recent">Most recent</option>
+      <option value="name">Name A–Z</option>
+      <option value="tables">Most tables</option>
+    </select>
+  </div>
+
+  <!-- GRID -->
+  <div class="proj-grid" id="proj-grid">
+    <div class="pg-state">
+      <div class="pg-spinner"></div>
+      <div class="pg-state-title">Loading projects…</div>
+      <div class="pg-state-sub">Fetching from BigQuery QDDev_Project</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ANALYSIS MODAL — Upload + Setup + Loading + Done
+══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal-box" id="modal-box">
+
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">New Project Analysis</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Step indicator -->
+      <div class="modal-steps" id="modal-steps">
+        <div class="mstep active" id="mstep-1"><span class="mstep-num">1</span> Upload Files</div>
+        <div class="mstep-line"></div>
+        <div class="mstep" id="mstep-2"><span class="mstep-num">2</span> Project Setup</div>
+        <div class="mstep-line"></div>
+        <div class="mstep" id="mstep-3"><span class="mstep-num">3</span> AI Analysis</div>
+        <div class="mstep-line"></div>
+        <div class="mstep" id="mstep-4"><span class="mstep-num">4</span> Done</div>
+      </div>
+
+      <!-- PANEL 1: UPLOAD -->
+      <div class="mpanel on" id="mpanel-upload">
+        <div class="upload-grid">
+          <div class="dz" id="dz-zip"
+            ondragover="dzDg(event,'zip',1)" ondragleave="dzDg(event,'zip',0)" ondrop="dzDp(event,'zip')">
+            <button class="dz-x" id="dzx-zip" onclick="clearDz('zip',event)" style="display:none">✕</button>
+            <input type="file" accept=".zip" onchange="handleFile('zip',this.files[0])">
+            <span class="dz-ic" id="dzi-zip">📦</span>
+            <div class="dz-t">Code Repository ZIP</div>
+            <div class="dz-s">JS, HTML, JSON, PHP, SQL, TS extracted.</div>
+            <div class="dz-n" id="dzn-zip"></div>
+          </div>
+          <div class="dz" id="dz-json"
+            ondragover="dzDg(event,'json',1)" ondragleave="dzDg(event,'json',0)" ondrop="dzDp(event,'json')">
+            <button class="dz-x" id="dzx-json" onclick="clearDz('json',event)" style="display:none">✕</button>
+            <input type="file" accept=".json" onchange="handleFile('json',this.files[0])">
+            <span class="dz-ic" id="dzi-json">🗄️</span>
+            <div class="dz-t">Upload Database Schema</div>
+            <div class="dz-s">BigQuery JSON export, MySQL dump, or schema CSV.</div>
+            <div class="dz-n" id="dzn-json"></div>
+          </div>
+        </div>
+        <div class="analyze-row" style="margin-top:16px">
+          <button class="analyze-btn" id="analyze-btn" onclick="goToModalSetup()" disabled>
+            Next: Set Up Project →
+          </button>
+          <div class="analyze-hint">Upload at least one file to continue.</div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: PROJECT SETUP -->
+      <div class="mpanel" id="mpanel-setup">
+        <div class="setup-screen" style="padding:0">
+
+          <div class="setup-section">
+            <div class="setup-section-title"><span>🗂️</span> Project Information</div>
+            <div class="field-group full">
+              <div class="field">
+                <label>Project Name *</label>
+                <input type="text" id="proj-name" placeholder="Enter your project name…" oninput="validateSetup()">
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label>Project Type</label>
+                <select id="proj-type">
+                  <option value="">Select…</option>
+                  <option value="web_app">Web Application</option>
+                  <option value="api">API / Backend</option>
+                  <option value="dashboard">Dashboard / Admin Panel</option>
+                  <option value="cms">CMS / Platform</option>
+                  <option value="data_pipeline">Data Pipeline</option>
+                  <option value="mobile">Mobile App</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Repository URL</label>
+                <input type="text" id="proj-repo" placeholder="https://github.com/your-org/your-repo">
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label>Live URL</label>
+                <input type="text" id="proj-url" placeholder="https://…">
+              </div>
+              <div class="field" id="env-display-field">
+                <label>Environment <span style="font-size:10px;font-weight:400;color:var(--text3);text-transform:none;letter-spacing:0">(auto-detected)</span></label>
+                <div id="env-display" style="padding:9px 12px;border:1px solid var(--border2);border-radius:9px;font-size:12px;background:var(--bg3);color:var(--text3);min-height:38px;display:flex;align-items:center;gap:6px">
+                  <span id="env-badge" class="badge b-gray">production</span>
+                  <span style="font-size:11px;color:var(--text3)">— set from Vercel/config files</span>
+                </div>
+                <input type="hidden" id="proj-env" value="production">
+              </div>
+            </div>
+
+            <div class="field-group full">
+              <div class="field">
+                <label>Description</label>
+                <textarea id="proj-desc" placeholder="Briefly describe what this project does and who the users are…"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-section-title"><span>⚙️</span> Tech Stack
+              <span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">Auto-detected from ZIP · click to toggle · add custom</span>
+            </div>
+
+            <!-- Auto-detect banner -->
+            <div id="auto-detect-banner" style="display:none;margin-bottom:12px;padding:8px 12px;background:var(--green-bg);border:1px solid var(--green-border,#b3dfc3);border-radius:9px;font-size:11px;color:var(--green);align-items:center;gap:8px">
+              <span>✅</span>
+              <span id="auto-detect-msg">Detected: <strong id="auto-detect-list"></strong></span>
+              <span style="color:var(--text3);font-size:10px;margin-left:4px">Click any chip to toggle on/off</span>
+            </div>
+
+            <!-- Selected chips display -->
+            <div id="selected-chips-wrap" style="min-height:36px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:9px">
+              <span id="selected-chips-placeholder" style="font-size:11px;color:var(--text4);padding:3px 2px">None selected — choose from categories below or type a custom tech</span>
+            </div>
+
+            <!-- Custom add input -->
+            <div style="display:flex;gap:6px;margin-bottom:14px">
+              <input type="text" id="tech-custom-input"
+                placeholder="Add custom technology (e.g. Laravel, Supabase, FastAPI)…"
+                style="flex:1;padding:7px 12px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTech();}"
+                oninput="this.style.borderColor=this.value?'var(--blue)':'var(--border2)'">
+              <button onclick="addCustomTech()"
+                style="padding:7px 14px;border-radius:8px;border:1px solid var(--blue-border,#c3d8fc);background:var(--blue-bg,#eef4ff);color:var(--blue);cursor:pointer;font-size:11px;font-weight:600;font-family:var(--sans);white-space:nowrap">
+                + Add
+              </button>
+            </div>
+
+            <!-- Categorised chips — hidden by default, toggle to expand -->
+            <div style="margin-bottom:6px">
+              <button onclick="toggleTechPicker()" id="tech-picker-toggle"
+                style="font-size:11px;padding:5px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;font-family:var(--sans);font-weight:500;display:flex;align-items:center;gap:6px">
+                <span id="tech-picker-toggle-icon">▶</span> Browse all technologies
+              </button>
+            </div>
+
+            <div id="tech-picker-panel" style="display:none">
+              <!-- Languages -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">Languages</div>
+                <div class="tech-chips" id="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">JavaScript</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">TypeScript</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Python</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">PHP</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Go</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Java</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Ruby</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Rust</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Swift</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Kotlin</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">C#</span>
+                </div>
+              </div>
+              <!-- Frameworks -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">Frameworks</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">Next.js</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">React</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Vue</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Angular</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Svelte</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Node.js</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Express</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">FastAPI</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Django</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Laravel</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">CodeIgniter 3</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Spring Boot</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Rails</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">NestJS</span>
+                </div>
+              </div>
+              <!-- Databases -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">Databases</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">MySQL</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">PostgreSQL</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">MongoDB</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">SQLite</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">BigQuery</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Supabase</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Firebase</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">DynamoDB</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Elasticsearch</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Snowflake</span>
+                </div>
+              </div>
+              <!-- Caching & Queues -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">Caching &amp; Queues</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">Redis</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Memcached</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">RabbitMQ</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Kafka</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Bull / BullMQ</span>
+                </div>
+              </div>
+              <!-- Hosting & DevOps -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">Hosting &amp; DevOps</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">Vercel</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">AWS</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">GCP</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Azure</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Docker</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Kubernetes</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Cloudflare</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Netlify</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Railway</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Heroku</span>
+                </div>
+              </div>
+              <!-- AI & Data -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">AI &amp; Data</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">Anthropic API</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">OpenAI API</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Gemini</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">LangChain</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Datastream</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">dbt</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Airflow</span>
+                </div>
+              </div>
+              <!-- CMS & Other -->
+              <div class="tech-cat-group">
+                <div class="tech-cat-label">CMS &amp; Other</div>
+                <div class="tech-chips">
+                  <span class="tech-chip" onclick="toggleTech(this)">WordPress</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Strapi</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Sanity</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">Shopify</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">GraphQL</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">REST API</span>
+                  <span class="tech-chip" onclick="toggleTech(this)">WebSockets</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-section-title"><span>👥</span> Team Members</div>
+            <div class="team-list" id="team-list"></div>
+            <button class="add-member-btn" onclick="addTeamRow()">+ Add Team Member</button>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-section-title"><span>🎯</span> Analysis Focus</div>
+            <div class="field-group full">
+              <div class="field">
+                <label>What should the AI focus on?</label>
+                <textarea id="proj-focus" placeholder="e.g. Focus on authentication flow, database performance, API security…" style="min-height:60px"></textarea>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label>Priority</label>
+                <select id="proj-priority">
+                  <option value="security">Security First</option>
+                  <option value="performance">Performance</option>
+                  <option value="onboarding">New Developer Onboarding</option>
+                  <option value="refactor">Refactor Planning</option>
+                  <option value="full">Full Audit</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Analysis Depth</label>
+                <select id="proj-depth">
+                  <option value="standard">Standard</option>
+                  <option value="deep">Deep (Thorough)</option>
+                  <option value="security_only">Security Only</option>
+                  <option value="db_only">Database Only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-actions">
+            <button class="setup-back-btn" onclick="backToUploadPanel()">← Back</button>
+            <button class="setup-next-btn" id="setup-go-btn" onclick="startModalAnalysis()" disabled>
+              ✦ Run AI Analysis
+            </button>
+          </div>
+          <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px" id="setup-summary-line"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: LOADING -->
+      <div class="mpanel" id="mpanel-loading">
+        <div class="loading-wrap" style="padding:20px 0">
+          <div class="spinner"></div>
+          <div class="loading-title" id="modal-loading-title">Analysing project…</div>
+          <div class="loading-sub" id="modal-loading-sub">The AI is reading your codebase and generating a structured guide.</div>
+          <div class="steps-list">
+            <div class="step active" id="step-1"><span class="step-num">1</span><span class="step-dot"></span><span id="step-1-lbl">Extracting files &amp; schema</span></div>
+            <div class="step" id="step-2"><span class="step-num">2</span><span class="step-dot"></span><span id="step-2-lbl">Building context for AI</span></div>
+            <div class="step" id="step-3"><span class="step-num">3</span><span class="step-dot"></span><span id="step-3-lbl">AI analysing architecture</span></div>
+            <div class="step" id="step-4"><span class="step-num">4</span><span class="step-dot"></span><span id="step-4-lbl">Generating structured report</span></div>
+            <div class="step" id="step-5"><span class="step-num">5</span><span class="step-dot"></span><span id="step-5-lbl">Saving to BigQuery</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: DONE -->
+      <div class="mpanel" id="mpanel-done">
+        <div style="text-align:center;padding:32px 20px">
+          <div style="font-size:48px;margin-bottom:16px">✅</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:8px" id="done-title">Analysis Complete!</div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:24px" id="done-sub">Report saved to BigQuery · All 9 tabs populated</div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button onclick="openNewProjectReport()" style="padding:10px 24px;background:var(--text);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans)">
+              Open Report →
+            </button>
+            <button onclick="closeModal();reloadProjects()" style="padding:10px 24px;background:var(--bg3);color:var(--text2);border:1px solid var(--border2);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans)">
+              Back to Projects
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /modal-body -->
+  </div><!-- /modal-box -->
+</div><!-- /modal-overlay -->
+
+<div class="saved-toast" id="saved-toast">✓ Saved</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" onerror="window.JSZip=function(){this.loadAsync=()=>Promise.reject('JSZip not available')};"></script>
+<script>
+/* ══════════════════════════════════════════════════════
+   PROJECTS.HTML — Combined Projects List + Analysis Tool
+   - Loads projects from GET /api/projects
+   - Modal: Upload → Setup → AI Analysis → Done
+   - Opens project-report.html?id=UUID after analysis
+══════════════════════════════════════════════════════ */
+
+/* ── SHARED STATE (same as analyser) ── */
+const S = { role: null, zip: null, schema: null, mysql: null, module: null, history: [], project: null };
+const MAX_TOTAL = 70000, MAX_FILE = 8000, MAX_SCHEMA = 14000;
+const CODE = /\.(js|ts|jsx|tsx|html|css|json|md|txt|py|php|sql|yaml|yml)$/i;
+const SKIP = /node_modules|\.git|__MACOSX|\.DS_Store|package-lock|yarn\.lock/i;
+
+/* ════ LOGIN ═════════════════════════════════════════════════ */
+// selectRole handled by override below
+// Override analyser functions that require login-screen elements (not present on this page)
+function selectRole() {}
+function login() {}
+function logout() {}
+document.addEventListener('DOMContentLoaded', function() {
+  // projects.html has no login screen - load projects directly
+  loadProjects();
+});
+
+// login handled by override below
+
+// logout handled by override below
+
+// Previous save check removed — employees use projects.html, admins always start fresh
+
+function goBack() {
+  document.getElementById('btn-export').classList.remove('show');
+  document.getElementById('btn-pm').classList.remove('show');
+  S.history = [];
+  document.getElementById('ask-ans').style.display = 'none';
+  document.getElementById('ask-inp').value = '';
+  if (S.role === 'admin') showScreen('s-admin');
+  else window.location.href = '/projects.html';
+}
+
+/* ════ PROJECT SETUP ════════════════════════════════════════ */
+const TEAM_ROLES = ['Developer','Lead Developer','Tech Lead','Backend Dev','Frontend Dev','Full-Stack Dev','DevOps','QA Engineer','Project Manager','Designer'];
+
+function goToProjectSetup() {
+  // Pre-fill project name from upload summary
+  const parts = [];
+  if (S.zip)    parts.push(S.zip.readFiles + ' files');
+  if (S.schema) parts.push(S.schema.summary);
+  const summaryLine = document.getElementById('setup-summary-line');
+  if (summaryLine) summaryLine.textContent = 'Uploaded: ' + (parts.join(' + ') || 'No files');
+
+  // Add first team row if list is empty
+  const list = document.getElementById('team-list');
+  if (list && list.children.length === 0) addTeamRow();
+
+  showScreen('s-project');
+  validateSetup();
+}
+
+function backToUpload() {
+  showScreen('s-admin');
+}
+
+function addTeamRow() {
+  const list = document.getElementById('team-list');
+  const idx  = list.children.length;
+  const row  = document.createElement('div');
+  row.className = 'team-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Full name" id="member-name-${idx}" oninput="validateSetup()">
+    <select id="member-role-${idx}">
+      ${TEAM_ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}
+    </select>
+    <button class="remove-btn" onclick="this.parentElement.remove(); validateSetup()" title="Remove">✕</button>`;
+  list.appendChild(row);
+}
+
+function toggleTech(chip) {
+  chip.classList.toggle('selected');
+  syncSelectedChips();
+}
+
+function syncSelectedChips() {
+  const wrap = document.getElementById('selected-chips-wrap');
+  const ph   = document.getElementById('selected-chips-placeholder');
+  if (!wrap) return;
+
+  // Remove all non-placeholder children
+  Array.from(wrap.children).forEach(c => {
+    if (c.id !== 'selected-chips-placeholder') c.remove();
+  });
+
+  // Get all selected (from picker + custom)
+  const selected = [...document.querySelectorAll('#tech-picker-panel .tech-chip.selected, .custom-tech-chip')];
+  const customChips = [...document.querySelectorAll('.custom-tech-chip')];
+
+  if (selected.length === 0 && customChips.length === 0) {
+    if (ph) ph.style.display = '';
+    return;
+  }
+  if (ph) ph.style.display = 'none';
+
+  selected.forEach(chip => {
+    const label = chip.dataset.label || chip.textContent.replace('✕','').trim();
+    const isCustom = chip.classList.contains('custom-tech-chip');
+    const pill = document.createElement('span');
+    pill.className = 'tech-chip selected' + (isCustom ? ' custom' : '');
+    pill.style.cssText = 'display:inline-flex;align-items:center;gap:2px';
+    const safeLabel = label.replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+    pill.innerHTML = label + '<span class="tech-chip-remove" onclick="removeTechChip(this,this.dataset.label)" data-label="' + safeLabel + '">✕</span>';
+    wrap.appendChild(pill);
+  });
+}
+
+function removeTechChip(removeBtn, labelArg) {
+  var label = labelArg || removeBtn.dataset.label || '';
+  // Deselect from picker if exists
+  document.querySelectorAll('#tech-picker-panel .tech-chip').forEach(function(chip) {
+    if (chip.textContent.trim() === label) chip.classList.remove('selected');
+  });
+  // Remove custom chip if exists
+  document.querySelectorAll('.custom-tech-chip').forEach(function(chip) {
+    if ((chip.dataset.label || chip.textContent.replace('✕','').trim()) === label) chip.remove();
+  });
+  syncSelectedChips();
+  validateSetup();
+}
+
+function addCustomTech() {
+  const input = document.getElementById('tech-custom-input');
+  const val   = input ? input.value.trim() : '';
+  if (!val) return;
+
+  // Check not already in picker
+  let found = false;
+  document.querySelectorAll('#tech-picker-panel .tech-chip').forEach(chip => {
+    if (chip.textContent.trim().toLowerCase() === val.toLowerCase()) {
+      chip.classList.add('selected');
+      found = true;
+    }
+  });
+
+  if (!found) {
+    // Create custom hidden chip to track it
+    const customHolder = document.getElementById('custom-chips-holder') || (() => {
+      const d = document.createElement('div');
+      d.id = 'custom-chips-holder';
+      d.style.display = 'none';
+      document.body.appendChild(d);
+      return d;
+    })();
+    const c = document.createElement('span');
+    c.className = 'tech-chip custom-tech-chip';
+    c.dataset.label = val;
+    c.textContent = val;
+    customHolder.appendChild(c);
+  }
+
+  if (input) { input.value = ''; input.style.borderColor = 'var(--border2)'; }
+  syncSelectedChips();
+}
+
+function toggleTechPicker() {
+  const panel  = document.getElementById('tech-picker-panel');
+  const icon   = document.getElementById('tech-picker-toggle-icon');
+  const isOpen = panel && panel.style.display !== 'none';
+  if (panel) panel.style.display = isOpen ? 'none' : '';
+  if (icon)  icon.textContent    = isOpen ? '▶' : '▼';
+}
+
+function validateSetup() {
+  const name = document.getElementById('proj-name')?.value?.trim();
+  const btn  = document.getElementById('setup-go-btn');
+  if (btn) btn.disabled = !name;
+
+  // Update summary line
+  const parts = [];
+  if (S.zip)    parts.push('📦 ' + S.zip.readFiles + ' code files');
+  if (S.schema) parts.push('🗄️ ' + S.schema.summary);
+  if (S.mysql)  parts.push('🐬 ' + S.mysql.summary);
+  const line = document.getElementById('setup-summary-line');
+  if (line) line.textContent = parts.length ? 'Analysing: ' + parts.join(' + ') : '';
+}
+
+function getProjectMeta() {
+  // Collect all project setup fields
+  const teamRows = document.getElementById('team-list')?.children || [];
+  const team = [];
+  for (const row of teamRows) {
+    const nameEl = row.querySelector('input[type="text"]');
+    const roleEl = row.querySelector('select');
+    const name   = nameEl?.value?.trim();
+    const role   = roleEl?.value;
+    if (name) team.push({ name, role });
+  }
+
+  // Collect from picker + custom chips
+  const pickerSelected = [...document.querySelectorAll('#tech-picker-panel .tech-chip.selected')]
+    .map(c => c.textContent.trim());
+  const customSelected = [...document.querySelectorAll('.custom-tech-chip')]
+    .map(c => c.dataset.label || c.textContent.trim());
+  const selectedTech = [...new Set([...pickerSelected, ...customSelected])];
+
+  return {
+    project_name:  document.getElementById('proj-name')?.value?.trim() || 'Unnamed Project',
+    project_type:  document.getElementById('proj-type')?.value || '',
+    environment:   document.getElementById('proj-env')?.value || 'production',
+    repo_url:      document.getElementById('proj-repo')?.value?.trim() || '',
+    live_url:      document.getElementById('proj-url')?.value?.trim() || '',
+    description:   document.getElementById('proj-desc')?.value?.trim() || '',
+    tech_stack:    selectedTech,
+    team,
+    analysis_focus:    document.getElementById('proj-focus')?.value?.trim() || '',
+    analysis_priority: document.getElementById('proj-priority')?.value || 'full',
+    analysis_depth:    document.getElementById('proj-depth')?.value || 'standard',
+    created_at:    new Date().toISOString()
+  };
+}
+
+async function startProjectAnalysis() {
+  S.project = getProjectMeta();
+
+  // BigQuery save happens AFTER analysis (saves everything in one shot)
+
+  const title = S.project.project_name;
+
+  // Build context using array join to avoid string escaping issues
+  const parts = [];
+  parts.push('=== PROJECT METADATA ===');
+  parts.push('Name: '        + S.project.project_name);
+  parts.push('Type: '        + S.project.project_type);
+  parts.push('Environment: ' + S.project.environment);
+  if (S.project.repo_url)    parts.push('Repo: '             + S.project.repo_url);
+  if (S.project.live_url)    parts.push('Live URL: '         + S.project.live_url);
+  if (S.project.description) parts.push('Description: '      + S.project.description);
+  if (S.project.tech_stack && S.project.tech_stack.length)
+    parts.push('Tech Stack: ' + S.project.tech_stack.join(', '));
+  if (S.project.team && S.project.team.length) {
+    parts.push('Team:');
+    S.project.team.forEach(function(m) { parts.push('  - ' + m.name + ' (' + m.role + ')'); });
+  }
+  if (S.project.analysis_focus)    parts.push('Analysis Focus: ' + S.project.analysis_focus);
+  if (S.project.analysis_priority) parts.push('Priority: '       + S.project.analysis_priority);
+  parts.push('');
+
+  let ctx = parts.join('\n');
+
+  if (S.zip) {
+    ctx += '\n=== CODEBASE ===\nTotal: ' + S.zip.totalFiles + ' | Indexed: ' + S.zip.readFiles + '\n\nFILE LIST:\n';
+    ctx += Object.keys(S.zip.files).join('\n');
+    ctx += '\n\n';
+    for (var p in S.zip.files) {
+      ctx += '\n--- ' + p + ' ---\n' + S.zip.files[p] + '\n';
+    }
+  }
+  if (S.schema) ctx += '\n\n' + S.schema.raw;
+  if (S.mysql)  ctx += '\n\n' + S.mysql.raw;
+
+  await runAnalysis(ctx, title);
+}
+
+// saveProjectMetaToBigQuery removed — saveReportToBigQuery handles everything
+
+/* ════ MODULES GRID ══════════════════════════════════════════ */
+// buildModules removed — employees use projects.html
+
+// selectModule removed
+
+/* ════ ADMIN UPLOAD + ANALYZE ════════════════════════════════ */
+function dzDg(e,t,on){e.preventDefault();document.getElementById('dz-'+t).classList.toggle('drag',!!on)}
+function dzDp(e,t){e.preventDefault();dzDg(e,t,0);const f=e.dataTransfer.files[0];if(f)handleFile(t,f)}
+
+async function handleFile(type, file) {
+  if (!file) return;
+  const icon = document.getElementById('dzi-'+type);
+  const name = document.getElementById('dzn-'+type);
+  icon.textContent = '⏳'; name.textContent = 'Reading…';
+  try {
+    if (type === 'zip') {
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      S.zip = await extractZip(zip);
+      icon.textContent = '✅';
+      name.textContent = file.name + ' · ' + S.zip.readFiles + ' files';
+      autoDetectTechStack(S.zip.files);
+    } else {
+      const txt = await file.text();
+      S.schema = parseSchema(txt);
+      icon.textContent = '✅';
+      name.textContent = file.name + ' · ' + S.schema.summary;
+    }
+    document.getElementById('dz-'+type).classList.add('done');
+    document.getElementById('dzx-'+type).style.display = 'block';
+    document.getElementById('analyze-btn').disabled = !(S.zip || S.schema);
+  } catch (err) {
+    icon.textContent = '❌'; name.textContent = 'Error: ' + err.message;
+  }
+}
+
+async function extractZip(zip) {
+  const els = [];
+  zip.forEach((path, entry) => {
+    if (!entry.dir && !SKIP.test(path) && CODE.test(path))
+      els.push({ path, entry, sz: entry._data?.uncompressedSize || 9999 });
+  });
+  els.sort((a,b) => {
+    const p = x => /\/api\/|\/lib\//.test(x)?0:/vercel|package/.test(x)?1:/\.js$/.test(x)?2:3;
+    return p(a.path)-p(b.path)||a.sz-b.sz;
+  });
+  const files = {}; let tot = 0;
+  for (const {path, entry} of els) {
+    if (tot >= MAX_TOTAL) break;
+    try {
+      let c = await entry.async('text');
+      if (c.length > MAX_FILE) c = c.substring(0, MAX_FILE)+'\n// …[truncated]';
+      files[path] = c; tot += c.length;
+    } catch(_) {}
+  }
+  return { files, totalFiles: els.length, readFiles: Object.keys(files).length };
+}
+
+function parseSchema(txt) {
+  let data;
+  try { data = JSON.parse(txt); }
+  catch(_) { return { tables:[], summary:'raw text', raw:txt.substring(0,40000) }; }
+
+  // FORMAT 1: BigQuery INFORMATION_SCHEMA.COLUMNS flat array
+  // [{table_name, column_name, data_type, is_nullable, ordinal_position}]
+  if (Array.isArray(data) && data.length > 0 && data[0].table_name && data[0].column_name) {
+    const tableMap = {};
+    for (const row of data) {
+      const t = row.table_name;
+      if (!tableMap[t]) tableMap[t] = [];
+      tableMap[t].push({
+        name:     row.column_name,
+        type:     row.data_type || row.column_type || '',
+        nullable: row.is_nullable === 'YES' || row.is_nullable === true,
+        key:      row.column_key || row.COLUMN_KEY || '',
+        extra:    row.extra || row.EXTRA || ''
+      });
+    }
+    const tables = Object.entries(tableMap).map(([name, fields]) => ({ name, fields }));
+    let raw = '=== DATABASE SCHEMA (BigQuery INFORMATION_SCHEMA) ===\n';
+    raw += 'Tables: ' + tables.length + ' | Total columns: ' + data.length + '\n\n';
+    for (const t of tables) {
+      raw += '-- ' + t.name + ' (' + t.fields.length + ' cols)\n';
+      for (const f of t.fields) {
+        raw += '  ' + f.name.padEnd(40) + (f.type||'').padEnd(16);
+        if (!f.nullable)     raw += ' NOT NULL';
+        if (f.key === 'PRI') raw += ' PK';
+        if (f.key === 'UNI') raw += ' UNIQUE';
+        if (f.extra)         raw += ' ' + f.extra;
+        raw += '\n';
+      }
+      raw += '\n';
+    }
+    return { tables, summary: tables.length + ' tables · ' + data.length + ' columns', type:'bq_information_schema', raw };
+  }
+
+  // FORMAT 2: [{table, fields:[]}]
+  if (Array.isArray(data) && data[0]?.fields) {
+    const tables = data.map(t => ({ name: t.table||t.name||'?', fields:(t.fields||[]).map(f=>typeof f==='string'?{name:f}:f) }));
+    let raw = '=== DATABASE SCHEMA ===\n';
+    for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+    return { tables, summary: tables.length + ' tables', type:'bigquery', raw };
+  }
+
+  // FORMAT 3: {tables:[...]}
+  if (data.tables && Array.isArray(data.tables)) {
+    const tables = data.tables.map(t => ({ name: t.table||t.name||'?', fields:(t.fields||t.columns||[]).map(f=>typeof f==='string'?{name:f}:f) }));
+    let raw = '=== DATABASE SCHEMA ===\n';
+    for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+    return { tables, summary: tables.length + ' tables', type:'schema', raw };
+  }
+
+  // FORMAT 4: {tableName: [{name,type}]}
+  if (typeof data === 'object' && !Array.isArray(data)) {
+    const vals = Object.values(data);
+    if (vals.some(v => Array.isArray(v))) {
+      const tables = Object.entries(data).map(([k,v]) => ({ name:k, fields:Array.isArray(v)?v.map(f=>typeof f==='string'?{name:f}:f):[] }));
+      let raw = '=== DATABASE SCHEMA ===\n';
+      for (const t of tables) raw += '-- ' + t.name + '\n' + t.fields.map(f=>'  '+(f.name||'').padEnd(36)+(f.type||f.data_type||'')).join('\n') + '\n\n';
+      return { tables, summary: tables.length + ' tables', type:'keyed', raw };
+    }
+    return { tables:[], summary: Object.keys(data).length + ' keys', type:'config', raw: JSON.stringify(data,null,2).substring(0,40000) };
+  }
+
+  // FORMAT 5: Generic array
+  return { tables:[], summary: Array.isArray(data) ? data.length+' records' : 'JSON data', type:'records', raw: JSON.stringify(data,null,2).substring(0,40000) };
+}
+
+function clearDz(type, e) {
+  e.stopPropagation();
+  S[type==='zip'?'zip':'schema'] = null;
+  document.getElementById('dz-'+type).classList.remove('done','drag');
+  document.getElementById('dzi-'+type).textContent = type==='zip'?'📦':'🗄️';
+  document.getElementById('dzn-'+type).textContent = '';
+  document.getElementById('dzx-'+type).style.display = 'none';
+  document.getElementById('analyze-btn').disabled = !(S.zip||S.schema);
+}
+
+function resetDropzones() {
+  ['zip','json'].forEach(t => {
+    const dz = document.getElementById('dz-'+t);
+    if (dz) { dz.classList.remove('done','drag'); }
+    const ic = document.getElementById('dzi-'+t);
+    if (ic) ic.textContent = t==='zip'?'📦':'🗄️';
+    const nm = document.getElementById('dzn-'+t);
+    if (nm) nm.textContent = '';
+    const cx = document.getElementById('dzx-'+t);
+    if (cx) cx.style.display = 'none';
+  });
+  S.zip = null; S.schema = null;
+  const ab = document.getElementById('analyze-btn');
+  if (ab) ab.disabled = true;
+}
+
+// adminAnalyze removed — replaced by startProjectAnalysis
+
+/* ════ CORE ANALYSIS FLOW ════════════════════════════════════ */
+async function runAnalysis(context, title) {
+  const t0 = Date.now();
+  window._t0 = t0;
+  showScreen('s-loading');
+  document.getElementById('loading-title').textContent = 'Analysing ' + title + '…';
+
+  const steps = [
+    [1, 'Extracting files & schema', 500],
+    [2, 'Building context for AI', 400],
+    [3, 'AI analysing architecture', 200],
+    [4, 'Generating structured report', 200],
+    [5, 'Rendering output', 300]
+  ];
+
+  await runStep(1, steps[0][2]);
+  await runStep(2, steps[1][2]);
+  await runStep(3, 100);
+
+  let html = '';
+  try {
+    html = await callAI(context, title);
+  } catch(err) {
+    html = `<div class="note err"><strong>AI Error:</strong> ${H(err.message)}<br><small style="color:var(--text3);display:block;margin-top:4px">Check: API key is correct · Connected to internet · Key has credits</small></div>`;
+  }
+
+  await runStep(4, steps[3][2]);
+  await runStep(5, steps[4][2]);
+
+  const elapsed = ((Date.now()-t0)/1000).toFixed(1);
+  document.getElementById('rm-title').textContent = title + ' — Analysis Complete';
+  document.getElementById('rm-sub').textContent = 'Generated in ' + elapsed + 's · AI-powered reference guide';
+  document.getElementById('report-out').innerHTML = html;
+
+  // Wire tab function
+  window.showTab = function(id, btn) {
+    document.querySelectorAll('#report-out .sec').forEach(s => s.classList.remove('on'));
+    document.querySelectorAll('#report-out .tab').forEach(t => t.classList.remove('on'));
+    const s = document.getElementById('s-'+id); if(s) s.classList.add('on');
+    if(btn) btn.classList.add('on');
+  };
+
+  // ── MISSING THING #2: Inject "Copy Fix" buttons on security table rows ──
+  injectCopyFix();
+
+  buildAskChips(title);
+  document.getElementById('btn-export').classList.add('show');
+  document.getElementById('btn-pm').classList.add('show');
+  showScreen('s-report');
+
+  // Save to localStorage for reload
+  saveAnalysis(title, html);
+
+  // Save full report + schema to BigQuery (fire and forget)
+  if (S.project) {
+    saveReportToBigQuery(title, html);
+  }
+}
+
+async function saveReportToBigQuery(title, html) {
+  try {
+    const p = S.project || {};
+    const res = await fetch('/api/knowledge-writer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project_name:   title,
+        project_type:   p.project_type   || 'web_app',
+        environment:    p.environment    || 'production',
+        repo_url:       p.repo_url       || null,
+        live_url:       p.live_url       || null,
+        description:    p.description    || null,
+        tech_stack:     p.tech_stack     || [],
+        team:           p.team           || [],
+        analysis_focus: p.analysis_focus || null,
+        priority:       p.analysis_priority || null,
+        depth:          p.analysis_depth   || null,
+        report_html:    html,
+        tables:         S.schema?.tables || [],
+        dataset_name:   null,
+        total_files:    S.zip?.readFiles || 0,
+        total_tables:   S.schema?.tables?.length || 0,
+        total_columns:  S.schema?.tables?.reduce(function(n,t){ return n+(t.fields?.length||0); }, 0) || 0,
+        analysed_by:    'admin'
+      })
+    });
+    const data = await res.json();
+    console.log('[BQ] Project saved:', title, '| project_id:', data.project_id);
+    return data.project_id || null;       // ← RETURNS project_id
+  } catch(e) {
+    console.warn('[BQ] Save failed:', e.message);
+    return null;
+  }
+}
+
+async function runStep(n, delay) {
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('step-'+i);
+    if (i < n) { el.className = 'step done'; }
+    else if (i === n) { el.className = 'step active'; }
+    else { el.className = 'step'; }
+  }
+  await new Promise(r => setTimeout(r, delay));
+}
+
+/* ════ AI CALL ════════════════════════════════════════════════ */
+async function callAI(context, title) {
+  const res = await fetch('/api/ai-proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 8000,
+      system: SYS(),
+      messages: [{ role: 'user', content: 'Analyse this codebase/module and generate the full structured HTML guide:\n\nProject/Module: ' + title + '\n\n' + context }]
+    })
+  });
+  if (!res.ok) {
+    var errMsg = 'HTTP ' + res.status;
+    try { var e = await res.json(); errMsg = e.error?.message || e.error || errMsg; } catch(_) {}
+    if (res.status === 504) errMsg = 'Analysis timed out (>' + Math.round((Date.now() - (window._t0||Date.now()))/1000) + 's). Try with a smaller ZIP file or without the schema.';
+    throw new Error(errMsg);
+  }
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data.content?.[0]?.text || '<div class="note err">No response from AI.</div>';
+}
+
+function SYS() {
+  const hasCode   = !!S.zip;
+  const hasSchema = !!S.schema;
+  const tblCount  = S.schema?.tables?.length || 0;
+  const colCount  = S.schema?.tables?.reduce((n,t) => n+(t.fields?.length||0), 0) || 0;
+  const tableList = S.schema?.tables?.map(t=>t.name).join(', ') || '';
+  const fileList  = S.zip ? Object.keys(S.zip.files).slice(0,60).join('\n') : '';
+
+  return `You are a senior software architect generating a structured HTML reference guide for a developer team.
+${hasCode   ? 'Codebase provided — ' + S.zip.readFiles + ' files indexed. Analyse EVERY file thoroughly.' : ''}
+${hasSchema ? 'Database schema: ' + tblCount + ' tables (' + tableList + '), ' + colCount + ' columns. You MUST cover ALL ' + tblCount + ' tables — never skip any.' : ''}
+
+Output ONLY HTML starting with <div class="wrap">. No markdown, no backticks, no plain text outside HTML.
+
+REQUIRED STRUCTURE:
+<div class="wrap">
+<div class="stat-grid">
+  <div class="stat"><div class="stat-n" style="color:#185fa5">${tblCount||'N'}</div><div class="stat-l">Tables</div></div>
+  <div class="stat"><div class="stat-n" style="color:#854f0b">${colCount||'N'}</div><div class="stat-l">Columns</div></div>
+  <div class="stat"><div class="stat-n" style="color:#3c3489">N</div><div class="stat-l">FK Relations</div></div>
+  <div class="stat"><div class="stat-n" style="color:#3b6d11">N</div><div class="stat-l">Controllers</div></div>
+  <div class="stat"><div class="stat-n" style="color:#9a9890">N</div><div class="stat-l">Files</div></div>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="showTab('overview',this)">Architecture</button>
+  <button class="tab" onclick="showTab('api',this)">Controllers</button>
+  <button class="tab" onclick="showTab('pages',this)">Views</button>
+  <button class="tab" onclick="showTab('db',this)">Database</button>
+  <button class="tab" onclick="showTab('flows',this)">Data Flows</button>
+  <button class="tab" onclick="showTab('security',this)">Security</button>
+  <button class="tab" onclick="showTab('devops',this)">DevOps</button>
+</div>
+<div id="s-overview" class="sec on">OVERVIEW CONTENT</div>
+<div id="s-api"      class="sec">API CONTENT</div>
+<div id="s-pages"    class="sec">PAGES CONTENT</div>
+<div id="s-db"       class="sec">DB CONTENT</div>
+<div id="s-flows"    class="sec">FLOWS CONTENT</div>
+<div id="s-security" class="sec">SECURITY CONTENT</div>
+<div id="s-devops"   class="sec">DEVOPS CONTENT</div>
+</div>
+
+COMPONENTS:
+Cards: <div class="card"><div class="card-title">Title <span class="badge b-blue">tag</span></div>content</div>
+Tables: <table class="tbl"><thead><tr><th>H</th></tr></thead><tbody><tr><td>val</td></tr></tbody></table>
+Badges: b-green b-red b-amber b-blue b-purple b-teal b-coral b-gray
+Notes: <div class="note ok/warn/err/info">text</div>
+Flows: <div class="flow"><span class="badge b-blue">Actor</span><span class="flow-arrow">→</span><code>function()</code><span class="flow-arrow">→</span><span class="badge b-teal">table</span></div>
+Health: <div class="health-grid"><div class="health-card rag-green/rag-amber/rag-red"><div class="health-label">Name</div><div class="health-status"><span class="rag-dot"></span>Status</div></div></div>
+
+════ ISSUE 1 — DATABASE TAB (s-db) — MUST INCLUDE ALL ${tblCount} TABLES ════
+CRITICAL: You received ${tblCount} tables in the schema. You MUST generate one detail card for EVERY single table.
+Do NOT summarise. Do NOT say "and N more tables". Cover ALL ${tblCount}.
+
+Structure:
+1. "Schema Overview" card — stat-grid: total tables, total columns, FK count, risk columns
+2. "All Tables Reference" card — one row per table (ALL ${tblCount}):
+   tbl: Table Name / Type (bq_native/mysql/datastream) / Columns / Sensitive Cols / Purpose
+3. For EACH table — one detail card showing ALL columns:
+   tbl: Column / Type / Nullable / Key (PK/FK/—) / Notes (flag sensitive cols in red)
+4. "Foreign Key Map" card — all _row_id / _id relationships
+5. "Security Risk Columns" card — every password/token/api_key column
+
+════ ISSUE 2 — DATA FLOWS TAB (s-flows) — READ THE ACTUAL CODE ════
+Generate 6-8 real data flows FROM THE UPLOADED CODEBASE (not generic examples).
+Look at the actual controller files and trace the exact path data takes.
+Each flow card:
+- Title: the real user action (e.g. "Employee Submits Post", "Moderator Changes Account Status")
+- Note: 1-sentence description of what this flow does
+- Flow elements using EXACT function names found in the code:
+  <div class="flow">
+    <span class="badge b-blue">Browser</span><span class="flow-arrow">→</span>
+    <code>controller/method()</code><span class="flow-arrow">→</span>
+    <code>model/function()</code><span class="flow-arrow">→</span>
+    <span class="badge b-teal">actual_table_name (INSERT/SELECT)</span>
+  </div>
+If no code: write 5 flows based on the database table names and their relationships.
+
+════ ISSUE 3 — SECURITY TAB (s-security) — SCAN THE REAL CODE ════
+Scan the uploaded files for:
+- Hardcoded credentials (API keys, passwords, tokens in PHP/JS files)
+- Raw SQL queries without parameterisation
+- Password fields stored in BigQuery (via Datastream) — CRITICAL
+- Session handling code — check employee_create_type_row_id checks
+- Redis cache keys — any that expose sensitive data
+- Input validation missing in controller methods
+- File upload handlers without type checking
+
+For each issue found:
+- Title: the exact issue with exact file path (e.g. "Twitter API credentials hardcoded in Social_accounts.php")
+- Severity: critical/high/medium/low
+- File: exact file path from uploaded ZIP
+- Fix: exact code fix as <code> snippet
+
+════ ISSUE 4 — AI AGENTS SECTION (s-security also feeds agents tab) ════
+Scan the uploaded code for ANY AI or automation integrations:
+- Anthropic / OpenAI / Claude API calls
+- Automated schedulers (cron jobs, scheduled tasks)
+- Bot accounts or automation scripts
+- Social media API wrappers that auto-post
+- Any file containing "agent", "bot", "scheduler", "cron", "auto_post", "automation"
+List each one found with: file path, what it does, what credentials it uses.
+If none found: explicitly say "No AI agents found in the uploaded codebase."
+
+════ SECURITY TAB SPEC ════
+1. "Security Health" card — health-grid: Authentication / Input Validation / Data Exposure / SQL Injection / Secrets / File Uploads
+2. "Critical Issues" card — real issues from code scan. Fix column: <code>exact fix snippet</code>
+3. "Warnings" card — medium severity issues
+4. "Good Practices" card — security things done right
+5. "Quick Wins" card — fixes under 30 mins
+
+════ CONTROLLERS TAB (s-api) ════
+Scan every PHP/JS controller file in the ZIP. For each controller:
+- List every public method with: HTTP method, auth requirement, DB tables it touches
+- Show exact function signature: <code>function_name(params)</code>
+- Auth Matrix: which roles can call which endpoints
+
+════ DEVOPS TAB (s-devops) ════
+1. "Environment Variables" card — every config value that should be in .env
+   (scan for: API keys, DB passwords, base URLs hardcoded in PHP config files)
+2. "Cache Keys" card — all Redis cache keys found in site_helper.php or similar
+3. "Failure Risk Map" — what breaks if each component goes down
+4. "Deployment Config" — hosting setup, database connections
+
+════ RULES ════
+- NEVER use generic placeholder text like "Example flow" or "Sample issue"
+- ALWAYS cite the exact filename from the uploaded ZIP
+- ALWAYS use the exact table names from the uploaded schema
+- If something is not in the code, say so explicitly
+- Minimum 4 cards per tab
+- Cover ALL ${tblCount} database tables — no exceptions
+
+After the HTML, append this EXACT block. Fill it with REAL data from the code:
+<!-- STRUCTURED_DATA
+{
+  "controller_methods": [
+    {
+      "file_path": "exact/path/to/Controller.php",
+      "class_name": "ClassName",
+      "method_name": "methodName",
+      "http_method": "GET|POST",
+      "auth_level": "public|employee|leader",
+      "purpose": "what this method does",
+      "db_tables_read": "table1,table2",
+      "db_tables_write": "table3",
+      "calls_notification": false,
+      "uses_redis": false,
+      "is_ajax": false
+    }
+  ],
+  "data_flows": [
+    {
+      "flow_name": "Real Flow Name From Code",
+      "flow_id": "flow_1",
+      "step_number": 1,
+      "step_actor": "Browser|Controller|Model|Redis|BigQuery",
+      "step_action": "what happens at this step",
+      "step_function": "exact_function_name()",
+      "step_db_table": "actual_table_name",
+      "step_db_operation": "INSERT|SELECT|UPDATE|DELETE",
+      "step_triggers_notification": false,
+      "step_triggers_cache_bust": false
+    }
+  ],
+  "devops_config": [
+    {
+      "component": "component name",
+      "failure_impact": "what breaks if this fails",
+      "risk_level": "critical|high|medium|low",
+      "mitigation": "how to handle failure",
+      "cache_key_pattern": "redis_key_pattern_or_empty",
+      "env_var_name": "ENV_VAR_NAME_or_empty",
+      "env_var_required_by": "which file/function needs it",
+      "env_var_sensitive": true
+    }
+  ],
+  "security_issues": [
+    {
+      "title": "exact issue title",
+      "severity": "critical|high|medium|low",
+      "file_path": "exact/file/path.php",
+      "fix_description": "how to fix it",
+      "fix_code": "exact code snippet to apply",
+      "effort_minutes": 30
+    }
+  ]
+}
+STRUCTURED_DATA -->
+RULES FOR STRUCTURED_DATA JSON:
+- Extract EVERY controller method from the PHP files — aim for 20-50 entries
+- Extract EVERY data flow step — aim for 30-60 step entries total
+- Extract EVERY env var and component — aim for 10-20 entries
+- Extract EVERY security issue found — aim for 5-15 entries
+- Use exact file paths from the uploaded ZIP
+- Valid JSON only — no trailing commas, no comments inside the JSON`;
+}
+
+/* ════ FOLLOW-UP ══════════════════════════════════════════════ */
+function buildAskChips(title) {
+  const hasSchema = !!S.schema;
+  const hasCode   = !!S.zip;
+  const tblN      = S.schema?.tables?.length || 0;
+
+  const chips = S.module ? [
+    'What are the security risks in this module?',
+    'Explain the complete data flow step by step',
+    'What BigQuery tables does this module use?',
+    'How does the authentication work?',
+    'What DevOps risks exist for this module?',
+    'What can be improved for performance?'
+  ] : [
+    ...(hasSchema ? [
+      'List all ' + tblN + ' tables with their purpose',
+      'Which columns are foreign keys or references?',
+      'Are there security issues in the database schema?',
+    ] : []),
+    ...(hasCode ? [
+      'What are the Critical security issues?',
+      'Show the DevOps deployment risks',
+      'What environment variables are required?',
+    ] : []),
+    'Summarise the top 3 things to fix first',
+    'What are the quick wins (under 30 mins to fix)?'
+  ];
+
+  document.getElementById('ask-chips').innerHTML = chips.slice(0,6)
+    .map(c => `<button class="ask-chip" onclick="setAsk('${A(c)}')">${H(c)}</button>`)
+    .join('');
+}
+
+function setAsk(t) { document.getElementById('ask-inp').value = t; document.getElementById('ask-inp').focus(); }
+
+async function askQ() {
+  const inp = document.getElementById('ask-inp');
+  const q = inp.value.trim(); if (!q) return;
+  const btn = document.getElementById('ask-btn');
+  const ans = document.getElementById('ask-ans');
+  btn.disabled = true;
+  ans.style.display = 'block';
+  ans.innerHTML = '<span class="mini-spin"></span><span style="font-size:11px;color:var(--text3)">Thinking…</span>';
+  const ctx = S.module ? S.module.context : (S.zip ? Object.entries(S.zip.files||{}).slice(0,10).map(([k,v])=>k+'\n'+v.substring(0,3000)).join('\n\n') : '');
+  S.history.push({ role:'user', content: q + '\n\nContext:\n' + ctx.substring(0,18000) });
+  try {
+    const res = await fetch('/api/ai-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system: 'You are a senior architect. Answer follow-up questions about the analysed codebase. Respond in HTML using: .card .card-title .tbl .badge b-* .note .note.warn .flow .flow-arrow code tags. Never use markdown.',
+        messages: S.history.slice(-4)
+      })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '';
+    S.history[S.history.length-1].content = q;
+    S.history.push({ role:'assistant', content: html });
+    ans.innerHTML = '<div class="wrap" style="padding:0">'+html+'</div>';
+    inp.value = '';
+  } catch(err) {
+    ans.innerHTML = `<div class="note err">Error: ${H(err.message)}</div>`;
+  }
+  btn.disabled = false;
+}
+
+/* ════ EXPORT ══════════════════════════════════════════════════ */
+function exportReport() {
+  const title = document.getElementById('rm-title').textContent;
+  const inner = document.getElementById('report-out').innerHTML;
+  const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${H(title)}</title>
+<st'+'yle>*{box-sizing:border-box;margin:0;padding:0}:root{--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:"SF Mono","Fira Code",monospace}
+body{font-family:var(--sans);background:#f9f8f6;color:#1a1a18;font-size:13px;line-height:1.6;padding:24px 20px 60px}
+.wrap{max-width:880px;margin:0 auto;padding:16px 0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}.tab{padding:5px 12px;border-radius:20px;border:1px solid #d0cec5;font-size:11px;cursor:pointer;color:#5a5955;background:transparent;font-family:var(--sans);transition:all .15s}.tab.on{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.sec{display:none}.sec.on{display:block}
+.card{border:1px solid #e5e3dc;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}.card-title{font-size:13px;font-weight:500;color:#1a1a18;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl th{text-align:left;padding:6px 10px;font-size:10px;font-weight:500;color:#9a9890;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #e5e3dc;background:#f1efe8}.tbl td{padding:8px 10px;border-bottom:1px solid #e5e3dc;color:#5a5955;font-size:12px;vertical-align:top;line-height:1.6}.tbl tr:last-child td{border-bottom:none}.tbl td:first-child{font-family:var(--mono);font-size:11px;color:#1a1a18;white-space:nowrap}
+.badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-green{background:#eaf3de;color:#3b6d11}.b-red{background:#fcebeb;color:#a32d2d}.b-amber{background:#faeeda;color:#854f0b}.b-blue{background:#e6f1fb;color:#185fa5}.b-gray{background:#f1efe8;color:#5a5955}.b-purple{background:#eeedfe;color:#3c3489}.b-teal{background:#e1f5ee;color:#085041}.b-coral{background:#faece7;color:#993c1d}
+code{font-family:var(--mono);font-size:10px;background:#f1efe8;padding:1px 4px;border-radius:3px;color:#1a1a18}
+.note{font-size:11px;color:#5a5955;background:#f1efe8;border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.6;border-left:3px solid #d0cec5}.note.warn{border-left-color:#f5a623;background:#fffbf3}.note.ok{border-left-color:#5cba47;background:#f4fbee}.note.err{border-left-color:#a32d2d;background:#fcebeb}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e5e3dc;font-size:11px}.flow:last-child{border-bottom:none}.flow-arrow{color:#9a9890;font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}.stat{border:1px solid #e5e3dc;border-radius:10px;padding:8px;text-align:center;background:#fff}.stat-n{font-size:20px;font-weight:500;line-height:1}.stat-l{font-size:10px;margin-top:2px;color:#5a5955}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.health-card{border-radius:10px;padding:10px 12px;border:1px solid #e5e3dc}.health-label{font-size:10px;color:#9a9890;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}.health-status{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}.rag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rag-green{background:#f0fbf0;border-color:#b8dca0}.rag-green .rag-dot{background:#3b6d11}.rag-green .health-status{color:#3b6d11}
+.rag-amber{background:#fffbf0;border-color:#f5d080}.rag-amber .rag-dot{background:#854f0b}.rag-amber .health-status{color:#854f0b}
+.rag-red{background:#fff0f0;border-color:#f5b0b0}.rag-red .rag-dot{background:#a32d2d}.rag-red .health-status{color:#a32d2d}
+.copy-fix{display:none}
+h1{font-size:18px;font-weight:600;margin-bottom:4px}p.meta{font-size:12px;color:#5a5955;margin-bottom:12px}
+<\/style></head><body>
+<div style="max-width:880px;margin:0 auto;padding:20px 0 8px">
+<h1>${H(title)}</h1><p class="meta">Exported from QD Code &amp; Database Analyser · ${new Date().toLocaleString()}</p>
+<hr style="border:none;border-top:1px solid #e5e3dc;margin-bottom:20px">
+</div>
+${inner}
+<script>function showTab(id,btn){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));const s=document.getElementById('s-'+id);if(s)s.classList.add('on');if(btn)btn.classList.add('on');}<\/script>
+</body></html>`], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'qd-analysis-' + Date.now() + '.html';
+  a.click();
+}
+
+/* ════ MISSING THING #2A: INJECT COPY-FIX BUTTONS ═══════════
+   After AI renders, find the Security tab table rows that have
+   a "Fix" or "Recommended Fix" column and inject a copy button
+═══════════════════════════════════════════════════════════════ */
+function injectCopyFix() {
+  const secTab = document.getElementById('s-security');
+  if (!secTab) return;
+
+  // Find all table rows — look for rows with code elements (fix snippets)
+  secTab.querySelectorAll('.tbl tbody tr').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    // Last cell or cells containing <code> are fix columns
+    cells.forEach(cell => {
+      if (cell.querySelector('code') || cell.textContent.trim().length > 20) {
+        // Only add button once
+        if (cell.querySelector('.copy-fix')) return;
+        const fixText = cell.innerText.trim();
+        if (!fixText || fixText.length < 5) return;
+        const btn = document.createElement('button');
+        btn.className = 'copy-fix';
+        btn.textContent = 'Copy Fix';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(fixText).then(() => {
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = 'Copy Fix'; btn.classList.remove('copied'); }, 1500);
+          });
+        };
+        cell.appendChild(btn);
+      }
+    });
+  });
+}
+
+/* ════ MISSING THING #2B: PM SUMMARY EXPORT ═════════════════
+   One-click second AI call that generates a clean 1-page
+   client-ready summary from the existing report HTML.
+   Uses existing report content as context — no re-upload needed.
+═══════════════════════════════════════════════════════════════ */
+async function exportPMSummary() {
+  const btn = document.getElementById('btn-pm');
+  const title = document.getElementById('rm-title').textContent;
+  const reportText = document.getElementById('report-out').innerText.substring(0, 8000);
+
+  btn.textContent = 'Generating…';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/ai-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system: `You are a senior project manager writing a 1-page status report for a client or non-technical stakeholder.
+Given a technical analysis report, produce a clean HTML summary with these exact sections:
+
+<div style="font-family:-apple-system,sans-serif;max-width:720px;margin:0 auto;padding:32px;color:#1a1a18;font-size:14px;line-height:1.7">
+<h1 style="font-size:22px;font-weight:700;margin-bottom:4px">PROJECT TITLE</h1>
+<p style="color:#5a5955;margin-bottom:24px">Status Report · DATE</p>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin-bottom:10px">What This Project Does</h2>
+<p>2-3 sentence plain English summary.</p>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Project Health</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+  [3-6 health cards with color-coded status — use inline styles: green=#f0fbf0, amber=#fffbf0, red=#fff0f0]
+</div>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Key Numbers</h2>
+[4-5 stat boxes inline]
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">What Needs Attention</h2>
+<ul>[3-5 bullet points in plain English — no code jargon. Each starts with impact: "Users' passwords could be exposed because..."]</ul>
+
+<h2 style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#9a9890;margin:20px 0 10px">Recommended Next Steps</h2>
+<ol>[3-5 prioritised actions, plain English, with estimated effort]</ol>
+</div>
+
+Output ONLY the HTML div — no markdown, no extra text.`,
+        messages: [{ role: 'user', content: 'Generate PM summary from this technical analysis:\n\n' + reportText }]
+      })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '<p>Could not generate summary.</p>';
+
+    // Download as standalone HTML
+    const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PM Summary — ${H(title)}</title></head><body style="background:#f9f8f6">${html}<p style="font-family:sans-serif;font-size:11px;color:#9a9890;text-align:center;padding:20px">Generated by QD Code &amp; Database Analyser · ${new Date().toLocaleString()}</p></body></html>`], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pm-summary-' + Date.now() + '.html';
+    a.click();
+
+  } catch(err) {
+    alert('PM Summary error: ' + err.message);
+  }
+
+  btn.textContent = 'PM Summary';
+  btn.disabled = false;
+}
+
+/* ════ MISSING THING #3: PERSISTENCE (localStorage) ══════════
+   Save → auto-called after every analysis
+   Load → shown on login screen if saved data exists
+   Clear → called on logout
+═══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'qd_analyser_v1';
+
+function saveAnalysis(title, html) {
+  try {
+    const payload = {
+      title,
+      html,
+      savedAt: new Date().toLocaleString(),
+      role: S.role
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+    // Show toast
+    const toast = document.getElementById('saved-toast');
+    if (toast) {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  } catch(_) {
+    // localStorage unavailable (private mode, quota full) — silently skip
+  }
+}
+
+// loadPreviousAnalysis removed — use projects.html instead
+
+function clearSavedAnalysis() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(_) {}
+}
+
+/* ════ SCREEN MANAGEMENT ══════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ════ UTILS ══════════════════════════════════════════════════ */
+function H(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function A(s) { return String(s).replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
+
+
+/* ── MODAL FLOW ─────────────────────────────── */
+let LAST_PROJECT_ID = null;
+
+function openModal() {
+  const ol = document.getElementById('modal-overlay');
+  ol.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setModalPanel('upload');
+  setModalStep(1);
+  // Reset state
+  S.zip = null; S.schema = null; S.mysql = null; S.project = null;
+  resetDropzones();
+  document.getElementById('modal-title').textContent = 'New Project Analysis';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function setModalPanel(name) {
+  ['upload','setup','loading','done'].forEach(p => {
+    document.getElementById('mpanel-' + p).classList.toggle('on', p === name);
+  });
+  const closeBtn = document.querySelector('.modal-close');
+  if (closeBtn) closeBtn.style.display = (name === 'loading') ? 'none' : '';
+}
+
+function setModalStep(n) {
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('mstep-' + i);
+    if (!el) return;
+    el.className = 'mstep' + (i < n ? ' done' : i === n ? ' active' : '');
+    const num = el.querySelector('.mstep-num');
+    if (num) num.textContent = i < n ? '✓' : i;
+  });
+}
+
+function goToModalSetup() {
+  if (!S.zip && !S.schema) return;
+  const parts = [];
+  if (S.zip)    parts.push(S.zip.readFiles + ' files');
+  if (S.schema) parts.push(S.schema.summary);
+  const sl = document.getElementById('setup-summary-line');
+  if (sl) sl.textContent = 'Uploaded: ' + (parts.join(' + ') || 'No files');
+  const tl = document.getElementById('team-list');
+  if (tl && tl.children.length === 0) addTeamRow();
+  setModalPanel('setup');
+  setModalStep(2);
+  validateSetup();
+}
+
+function backToUploadPanel() {
+  setModalPanel('upload');
+  setModalStep(1);
+}
+
+async function startModalAnalysis() {
+  S.project = getProjectMeta();
+  const title = S.project.project_name;
+  document.getElementById('modal-title').textContent = 'Analysing: ' + title;
+  setModalPanel('loading');
+  setModalStep(3);
+
+  const parts2 = [];
+  parts2.push('=== PROJECT METADATA ===');
+  parts2.push('Name: '        + S.project.project_name);
+  parts2.push('Type: '        + S.project.project_type);
+  parts2.push('Environment: ' + S.project.environment);
+  if (S.project.repo_url)    parts2.push('Repo: '        + S.project.repo_url);
+  if (S.project.live_url)    parts2.push('Live URL: '    + S.project.live_url);
+  if (S.project.description) parts2.push('Description: ' + S.project.description);
+  if (S.project.tech_stack && S.project.tech_stack.length)
+    parts2.push('Tech Stack: ' + S.project.tech_stack.join(', '));
+  if (S.project.team && S.project.team.length) {
+    parts2.push('Team:');
+    S.project.team.forEach(function(m) { parts2.push('  - ' + m.name + ' (' + m.role + ')'); });
+  }
+  if (S.project.analysis_focus)    parts2.push('Analysis Focus: ' + S.project.analysis_focus);
+  if (S.project.analysis_priority) parts2.push('Priority: '       + S.project.analysis_priority);
+  parts2.push('');
+
+  let ctx = parts2.join('\n');
+  if (S.zip) {
+    ctx += '\n=== CODEBASE ===\nTotal: ' + S.zip.totalFiles + ' | Indexed: ' + S.zip.readFiles + '\n\nFILE LIST:\n';
+    ctx += Object.keys(S.zip.files).join('\n') + '\n\n';
+    for (var p in S.zip.files) { ctx += '\n--- ' + p + ' ---\n' + S.zip.files[p] + '\n'; }
+  }
+  if (S.schema) ctx += '\n\n' + S.schema.raw;
+
+  // Run analysis (reuses runAnalysis from analyser JS)
+  let html = '';
+  try {
+    await runStep(1, 500);
+    await runStep(2, 400);
+    await runStep(3, 100);
+    html = await callAI(ctx, title);
+    await runStep(4, 300);
+  } catch(err) {
+    html = '<div class="note err"><strong>AI Error:</strong> ' + H(err.message) + '</div>';
+  }
+
+  // Step 5 — Save to BigQuery
+  document.getElementById('step-5-lbl').textContent = 'Saving to BigQuery…';
+  await runStep(5, 200);
+  const savedId = await saveReportToBigQuery(title, html);
+  LAST_PROJECT_ID = savedId;
+
+  // Done
+  setModalStep(4);
+  document.getElementById('done-title').textContent = title + ' — Complete!';
+  const elapsed = window._t0 ? ((Date.now() - window._t0)/1000).toFixed(1) + 's' : '';
+  document.getElementById('done-sub').textContent = 'Generated' + (elapsed ? ' in ' + elapsed : '') + ' · Saved to BigQuery · All tabs populated';
+  setModalPanel('done');
+  document.getElementById('modal-title').textContent = 'Analysis Complete';
+}
+
+function openNewProjectReport() {
+  if (LAST_PROJECT_ID) {
+    window.location.href = '/project-report.html?id=' + encodeURIComponent(LAST_PROJECT_ID);
+  } else {
+    closeModal();
+    reloadProjects();
+  }
+}
+
+/* ── OVERRIDE saveReportToBigQuery to return project_id ── */
+// saveReportToBigQuery defined above
+
+/* ── PROJECTS LIST ──────────────────────────── */
+const TYPE_STYLE = {
+  dashboard:    { color:'#1459cc', ibg:'#edf2ff', ib:'#b8ccf8', icon:'📊' },
+  api:          { color:'#1a6e35', ibg:'#ecf7ef', ib:'#a8d8b8', icon:'⚡' },
+  web_app:      { color:'#9a5200', ibg:'#fef6e8', ib:'#f0ca80', icon:'🌐' },
+  data_pipeline:{ color:'#5530b8', ibg:'#f0ecfd', ib:'#c8b8f0', icon:'🔄' },
+  cms:          { color:'#0c726a', ibg:'#eaf7f6', ib:'#a0d8d4', icon:'📄' },
+  mobile:       { color:'#b52020', ibg:'#fdf0f0', ib:'#f0b0b0', icon:'📱' },
+};
+const DS = { color:'#46453c', ibg:'#f0efe9', ib:'#d0cfc7', icon:'🗂️' };
+
+let ALL = [], activeFilter = 'all';
+
+async function loadProjects() {
+  try {
+    const r = await fetch('/api/projects');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (!Array.isArray(data)) throw new Error('Unexpected response');
+    ALL = data;
+    document.getElementById('sn-total').textContent  = data.length;
+    document.getElementById('sn-tables').textContent = data.reduce((n,p)=>n+(p.total_tables||0),0).toLocaleString();
+    document.getElementById('sn-files').textContent  = data.reduce((n,p)=>n+(p.total_files||0),0).toLocaleString();
+    document.getElementById('sn-cols').textContent   = data.reduce((n,p)=>n+(p.total_columns||0),0).toLocaleString();
+    document.getElementById('stats-strip').style.display = '';
+    document.getElementById('pg-controls').style.display = '';
+    document.getElementById('tb-count').textContent = data.length + ' projects';
+    renderGrid();
+  } catch(err) {
+    document.getElementById('proj-grid').innerHTML =
+      '<div class="pg-state"><div style="font-size:36px;margin-bottom:12px;opacity:.3">⚠</div>' +
+      '<div class="pg-state-title">Could not load projects</div>' +
+      '<div class="pg-state-sub">' + esc(err.message) + '<br>Check /api/projects is deployed.</div></div>';
+  }
+}
+
+async function reloadProjects() {
+  document.getElementById('proj-grid').innerHTML =
+    '<div class="pg-state"><div class="pg-spinner"></div><div class="pg-state-title">Refreshing…</div></div>';
+  await loadProjects();
+}
+
+function renderGrid() {
+  const q  = document.getElementById('search').value.toLowerCase();
+  const by = document.getElementById('sort').value;
+  let list = ALL.filter(p => {
+    if (activeFilter !== 'all' && (p.project_type||'').toLowerCase() !== activeFilter) return false;
+    if (!q) return true;
+    return [p.project_name, p.description, p.project_type, p.tech_stack]
+      .filter(Boolean).some(v => String(v).toLowerCase().includes(q));
+  });
+  list = [...list].sort((a,b) => {
+    if (by === 'name')   return (a.project_name||'').localeCompare(b.project_name||'');
+    if (by === 'tables') return (b.total_tables||0)-(a.total_tables||0);
+    const da = new Date(a.last_analysed?.value||a.last_analysed||0);
+    const db = new Date(b.last_analysed?.value||b.last_analysed||0);
+    return db - da;
+  });
+  if (!list.length) {
+    document.getElementById('proj-grid').innerHTML =
+      '<div class="pg-state"><div style="font-size:40px;margin-bottom:12px;opacity:.3">📂</div>' +
+      '<div class="pg-state-title">' + (ALL.length ? 'No matching projects' : 'No projects yet') + '</div>' +
+      '<div class="pg-state-sub">' + (ALL.length ? 'Try a different search or filter.' : 'Click + New Analysis to create your first report.') + '</div>' +
+      (ALL.length ? '' : '<button onclick="openModal()" style="padding:9px 20px;background:var(--text);color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans)">+ New Analysis</button>') +
+      '</div>';
+    return;
+  }
+  document.getElementById('proj-grid').innerHTML = list.map(projectCard).join('');
+}
+
+function projectCard(p) {
+  var st   = TYPE_STYLE[(p.project_type||'').toLowerCase()] || DS;
+  var typ  = (p.project_type||'Project').replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+  var stack = []; try { stack = JSON.parse(p.tech_stack||'[]'); } catch(_) {}
+  var team  = []; try { team  = JSON.parse(p.team_members||'[]'); } catch(_) {}
+  var chips = stack.slice(0,5).map(function(t){ return '<span class="pc-chip">' + esc(t) + '</span>'; }).join('');
+  var envBadge = (p.environment && p.environment !== 'production')
+    ? ' <span class="badge b-amber">' + esc(p.environment) + '</span>' : '';
+  var pid = esc(p.project_id);
+  return [
+    '<div class="pc" data-id="' + pid + '" onclick="openProject(this.dataset.id)" style="--pc-color:' + st.color + ';--pc-ibg:' + st.ibg + ';--pc-ib:' + st.ib + '">',
+    '<div class="pc-accent"></div>',
+    '<div class="pc-body">',
+    '<div class="pc-head"><div class="pc-icon">' + st.icon + '</div><div>',
+    '<div class="pc-name">' + esc(p.project_name) + '</div>',
+    '<div class="pc-type">' + typ + envBadge + '</div></div></div>',
+    '<div class="pc-desc">' + esc(p.description || 'No description provided.') + '</div>',
+    '<div class="pc-stats">',
+    (p.total_tables  ? '<div class="pc-stat"><strong>' + p.total_tables  + '</strong> tables</div>' : ''),
+    (p.total_columns ? '<div class="pc-stat"><strong>' + p.total_columns + '</strong> cols</div>'  : ''),
+    (p.total_files   ? '<div class="pc-stat"><strong>' + p.total_files   + '</strong> files</div>' : ''),
+    (team.length     ? '<div class="pc-stat"><strong>' + team.length     + '</strong> members</div>' : ''),
+    '</div>',
+    (chips ? '<div class="pc-chips">' + chips + '</div>' : ''),
+    '<div class="pc-foot">',
+    '<span class="pc-date">Updated ' + relDate(p.last_analysed) + '</span>',
+    '<button class="pc-open" data-id="' + pid + '" onclick="openProject(this.dataset.id);event.stopPropagation()">Open Report →</button>',
+    '</div></div></div>'
+  ].join('');
+}
+
+function openProject(id) { window.location.href = '/project-report.html?id=' + encodeURIComponent(id); }
+function setFilter(v,btn) {
+  activeFilter = v;
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  renderGrid();
+}
+function relDate(raw) {
+  if (!raw) return 'unknown';
+  try {
+    const d = new Date(raw.value||raw), diff = (Date.now()-d)/1000;
+    if (diff < 60)    return 'just now';
+    if (diff < 3600)  return Math.floor(diff/60)+'m ago';
+    if (diff < 86400) return Math.floor(diff/3600)+'h ago';
+    if (diff < 604800)return Math.floor(diff/86400)+'d ago';
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  } catch(_) { return String(raw).slice(0,10); }
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── AUTO-DETECT TECH STACK FROM ZIP ── */
+function autoDetectTechStack(files) {
+  var detected = new Set();
+  var fileNames = Object.keys(files).map(function(f){ return f.toLowerCase(); });
+  var allContent = Object.values(files).join(' ').toLowerCase().substring(0, 50000);
+
+  // Detect from file extensions and names
+  if (fileNames.some(function(f){ return f.endsWith('.php'); }))          detected.add('PHP');
+  if (fileNames.some(function(f){ return f.includes('codeigniter') || f.includes('application/controllers'); })) detected.add('CodeIgniter 3');
+  if (fileNames.some(function(f){ return f.endsWith('.ts') || f.endsWith('.tsx'); })) detected.add('TypeScript');
+  if (fileNames.some(function(f){ return f.endsWith('.jsx') || f.endsWith('.tsx'); })) detected.add('React');
+  if (fileNames.some(function(f){ return f === 'next.config.js' || f.includes('next.config'); })) detected.add('Next.js');
+  if (fileNames.some(function(f){ return f === 'package.json'; }))        detected.add('Node.js');
+  if (fileNames.some(function(f){ return f.endsWith('.py'); }))           detected.add('Python');
+  if (fileNames.some(function(f){ return f.endsWith('.sql'); }))          detected.add('MySQL');
+  if (fileNames.some(function(f){ return f === 'vercel.json'; }))         detected.add('Vercel');
+  if (fileNames.some(function(f){ return f === 'docker-compose.yml' || f === 'dockerfile'; })) detected.add('Docker');
+  if (fileNames.some(function(f){ return f === 'wp-config.php' || f.includes('wp-content'); })) detected.add('WordPress');
+  if (fileNames.some(function(f){ return f.endsWith('.go'); }))           detected.add('Go');
+
+  // Detect from file contents
+  if (allContent.includes('@google-cloud/bigquery') || allContent.includes('bigquery')) detected.add('BigQuery');
+  if (allContent.includes('upstash') || allContent.includes('redis'))     detected.add('Redis');
+  if (allContent.includes('mongoose') || allContent.includes('mongodb'))  detected.add('MongoDB');
+  if (allContent.includes('@anthropic'))                                   detected.add('Anthropic API');
+  if (allContent.includes('datastream'))                                   detected.add('Datastream');
+
+  // Apply detected to chip UI
+  if (detected.size > 0) {
+    document.querySelectorAll('#tech-chips .tech-chip').forEach(function(chip) {
+      if (detected.has(chip.textContent.trim())) {
+        chip.classList.add('selected');
+      }
+    });
+    console.log('[AutoDetect] Tech stack:', Array.from(detected).join(', '));
+  }
+}
+
+
+// Boot handled by DOMContentLoaded above
+</script>
+
+</body>
+</html>

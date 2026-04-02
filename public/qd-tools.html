@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QD Tools — Coinpedia AI Analyst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:#0d0f14; --sur:#141720; --sur2:#1c2030;
+      --bdr:#252a38; --bdr2:#2e3548;
+      --tx:#e2e8f0; --txm:#64748b; --txd:#94a3b8;
+      --ac:#6366f1; --acg:rgba(99,102,241,.18);
+      --ac2:#06b6d4; --ac3:#10b981;
+      --r:12px; --rs:8px; --nh:60px;
+      --ease:.2s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f0f4f9; --sur:#fff; --sur2:#f8fafc;
+      --bdr:#e2e8f0; --bdr2:#cbd5e1;
+      --tx:#0f172a; --txm:#64748b; --txd:#475569;
+      --acg:rgba(99,102,241,.10);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+    /* ── Nav ── */
+    nav{position:fixed;top:0;left:0;right:0;height:var(--nh);background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 24px;z-index:100}
+    .brand{font-size:15px;font-weight:700;color:var(--tx);text-decoration:none;letter-spacing:-.3px;margin-right:28px;white-space:nowrap;flex-shrink:0}
+    .brand span{color:var(--ac)}
+    .nav-links{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto}
+    .nav-links::-webkit-scrollbar{display:none}
+    .nav-links a{text-decoration:none;color:var(--txm);font-size:12.5px;font-weight:500;padding:6px 10px;border-radius:var(--rs);transition:var(--ease);white-space:nowrap}
+    .nav-links a:hover{background:var(--sur2);color:var(--tx)}
+    .nav-links a.active{background:var(--acg);color:var(--ac)}
+    .nav-r{margin-left:auto;flex-shrink:0}
+    .tbtn{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txm);cursor:pointer;font-size:15px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:var(--ease)}
+    .tbtn:hover{border-color:var(--ac)}
+
+    /* ── Page ── */
+    .page{padding-top:calc(var(--nh)+44px);padding-bottom:80px;padding-left:40px;padding-right:40px;max-width:1300px;margin:0 auto}
+
+    /* ── Header ── */
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--acg);border:1px solid rgba(99,102,241,.3);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.6px;text-transform:uppercase;margin-bottom:18px}
+    .eyebrow::before{content:'';width:6px;height:6px;background:var(--ac);border-radius:50%;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+    h1{font-size:clamp(26px,3.5vw,42px);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px}
+    h1 .gr{background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sub{color:var(--txm);font-size:14px;max-width:560px;line-height:1.65;margin-bottom:22px}
+    .hmeta{display:flex;align-items:center;gap:18px;margin-bottom:38px}
+    .hm{font-size:11.5px;color:var(--txd);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:5px}
+    .hm .dot{width:5px;height:5px;border-radius:50%;background:var(--ac3)}
+
+    /* ── Stats ── */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:34px}
+    .scard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:14px}
+    .sico{width:38px;height:38px;background:var(--sur2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+    .snum{font-size:22px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:2px}
+    .slbl{font-size:11px;color:var(--txm);font-weight:500}
+
+    /* ── Toolbar ── */
+    .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+    .sw{position:relative;flex:1;max-width:300px}
+    .sic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--txm);font-size:12px;pointer-events:none}
+    .sinput{width:100%;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--tx);font-family:inherit;font-size:13px;padding:8px 12px 8px 34px;outline:none;transition:var(--ease)}
+    .sinput::placeholder{color:var(--txm)}
+    .sinput:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+    .fb{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txm);font-family:inherit;font-size:12px;font-weight:500;padding:7px 13px;cursor:pointer;transition:var(--ease)}
+    .fb:hover,.fb.on{border-color:var(--ac);color:var(--ac);background:var(--acg)}
+    .tc{margin-left:auto;font-size:11px;color:var(--txm);font-family:'JetBrains Mono',monospace}
+
+    /* ── Section label ── */
+    .slabel{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txm);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+    .slabel::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+    /* ── Grid ── */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+
+    /* ── Card ── */
+    .card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:26px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;transition:var(--ease);animation:cin .45s ease both}
+    @keyframes cin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.12s}
+    .card:nth-child(4){animation-delay:.16s}.card:nth-child(5){animation-delay:.20s}.card:nth-child(6){animation-delay:.24s}
+    .card:nth-child(7){animation-delay:.28s}.card:nth-child(8){animation-delay:.32s}.card:nth-child(9){animation-delay:.36s}
+    .card:nth-child(10){animation-delay:.40s}
+
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cc,var(--ac)),transparent);opacity:0;transition:opacity var(--ease)}
+    .card::after{content:'';position:absolute;top:-60px;right:-60px;width:130px;height:130px;background:radial-gradient(circle,var(--cg,rgba(99,102,241,.1)),transparent 70%);opacity:0;transition:opacity var(--ease);pointer-events:none}
+    .card:hover{border-color:var(--bdr2);transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.25)}
+    .card:hover::before,.card:hover::after{opacity:1}
+
+    /* featured */
+    .card.feat{grid-column:span 2;flex-direction:row;align-items:flex-start;gap:26px;background:linear-gradient(135deg,var(--sur) 55%,var(--sur2));border-color:rgba(99,102,241,.28)}
+    .card.feat .cbody{flex:1;display:flex;flex-direction:column;gap:14px}
+    .card.feat .cico{width:66px;height:66px;font-size:28px;border-radius:16px;flex-shrink:0}
+    .card.feat .cname{font-size:20px}
+
+    /* card parts */
+    .chead{display:flex;align-items:flex-start;gap:14px}
+    .cico{width:50px;height:50px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;background:var(--ib,var(--acg));border:1px solid var(--ibr,rgba(99,102,241,.2));transition:var(--ease)}
+    .card:hover .cico{transform:scale(1.07)}
+    .cmeta{flex:1;min-width:0}
+    .ctag{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--cc,var(--ac));margin-bottom:3px;font-family:'JetBrains Mono',monospace}
+    .cname{font-size:16.5px;font-weight:700;letter-spacing:-.3px;line-height:1.2}
+    .cdesc{font-size:13px;color:var(--txd);line-height:1.65;flex:1}
+    .caps{display:flex;flex-wrap:wrap;gap:5px}
+    .cap{background:var(--sur2);border:1px solid var(--bdr);border-radius:5px;font-size:11px;font-weight:500;color:var(--txd);padding:2px 9px;font-family:'JetBrains Mono',monospace;transition:var(--ease)}
+    .card:hover .cap{border-color:var(--bdr2)}
+    .sub-links{display:flex;gap:8px;flex-wrap:wrap}
+    .sublink{font-size:12px;color:var(--cc,var(--ac));text-decoration:none;font-weight:600;display:flex;align-items:center;gap:4px;opacity:.75;transition:var(--ease);background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px}
+    .sublink:hover{opacity:1;border-color:var(--cc,var(--ac));background:var(--acg)}
+
+    /* footer */
+    .cfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bdr);padding-top:13px;margin-top:auto}
+    .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:20px;padding:3px 10px}
+    .pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+    .pill.live{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.25)}
+    .pill.live::before{animation:pulse 2s infinite}
+    .pill.dev{background:rgba(245,158,11,.10);color:#f59e0b;border:1px solid rgba(245,158,11,.22)}
+
+    .btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:12px;font-weight:600;background:transparent;border:1px solid var(--bdr2);border-radius:7px;color:var(--txd);cursor:pointer;padding:5px 13px;transition:var(--ease);text-decoration:none}
+    .btn:hover{background:var(--cc,var(--ac));border-color:var(--cc,var(--ac));color:#fff}
+    .btn svg{width:11px;height:11px;transition:transform var(--ease)}
+    .btn:hover svg{transform:translate(2px,-2px)}
+
+    .dev-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--txm);font-family:'JetBrains Mono',monospace}
+    .dev-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--txm)}
+
+    /* external link indicator */
+    .ext-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txm);font-family:'JetBrains Mono',monospace;background:var(--sur2);border:1px solid var(--bdr);border-radius:5px;padding:2px 8px}
+
+    /* responsive */
+    @media(max-width:960px){.page{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(2,1fr)}.card.feat{grid-column:span 1;flex-direction:column}}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav-links a{font-size:11.5px;padding:5px 7px}}
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a class="brand" href="dashboard-admin.html">Coinpedia <span>AI</span></a>
+  <div class="nav-links">
+    <a href="dashboard-admin.html">📊 Dashboard</a>
+    <a href="Employees-Ultimez.html">👥 Employees</a>
+    <a href="companies.html">🏢 Companies</a>
+    <a href="professionals.html">👤 Professionals</a>
+    <a href="admin.html">📈 QD Reports</a>
+    <a href="agent-review.html">📋 Review Queue</a>
+    <a href="projects.html">💻 QD Dev</a>
+    <a href="qd-tools.html" class="active">🛠 QD Tools</a>
+  </div>
+  <div class="nav-r">
+    <button class="tbtn" id="themeBtn">🌙</button>
+  </div>
+</nav>
+
+<main class="page">
+
+  <!-- Header -->
+  <div class="eyebrow">QD Intelligence Suite</div>
+  <h1><span class="gr">QD Tools</span> — Analyst Workspace</h1>
+  <p class="sub">All of Coinpedia's AI-powered internal tools in one place — dev, company intelligence, professional profiles, news fact-checking, employee monitoring, and more.</p>
+  <div class="hmeta">
+    <span class="hm"><span class="dot"></span> 10 tools · 5 live</span>
+    <span class="hm">// coinpedia internal</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="scard"><div class="sico">🛠</div><div><div class="snum">10</div><div class="slbl">Total Tools</div></div></div>
+    <div class="scard"><div class="sico">⚡</div><div><div class="snum">5</div><div class="slbl">Live</div></div></div>
+    <div class="scard"><div class="sico">🔧</div><div><div class="snum">5</div><div class="slbl">In Development</div></div></div>
+    <div class="scard"><div class="sico">🌐</div><div><div class="snum">2</div><div class="slbl">External Domains</div></div></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="sw">
+      <span class="sic">🔍</span>
+      <input class="sinput" id="searchInput" type="text" placeholder="Search tools…" />
+    </div>
+    <button class="fb on" data-f="all">All</button>
+    <button class="fb" data-f="live">Live</button>
+    <button class="fb" data-f="dev">In Development</button>
+    <span class="tc" id="tc">10 tools</span>
+  </div>
+
+  <div class="slabel">All tools</div>
+
+  <div class="grid" id="grid">
+
+    <!-- ① QD DEV — featured -->
+    <div class="card feat" data-status="live" data-name="QD Dev Projects Codebase Analyser SQL Editor BigQuery"
+      style="--cc:#6366f1;--cg:rgba(99,102,241,.13);">
+      <div class="cico" style="--ib:rgba(99,102,241,.13);--ibr:rgba(99,102,241,.28);">💻</div>
+      <div class="cbody">
+        <div class="cmeta">
+          <div class="ctag">Developer Tool</div>
+          <div class="cname">QD Dev</div>
+        </div>
+        <div class="cdesc">
+          The internal developer workbench for the Coinpedia platform. Upload a codebase ZIP and database schema to generate a fully structured AI-powered project report — covering architecture, tech stack, security, database design, and onboarding guides. Browse all project analyses with 9 populated tabs per report.
+        </div>
+        <div class="caps">
+          <span class="cap">AI Codebase Analysis</span>
+          <span class="cap">Schema Upload</span>
+          <span class="cap">9-Tab Report</span>
+          <span class="cap">BigQuery Storage</span>
+          <span class="cap">Tech Stack Detection</span>
+          <span class="cap">Security Audit</span>
+        </div>
+        <div class="sub-links">
+          <a class="sublink" href="admin.html" style="--cc:#6366f1;">📈 QD Reports</a>
+          <a class="sublink" href="report.html" style="--cc:#6366f1;">🛢 SQL Editor</a>
+          <a class="sublink" href="dashboard-admin.html" style="--cc:#6366f1;">🏠 Admin Dashboard</a>
+        </div>
+        <div class="cfoot">
+          <span class="pill live">Live</span>
+          <a href="projects.html" class="btn" style="--cc:#6366f1;">
+            Open QD Dev
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② QD COMPANY ANALYST -->
+    <div class="card" data-status="live" data-name="QD Company Analyst Companies Enrichment Agent Review"
+      style="--cc:#06b6d4;--cg:rgba(6,182,212,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(6,182,212,.11);--ibr:rgba(6,182,212,.25);">🏢</div>
+        <div class="cmeta">
+          <div class="ctag">Company Intel</div>
+          <div class="cname">QD Company Analyst</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        AI-powered enrichment across Coinpedia's 3,070-company directory. Browse, score, and enrich companies across About, Funding, Team, and Products — then review every agent suggestion before it merges into production.
+      </div>
+      <div class="caps">
+        <span class="cap">3,070 Companies</span>
+        <span class="cap">AI Enrichment</span>
+        <span class="cap">Profile Score</span>
+        <span class="cap">Traffic Rank</span>
+      </div>
+      <div class="sub-links">
+        <a class="sublink" href="companies.html" style="--cc:#06b6d4;">🏢 Admin View</a>
+        <a class="sublink" href="agent-review.html" style="--cc:#06b6d4;">📋 Employee Review</a>
+      </div>
+      <div class="cfoot">
+        <span class="pill live">Live</span>
+        <a href="companies.html" class="btn" style="--cc:#06b6d4;">
+          Open Tool
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ③ QD PROFESSIONAL ANALYST -->
+    <div class="card" data-status="live" data-name="QD Professional Analyst Professionals Profiles cln_users"
+      style="--cc:#8b5cf6;--cg:rgba(139,92,246,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(139,92,246,.11);--ibr:rgba(139,92,246,.22);">👤</div>
+        <div class="cmeta">
+          <div class="ctag">People Intel</div>
+          <div class="cname">QD Professional Analyst</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Profile intelligence for crypto professionals on <strong>app.coinpedia.org</strong>. Filter by status, visibility, and enrichment stage. Run the AI agent to score profiles and surface experience, social, and analytics data across the <code style="font-family:'JetBrains Mono',monospace;font-size:11px;">cln_users</code> collection.
+      </div>
+      <div class="caps">
+        <span class="cap">Profile Score</span>
+        <span class="cap">AI Agent</span>
+        <span class="cap">cln_users</span>
+        <span class="cap">Social Intel</span>
+        <span class="cap">Enrichment</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill live">Live</span>
+        <a href="professionals.html" class="btn" style="--cc:#8b5cf6;">
+          Open Tool
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ④ QD KEEP EYE & FACT CHECKER — now live at newsintel.abnapps.in -->
+    <div class="card" data-status="live" data-name="QD Keep Eye Fact Checker News Intelligence RSS Vector Search Sentiment"
+      style="--cc:#f59e0b;--cg:rgba(245,158,11,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(245,158,11,.11);--ibr:rgba(245,158,11,.25);">🔍</div>
+        <div class="cmeta">
+          <div class="ctag">News Intelligence</div>
+          <div class="cname">QD Keep Eye &amp; Fact Checker</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        A dedicated news intelligence platform powered by RSS/Atom/API sources. Search articles by keyword or vector similarity, filter by sentiment (positive / negative / neutral), and chat with the full article database via a RAG agentic pipeline. Add and manage sources with custom workflow types.
+      </div>
+      <div class="caps">
+        <span class="cap">RSS / Atom / API</span>
+        <span class="cap">Vector Search</span>
+        <span class="cap">Sentiment Filter</span>
+        <span class="cap">RAG Chat</span>
+        <span class="cap">Source Manager</span>
+        <span class="cap">Agentic Pipeline</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill live">Live</span>
+        <a href="http://newsintel.abnapps.in" target="_blank" class="btn" style="--cc:#f59e0b;">
+          Open NewsIntel
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ⑤ QD EMPLOYEE MONITORING — new tool -->
+    <div class="card" data-status="live" data-name="QD Employee Monitoring Ultimez Team Access Roles Admin Manager"
+      style="--cc:#10b981;--cg:rgba(16,185,129,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(16,185,129,.11);--ibr:rgba(16,185,129,.22);">👥</div>
+        <div class="cmeta">
+          <div class="ctag">Team Management</div>
+          <div class="cname">QD Employee Monitoring</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Ultimez team directory with role-based access control. View, manage, and filter all team members by role — Admin, Manager, and Employee. Track access levels and team structure across the Coinpedia platform.
+      </div>
+      <div class="caps">
+        <span class="cap">Role-based Access</span>
+        <span class="cap">Admin / Manager</span>
+        <span class="cap">Team Directory</span>
+        <span class="cap">Ultimez Team</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill live">Live</span>
+        <a href="Employees-Ultimez.html" class="btn" style="--cc:#10b981;">
+          Open Tool
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10L10 2M10 2H5M10 2v5"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ⑥ QD COMMUNITY ANALYST -->
+    <div class="card" data-status="dev" data-name="QD Community Analyst Sentiment Moderation Twitter"
+      style="--cc:#e879f9;--cg:rgba(232,121,249,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(232,121,249,.11);--ibr:rgba(232,121,249,.22);">💬</div>
+        <div class="cmeta">
+          <div class="ctag">Community</div>
+          <div class="cname">QD Community Analyst</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Community health dashboard backed by the CodeIgniter community manager panel. Tracks moderator activity, Twitter engagement, sentiment trends, and member growth across Coinpedia's social channels.
+      </div>
+      <div class="caps">
+        <span class="cap">Sentiment</span>
+        <span class="cap">Moderation</span>
+        <span class="cap">Twitter Intel</span>
+        <span class="cap">Growth Trends</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill dev">In Development</span>
+        <span class="dev-badge">Coming soon</span>
+      </div>
+    </div>
+
+    <!-- ⑦ QD MARKETS ANALYST -->
+    <div class="card" data-status="dev" data-name="QD Markets Analyst Crypto Prices CoinGecko Whale"
+      style="--cc:#ef4444;--cg:rgba(239,68,68,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(239,68,68,.11);--ibr:rgba(239,68,68,.25);">📈</div>
+        <div class="cmeta">
+          <div class="ctag">Markets</div>
+          <div class="cname">QD Markets Analyst</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Real-time crypto market intelligence powered by CoinGecko and CoinMarketCap feeds. Price trend analysis, volume anomaly detection, whale movement alerts, and narrative tracking for the editorial team.
+      </div>
+      <div class="caps">
+        <span class="cap">Price Feeds</span>
+        <span class="cap">Whale Alerts</span>
+        <span class="cap">Narratives</span>
+        <span class="cap">CoinGecko API</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill dev">In Development</span>
+        <span class="dev-badge">Coming soon</span>
+      </div>
+    </div>
+
+    <!-- ⑧ QD EVENTS ANALYST -->
+    <div class="card" data-status="dev" data-name="QD Events Analyst Calendar Token Launch Conference"
+      style="--cc:#f97316;--cg:rgba(249,115,22,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(249,115,22,.11);--ibr:rgba(249,115,22,.22);">🗓</div>
+        <div class="cmeta">
+          <div class="ctag">Events</div>
+          <div class="cname">QD Events Analyst</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Crypto event calendar intelligence. Tracks conferences, token launches, protocol upgrades, and on-chain governance votes — with automated pre/post event coverage suggestions for the editorial team.
+      </div>
+      <div class="caps">
+        <span class="cap">Event Calendar</span>
+        <span class="cap">Coverage Suggest</span>
+        <span class="cap">On-chain Events</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill dev">In Development</span>
+        <span class="dev-badge">Coming soon</span>
+      </div>
+    </div>
+
+    <!-- ⑨ QD REGULATIONS TRACKER -->
+    <div class="card" data-status="dev" data-name="QD Regulations Tracker SEC MiCA Enforcement Policy"
+      style="--cc:#64748b;--cg:rgba(100,116,139,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(100,116,139,.11);--ibr:rgba(100,116,139,.25);">⚖️</div>
+        <div class="cmeta">
+          <div class="ctag">Regulatory</div>
+          <div class="cname">QD Regulations Tracker</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        Global crypto regulatory intelligence. Monitors SEC, MiCA, MAS, and other regulatory bodies for enforcement actions, rulemaking, and policy shifts with jurisdiction-specific impact scoring.
+      </div>
+      <div class="caps">
+        <span class="cap">SEC / MiCA</span>
+        <span class="cap">Enforcement Log</span>
+        <span class="cap">Impact Score</span>
+        <span class="cap">Multi-jurisdiction</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill dev">In Development</span>
+        <span class="dev-badge">Coming soon</span>
+      </div>
+    </div>
+
+    <!-- ⑩ QD IMAGE & VIDEO BUILDER -->
+    <div class="card" data-status="dev" data-name="QD Image Video Builder Thumbnails Infographics Social Media"
+      style="--cc:#ec4899;--cg:rgba(236,72,153,.1);">
+      <div class="chead">
+        <div class="cico" style="--ib:rgba(236,72,153,.11);--ibr:rgba(236,72,153,.22);">🎨</div>
+        <div class="cmeta">
+          <div class="ctag">Media Creation</div>
+          <div class="cname">QD Image &amp; Video Builder</div>
+        </div>
+      </div>
+      <div class="cdesc">
+        AI-powered media generation for Coinpedia content teams. Creates thumbnails, infographics, social cards, and short explainer video clips from article data — consistent with Coinpedia brand guidelines.
+      </div>
+      <div class="caps">
+        <span class="cap">Thumbnails</span>
+        <span class="cap">Infographics</span>
+        <span class="cap">Social Cards</span>
+        <span class="cap">Video Clips</span>
+      </div>
+      <div class="cfoot">
+        <span class="pill dev">In Development</span>
+        <span class="dev-badge">Coming soon</span>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</main>
+
+<script>
+  /* Theme */
+  const root = document.documentElement;
+  const tbtn = document.getElementById('themeBtn');
+  const saved = localStorage.getItem('cp-theme') || 'dark';
+  root.setAttribute('data-theme', saved);
+  tbtn.textContent = saved === 'dark' ? '🌙' : '☀️';
+  tbtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    tbtn.textContent = next === 'dark' ? '🌙' : '☀️';
+    localStorage.setItem('cp-theme', next);
+  });
+
+  /* Search + filter */
+  const cards   = document.querySelectorAll('.card');
+  const search  = document.getElementById('searchInput');
+  const filters = document.querySelectorAll('.fb');
+  const tc      = document.getElementById('tc');
+  let af = 'all';
+
+  function apply() {
+    const q = search.value.toLowerCase();
+    let vis = 0;
+    cards.forEach(c => {
+      const match =
+        (af === 'all' || c.dataset.status === af) &&
+        (!q || c.dataset.name.toLowerCase().includes(q) || c.textContent.toLowerCase().includes(q));
+      c.style.display = match ? '' : 'none';
+      if (match) vis++;
+    });
+    tc.textContent = `${vis} tool${vis !== 1 ? 's' : ''}`;
+  }
+
+  search.addEventListener('input', apply);
+  filters.forEach(f => f.addEventListener('click', () => {
+    filters.forEach(x => x.classList.remove('on'));
+    f.classList.add('on');
+    af = f.dataset.f;
+    apply();
+  }));
+</script>
+</body>
+</html>

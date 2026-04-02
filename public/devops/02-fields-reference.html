@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fields Reference — QD Expecting Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --qd-blue:#0003AA;--qd-purple:#6A0A5C;--qd-cyan:#00C2ED;
+  --bg:#F8F9FC;--bg2:#fff;--bg3:#F1F3F8;
+  --border:#E2E5EE;--border2:#C8CCDB;
+  --text:#1A1D2E;--muted:#6B7189;--dim:#9CA3B8;
+  --t-str:#1D6EE8;--t-num:#0F7B4F;--t-bool:#A0560A;--t-ts:#8B1A6B;--t-arr:#5C3ABD;
+  --d-identity:#378ADD;--d-activity:#1D9E75;--d-prod:#EF9F27;--d-sec:#D85A30;--d-comms:#7F77DD;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:6px;--r2:10px;--r3:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* NAV */
+.topnav{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:stretch;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:10px 24px 10px 0;margin-right:24px;border-right:1px solid var(--border);text-decoration:none}
+.nav-brand img{height:26px;width:auto}
+.nav-brand-sep{font-size:13px;color:var(--dim)}
+.nav-links{display:flex;align-items:stretch;gap:0;flex:1;overflow-x:auto}
+.nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--qd-blue);border-bottom-color:var(--qd-blue)}
+.nav-num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:var(--bg3);color:var(--dim);flex-shrink:0}
+.nav-link.active .nav-num{background:var(--qd-blue);color:#fff}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#F0F2FF 0%,#FBF0FF 50%,#F0FAFF 100%);border-bottom:1px solid var(--border);padding:36px 32px 28px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--qd-cyan);background:#fff;padding:3px 10px;border-radius:100px;border:1px solid #C5EEFA;margin-bottom:12px}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+.hero h1 span{background:linear-gradient(90deg,var(--qd-blue),var(--qd-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:13px;color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:16px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badge{display:flex;align-items:center;gap:5px;padding:5px 11px;background:#fff;border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%}
+
+/* SHELL */
+.shell{max-width:1080px;margin:0 auto;padding:28px 32px 64px}
+
+/* WARNING CARD */
+.warn-card{display:flex;gap:12px;padding:14px 16px;background:#FFF8EC;border:1px solid #F5CE80;border-radius:var(--r2);margin-bottom:20px;font-size:12px;color:#7A4A00;line-height:1.6}
+.warn-card code{font-family:var(--mono);font-size:11px;background:#FFECB8;padding:1px 6px;border-radius:4px}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:20px}
+.stat-cell{background:#fff;padding:11px 12px}
+.stat-num{font-size:18px;font-weight:700;font-family:var(--mono);letter-spacing:-.02em}
+.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-family:var(--mono);margin-top:2px}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding:10px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r2);align-items:center}
+.leg-title{font-size:10px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.leg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.leg-chip{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:var(--r);font-weight:500}
+.lc-str {background:#EEF4FF;color:var(--t-str);border:1px solid #C2D5FF}
+.lc-num {background:#EDFAF4;color:var(--t-num);border:1px solid #A8E8CB}
+.lc-bool{background:#FFF4E8;color:var(--t-bool);border:1px solid #F6CF9A}
+.lc-ts  {background:#FDF0F9;color:var(--t-ts);border:1px solid #EBB9D8}
+.lc-arr {background:#F3EEFF;color:var(--t-arr);border:1px solid #C9B5F5}
+
+/* FILTERS */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.flabel{font-size:11px;color:var(--dim);font-family:var(--mono);margin-right:4px}
+.fb{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:100px;border:1px solid var(--border2);background:#fff;color:var(--muted);cursor:pointer;transition:all .15s}
+.fb:hover{border-color:var(--border2);color:var(--text)}
+.fb.on{font-weight:500;color:#fff;border-color:transparent}
+.fb .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.search-wrap{position:relative;margin-bottom:20px}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px;pointer-events:none}
+#fsearch{width:100%;padding:9px 14px 9px 36px;background:#fff;border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
+#fsearch:focus{border-color:var(--qd-blue);box-shadow:0 0 0 3px rgba(0,3,170,.07)}
+#fsearch::placeholder{color:var(--dim)}
+
+/* DOMAINS */
+.domain{margin-bottom:12px;border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.domain:nth-child(1){animation-delay:.00s}.domain:nth-child(2){animation-delay:.04s}
+.domain:nth-child(3){animation-delay:.08s}.domain:nth-child(4){animation-delay:.12s}
+.domain:nth-child(5){animation-delay:.16s}.domain:nth-child(6){animation-delay:.20s}
+.domain:nth-child(7){animation-delay:.24s}.domain:nth-child(8){animation-delay:.28s}
+.domain:nth-child(9){animation-delay:.32s}.domain:nth-child(10){animation-delay:.36s}
+
+.dom-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;transition:background .12s}
+.dom-hdr:hover{background:var(--bg3)}
+.dom-accent{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0}
+.dom-title{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.dom-src{font-family:var(--mono);font-size:10px;color:var(--dim);background:var(--bg3);padding:2px 8px;border-radius:var(--r);border:1px solid var(--border)}
+.dom-count{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:100px;font-weight:500}
+.dom-chev{font-size:11px;color:var(--dim);transition:transform .2s}
+.domain.collapsed .dom-chev{transform:rotate(-90deg)}
+.domain.collapsed .dom-body{display:none}
+.dom-body{padding:12px 14px;background:var(--bg)}
+
+/* FIELD GRID */
+.field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:4px}
+.fpill{display:flex;align-items:center;gap:6px;padding:5px 9px;background:#fff;border:1px solid var(--border);border-radius:var(--r);transition:all .12s;cursor:default}
+.fpill:hover{border-color:var(--border2);box-shadow:0 1px 4px rgba(0,3,170,.05)}
+.fpill.hl{border-color:rgba(0,194,237,.4);background:#F0FAFF}
+.fname{font-family:var(--mono);font-size:11px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftype{font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:4px;flex-shrink:0;font-weight:500}
+.ft-str {background:#EEF4FF;color:var(--t-str);border:1px solid #C2D5FF}
+.ft-num {background:#EDFAF4;color:var(--t-num);border:1px solid #A8E8CB}
+.ft-bool{background:#FFF4E8;color:var(--t-bool);border:1px solid #F6CF9A}
+.ft-ts  {background:#FDF0F9;color:var(--t-ts);border:1px solid #EBB9D8}
+.ft-arr {background:#F3EEFF;color:var(--t-arr);border:1px solid #C9B5F5}
+
+.empty{text-align:center;padding:40px;color:var(--dim);font-family:var(--mono);font-size:12px;border:1px dashed var(--border);border-radius:var(--r2)}
+
+footer{border-top:1px solid var(--border);padding-top:20px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+footer span{font-size:11px;font-family:var(--mono);color:var(--dim)}
+.footer-nav{display:flex;gap:12px}
+.footer-nav a{font-size:11px;color:var(--muted);text-decoration:none}.footer-nav a:hover{color:var(--qd-blue)}
+
+@media(max-width:640px){
+  .topnav{padding:0 16px}.shell{padding:20px 16px 48px}.hero{padding:24px 16px 20px}
+  .field-grid{grid-template-columns:1fr 1fr}.stats-bar{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="01-api-endpoints.html"><img src="https://c-sable-two.vercel.app/QDGold.png" alt="QD"><span class="nav-brand-sep">/ Teramind</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="01-api-endpoints.html"><span class="nav-num">1</span>API Endpoints</a>
+    <a class="nav-link active" href="02-fields-reference.html"><span class="nav-num">2</span>Fields Reference</a>
+    <a class="nav-link" href="03-page-planner.html"><span class="nav-num">3</span>Page Planner</a>
+    <a class="nav-link" href="04-setup-guide.html"><span class="nav-num">4</span>Setup Guide</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">QD Expecting Data · Doc 2 of 4</div>
+  <h1>Teramind <span>Fields Reference</span></h1>
+  <p class="hero-desc">All confirmed data fields across 18 Teramind data domains. Dev team maps these to BigQuery table schemas. Fields marked as "unknown" require Postman validation against the live Elasticsearch endpoint before the sync service can run.</p>
+  <div class="hero-badges">
+    <span class="hero-badge"><span class="dot" style="background:var(--d-identity)"></span>Identity — REST confirmed</span>
+    <span class="hero-badge"><span class="dot" style="background:var(--d-activity)"></span>Activity — ES key names TBC</span>
+    <span class="hero-badge"><span class="dot" style="background:#E24B4A"></span>200+ fields across 18 domains</span>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="warn-card">
+    <span style="font-size:16px;flex-shrink:0">⚠️</span>
+    <div><strong>Dev team note:</strong> Fields in the <em>Activity, Productivity, Security, and Comms</em> domains are inferred from Teramind's BI Reports UI — the exact JSON key names inside <code>/tm-api/elastic-search-screen</code> responses are unconfirmed. Run one Postman call with <code>"size":2,"query":{"match_all":{}}</code> and share the response to confirm all field names before coding normalizers.</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-cell"><div class="stat-num" style="color:var(--qd-blue)" id="s-d">0</div><div class="stat-label">Domains</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--text)" id="s-f">0</div><div class="stat-label">Fields</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--t-str)" id="s-str">0</div><div class="stat-label">String</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--t-num)" id="s-num">0</div><div class="stat-label">Number</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--t-bool)" id="s-bool">0</div><div class="stat-label">Bool</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--t-ts)" id="s-ts">0</div><div class="stat-label">Timestamp</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--t-arr)" id="s-arr">0</div><div class="stat-label">Array</div></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span class="leg-title">Types</span>
+    <span class="leg"><span class="leg-chip lc-str">str</span> string</span>
+    <span class="leg"><span class="leg-chip lc-num">num</span> number</span>
+    <span class="leg"><span class="leg-chip lc-bool">bool</span> boolean</span>
+    <span class="leg"><span class="leg-chip lc-ts">ts</span> timestamp</span>
+    <span class="leg"><span class="leg-chip lc-arr">arr</span> array / JSON</span>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="fsearch" type="text" placeholder="Search fields… e.g. agent_id, activity_pct, file_name" autocomplete="off" spellcheck="false">
+  </div>
+
+  <!-- Domain filters -->
+  <div class="filter-row">
+    <span class="flabel">Domain:</span>
+    <button class="fb on" data-f="all" style="background:var(--qd-blue);border-color:var(--qd-blue)">All domains</button>
+    <button class="fb" data-f="identity"><span class="dot" style="background:var(--d-identity)"></span>Identity</button>
+    <button class="fb" data-f="activity"><span class="dot" style="background:var(--d-activity)"></span>Activity</button>
+    <button class="fb" data-f="productivity"><span class="dot" style="background:var(--d-prod)"></span>Productivity</button>
+    <button class="fb" data-f="security"><span class="dot" style="background:var(--d-sec)"></span>Security</button>
+    <button class="fb" data-f="comms"><span class="dot" style="background:var(--d-comms)"></span>Comms</button>
+  </div>
+
+  <div id="domains-list"></div>
+
+  <footer>
+    <span>18 domains · qd_teramind BigQuery tables · March 2026</span>
+    <div class="footer-nav">
+      <a href="01-api-endpoints.html">← API Endpoints</a>
+      <a href="03-page-planner.html">Page Planner →</a>
+      <a href="04-setup-guide.html">Setup Guide →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const DC={identity:'#378ADD',activity:'#1D9E75',productivity:'#EF9F27',security:'#D85A30',comms:'#7F77DD'};
+const DS={identity:'REST /tm-api/agent · /computer',activity:'POST /elastic-search-screen',productivity:'POST /elastic-search-screen',security:'POST /elastic-search-screen',comms:'POST /elastic-search-screen'};
+const domains=[
+  {id:'identity',title:'Agent / employee profile',fields:[{n:'agent_id',t:'num'},{n:'first_name',t:'str'},{n:'last_name',t:'str'},{n:'email',t:'str'},{n:'phone',t:'str'},{n:'department_id',t:'num'},{n:'position',t:'str'},{n:'access_level',t:'str'},{n:'rate',t:'num'},{n:'rate_currency',t:'str'},{n:'first_online_time',t:'ts'},{n:'first_online_from',t:'str'},{n:'last_login_time',t:'ts'},{n:'last_login_from',t:'str'},{n:'last_con_time',t:'ts'},{n:'last_con_computer_id',t:'num'},{n:'status',t:'str'},{n:'is_monitored',t:'bool'},{n:'is_deleted',t:'bool'},{n:'is_locked',t:'bool'},{n:'2fa_enabled',t:'bool'},{n:'default_task_id',t:'num'},{n:'allow_self_history',t:'bool'},{n:'allow_view_activity',t:'bool'},{n:'can_login_dashboard',t:'bool'},{n:'ldap_attributes',t:'arr'}]},
+  {id:'identity',title:'Computer profile',fields:[{n:'computer_id',t:'num'},{n:'computer_uid',t:'num'},{n:'account_id',t:'num'},{n:'name',t:'str'},{n:'fqdn',t:'str'},{n:'macs',t:'arr'},{n:'os',t:'str'},{n:'client',t:'str'},{n:'ip',t:'str'},{n:'client_mode',t:'num'},{n:'pinged_at',t:'ts'},{n:'sid',t:'str'},{n:'keep_recordings',t:'num'},{n:'machine_type',t:'num'},{n:'uuid',t:'str'},{n:'uninstall_pending',t:'bool'},{n:'update_pending',t:'bool'},{n:'is_monitored',t:'bool'},{n:'is_deleted',t:'bool'}]},
+  {id:'activity',title:'Applications & websites',fields:[{n:'timestamp',t:'ts'},{n:'date',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'ip',t:'str'},{n:'type',t:'str'},{n:'application',t:'str'},{n:'url',t:'str'},{n:'title',t:'str'},{n:'browser',t:'str'},{n:'category',t:'str'},{n:'classification',t:'str'},{n:'active_time',t:'num'},{n:'idle_time',t:'num'},{n:'focused_time',t:'num'},{n:'duration',t:'num'},{n:'task',t:'str'}]},
+  {id:'productivity',title:'Productivity / time worked',fields:[{n:'date',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'session_time',t:'num'},{n:'work_time',t:'num'},{n:'active_time',t:'num'},{n:'idle_time',t:'num'},{n:'productive_time',t:'num'},{n:'productive_active',t:'num'},{n:'productive_idle',t:'num'},{n:'unproductive_time',t:'num'},{n:'unproductive_active',t:'num'},{n:'unproductive_idle',t:'num'},{n:'unclassified_time',t:'num'},{n:'unclassified_active',t:'num'},{n:'activity_pct',t:'num'},{n:'wage',t:'num'},{n:'currency',t:'str'},{n:'task',t:'str'}]},
+  {id:'security',title:'Behavior alerts',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'rule_name',t:'str'},{n:'policy_name',t:'str'},{n:'action',t:'str'},{n:'risk_level',t:'num'},{n:'severity',t:'str'},{n:'description',t:'str'},{n:'event_type',t:'str'},{n:'url',t:'str'},{n:'application',t:'str'},{n:'matched_triggers',t:'num'},{n:'task',t:'str'}]},
+  {id:'activity',title:'File events',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'operation',t:'str'},{n:'file_name',t:'str'},{n:'file_path',t:'str'},{n:'file_size',t:'num'},{n:'file_hash_md5',t:'str'},{n:'file_hash_sha256',t:'str'},{n:'file_type',t:'str'},{n:'application',t:'str'},{n:'drive_type',t:'str'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Web file events',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'computer',t:'str'},{n:'direction',t:'str'},{n:'url',t:'str'},{n:'file_name',t:'str'},{n:'file_size',t:'num'},{n:'application',t:'str'},{n:'task',t:'str'}]},
+  {id:'comms',title:'Emails',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'direction',t:'str'},{n:'sender',t:'str'},{n:'recipient',t:'arr'},{n:'subject',t:'str'},{n:'body_length',t:'num'},{n:'attachments',t:'arr'},{n:'application',t:'str'},{n:'task',t:'str'}]},
+  {id:'comms',title:'Instant messages',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'application',t:'str'},{n:'direction',t:'str'},{n:'source',t:'str'},{n:'destination',t:'str'},{n:'message',t:'str'},{n:'incoming_count',t:'num'},{n:'outgoing_count',t:'num'},{n:'incoming_attachments',t:'num'},{n:'outgoing_attachments',t:'num'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Keystrokes',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'application',t:'str'},{n:'text_typed',t:'str'},{n:'word_typed',t:'str'},{n:'special_key',t:'str'},{n:'is_clipboard',t:'bool'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Printing',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'printer_name',t:'str'},{n:'document_name',t:'str'},{n:'page_count',t:'num'},{n:'application',t:'str'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Login sessions',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'session_start',t:'ts'},{n:'session_end',t:'ts'},{n:'duration',t:'num'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Searches',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'computer',t:'str'},{n:'search_engine',t:'str'},{n:'search_term',t:'str'},{n:'url',t:'str'},{n:'task',t:'str'}]},
+  {id:'comms',title:'Online meetings',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'computer',t:'str'},{n:'application',t:'str'},{n:'direction',t:'str'},{n:'duration',t:'num'},{n:'participants',t:'arr'},{n:'task',t:'str'}]},
+  {id:'security',title:'Network monitoring',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'computer',t:'str'},{n:'source_ip',t:'str'},{n:'source_port',t:'num'},{n:'destination_ip',t:'str'},{n:'destination_port',t:'num'},{n:'protocol',t:'str'},{n:'bytes_sent',t:'num'},{n:'bytes_received',t:'num'},{n:'task',t:'str'}]},
+  {id:'activity',title:'Geolocation',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'computer',t:'str'},{n:'country',t:'str'},{n:'city',t:'str'},{n:'division_1',t:'str'},{n:'division_2',t:'str'},{n:'latitude',t:'num'},{n:'longitude',t:'num'},{n:'error_radius',t:'num'},{n:'is_offline',t:'bool'}]},
+  {id:'security',title:'Audit log',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'ip',t:'str'},{n:'action_type',t:'str'},{n:'object_type',t:'str'},{n:'object',t:'str'},{n:'description',t:'str'}]},
+  {id:'activity',title:'Tasks',fields:[{n:'task_id',t:'num'},{n:'name',t:'str'},{n:'parent_id',t:'num'},{n:'is_trackable',t:'bool'},{n:'assign',t:'num'},{n:'integration_id',t:'str'}]},
+  {id:'activity',title:'All events (unified)',fields:[{n:'timestamp',t:'ts'},{n:'employee',t:'str'},{n:'department',t:'str'},{n:'computer',t:'str'},{n:'event_type',t:'str'},{n:'description',t:'str'},{n:'url',t:'str'},{n:'application',t:'str'},{n:'task',t:'str'}]},
+];
+const tc=t=>({str:'ft-str',num:'ft-num',bool:'ft-bool',ts:'ft-ts',arr:'ft-arr'}[t]||'ft-str');
+let af='all',sq='';
+function updateStats(vis,q){
+  const all=vis.flatMap(d=>q?d.fields.filter(f=>f.n.includes(q)):d.fields);
+  document.getElementById('s-d').textContent=vis.length;
+  document.getElementById('s-f').textContent=all.length;
+  ['str','num','bool','ts','arr'].forEach(t=>document.getElementById('s-'+t).textContent=all.filter(f=>f.t===t).length);
+}
+function render(){
+  const el=document.getElementById('domains-list');
+  const q=sq.toLowerCase().trim();
+  const sub=af==='all'?domains:domains.filter(d=>d.id===af);
+  let html='';const vis=[];
+  sub.forEach((d,i)=>{
+    const fields=q?d.fields.filter(f=>f.n.toLowerCase().includes(q)):d.fields;
+    if(!fields.length)return;
+    vis.push({...d,fields});
+    const col=DC[d.id]||'#888';
+    const pills=fields.map(f=>{
+      const hl=q&&f.n.toLowerCase().includes(q)?' hl':'';
+      const nm=q?f.n.replace(new RegExp(`(${q}),'gi`),'<mark style="background:#DBEEFF;color:var(--qd-blue);border-radius:2px">$1</mark>'):f.n;
+      return`<div class="fpill${hl}"><span class="fname">${f.n}</span><span class="ftype ${tc(f.t)}">${f.t}</span></div>`;
+    }).join('');
+    html+=`<div class="domain" id="fd${i}" style="border-color:${col}30"><div class="dom-hdr" onclick="document.getElementById('fd${i}').classList.toggle('collapsed')"><div class="dom-accent" style="background:${col}"></div><span class="dom-title">${d.title}</span><span class="dom-src">${DS[d.id]||''}</span><span class="dom-count" style="background:${col}18;color:${col};border:1px solid ${col}30">${fields.length}</span><span class="dom-chev">▾</span></div><div class="dom-body"><div class="field-grid">${pills}</div></div></div>`;
+  });
+  el.innerHTML=html||'<div class="empty">No fields match your search</div>';
+  updateStats(vis,q);
+}
+document.querySelectorAll('.fb').forEach(b=>b.addEventListener('click',()=>{
+  af=b.dataset.f;
+  document.querySelectorAll('.fb').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.borderColor='';x.style.color=''});
+  b.classList.add('on');
+  if(af==='all'){b.style.background='var(--qd-blue)';b.style.borderColor='var(--qd-blue)';b.style.color='#fff';}
+  else{const c=DC[af];b.style.background=c+'22';b.style.borderColor=c+'55';b.style.color=c;}
+  render();
+}));
+let t;document.getElementById('fsearch').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{sq=e.target.value;render();},120)});
+render();
+</script>
+</body>
+</html>

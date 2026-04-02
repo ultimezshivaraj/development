@@ -1,0 +1,1004 @@
+<!-- v2.0 companies-admin -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Companies — Coinpedia AI Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a0d;--s1:#0e1014;--s2:#13161c;--s3:#181b22;--s4:#1e2129;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --text:#e2ddd5;--muted:#5e5c58;--dim:#2a2d35;
+  --gold:#c9993c;--gdim:rgba(201,153,60,0.1);--gbd:rgba(201,153,60,0.25);
+  --green:#47a876;--grdim:rgba(71,168,118,0.1);--grbd:rgba(71,168,118,0.25);
+  --red:#d94f4f;--reddim:rgba(217,79,79,0.1);--redbd:rgba(217,79,79,0.25);
+  --blue:#4f8ef0;--bluedim:rgba(79,142,240,0.1);--bluebd:rgba(79,142,240,0.22);
+  --purple:#9b72e8;--purpdim:rgba(155,114,232,0.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* Nav */
+.topnav{height:48px;background:var(--s1);border-bottom:0.5px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:90}
+.nav-brand{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin-right:24px}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.nav-link{display:flex;align-items:center;gap:6px;padding:0 16px;height:48px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;transition:all .15s}
+.nav-link:hover{color:var(--text);background:var(--s2)}
+.nav-link.active{color:var(--text);border-bottom-color:var(--gold)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-badge{font-size:10px;padding:2px 8px;border-radius:100px;background:var(--gdim);color:var(--gold);border:0.5px solid var(--gbd);font-family:monospace}
+
+/* Layout */
+.page{display:flex;min-height:calc(100vh - 48px)}
+.sidebar{width:228px;flex-shrink:0;background:var(--s1);border-right:0.5px solid var(--border);position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto;display:flex;flex-direction:column}
+.content{flex:1;min-width:0}
+
+/* Sidebar */
+.sb-pad{padding:14px 14px 8px}
+.sb-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:6px;padding:0 4px}
+.sb-row{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:5px}
+.sb-key{font-size:11px;color:var(--muted)}
+.sb-val{font-size:12px;font-weight:500;font-family:monospace}
+.c-gold{color:var(--gold)}.c-red{color:var(--red)}.c-green{color:var(--green)}.c-blue{color:var(--blue)}.c-purple{color:var(--purple)}
+.sb-div{height:0.5px;background:var(--border);margin:8px 0}
+.fg{padding:6px 14px}
+.fg-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:5px}
+.fi{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:5px;cursor:pointer;margin-bottom:1px;transition:all .15s;border:0.5px solid transparent;font-size:12px;color:var(--muted)}
+.fi:hover{background:var(--s2);color:var(--text)}
+.fi.active{background:var(--gdim);border-color:var(--gbd);color:var(--gold)}
+.fi-l{display:flex;align-items:center;gap:7px}
+.fi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.fi-n{font-size:10px;font-family:monospace;color:var(--muted)}
+.sc-btn{padding:5px 8px;border-radius:5px;border:0.5px solid transparent;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all .15s;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:1px}
+.sc-btn:hover{background:var(--s2);color:var(--text)}
+.sc-btn.active{background:var(--gdim);border-color:var(--gbd);color:var(--gold)}
+
+/* Header */
+.ch{padding:14px 20px 10px;border-bottom:0.5px solid var(--border);background:var(--s1);position:sticky;top:48px;z-index:80}
+.ch-r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ch-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
+.sw{position:relative}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.s-inp{padding:6px 10px 6px 29px;border-radius:6px;border:0.5px solid var(--border2);background:var(--s2);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;width:220px}
+.s-inp:focus{border-color:var(--gold)}
+.s-inp::placeholder{color:var(--muted)}
+.sort-sel{padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--s2);color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer}
+.abtn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;border:0.5px solid var(--border2);background:var(--s2);color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.abtn:hover{color:var(--text)}
+.abtn.g{background:var(--gold);border-color:var(--gold);color:#080a0d;font-weight:600}
+.abtn.g:hover{opacity:.85}
+.ch-meta{font-size:11px;color:var(--muted);margin-top:7px}
+.ch-meta strong{color:var(--text)}
+
+/* Table */
+.tw{padding:14px 20px}
+.ct{width:100%;border-collapse:collapse;border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+.ct thead tr{background:var(--s3)}
+.ct th{padding:8px 12px;text-align:left;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:0.5px solid var(--border);white-space:nowrap}
+.ct td{padding:0;border-bottom:0.5px solid var(--border)}
+.ct tr:last-child td{border-bottom:none}
+.ct tbody tr.dr{background:var(--s1);cursor:pointer;transition:background .1s}
+.ct tbody tr.dr:hover{background:var(--s2)}
+.ct tbody tr.dr.ex{background:var(--s2)}
+
+/* Cell padding helper */
+.tc{padding:10px 12px;vertical-align:middle}
+
+/* Company cell */
+.av{width:32px;height:32px;border-radius:8px;background:var(--s3);border:0.5px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;overflow:hidden;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.ci{display:inline-block;vertical-align:middle;margin-left:9px;max-width:180px}
+.cn{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.vbadge{font-size:8px;padding:1px 5px;border-radius:3px;background:var(--grdim);color:var(--green);border:0.5px solid var(--grbd);font-weight:600;white-space:nowrap}
+.fbadge{font-size:8px;padding:1px 5px;border-radius:3px;background:var(--gdim);color:var(--gold);border:0.5px solid var(--gbd);font-weight:600;white-space:nowrap}
+.cm{font-size:10px;color:var(--muted);margin-top:2px}
+.socials{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.soc-icon{font-size:10px;padding:2px 6px;border-radius:3px;border:0.5px solid var(--border2);color:var(--muted);text-decoration:none;transition:all .15s;white-space:nowrap}
+.soc-icon:hover{color:var(--text);border-color:var(--border2)}
+.soc-tw{color:#1d9bf0}
+.soc-li{color:var(--blue)}
+.soc-gh{color:var(--muted)}
+.soc-web{color:var(--muted)}
+
+/* Score */
+.sc-num{font-size:18px;font-weight:700;font-family:monospace;line-height:1}
+.sc-bar{height:3px;background:var(--s4);border-radius:2px;overflow:hidden;margin-top:5px;width:44px}
+.sc-fill{height:100%;border-radius:2px}
+
+/* Traffic + followers */
+.traf-num{font-size:12px;font-weight:500;font-family:monospace;color:var(--text)}
+.traf-bar{height:3px;background:var(--s4);border-radius:2px;overflow:hidden;margin-top:3px;width:48px}
+.traf-fill{height:100%;background:var(--gold);border-radius:2px}
+.fol-num{font-size:10px;color:var(--purple);font-family:monospace;margin-top:3px}
+
+/* DQ squares */
+.dq{display:flex;gap:2px;margin-bottom:3px}
+.sq{width:13px;height:8px;border-radius:2px}
+.sq-r{background:var(--red);opacity:.8}
+.sq-g{background:var(--green);opacity:.8}
+
+/* Priority */
+.pr-num{font-size:12px;font-weight:600;font-family:monospace;color:var(--muted)}
+.pr-star{font-size:10px;margin-top:2px}
+
+/* Status */
+.sp{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:100px;font-weight:500;white-space:nowrap}
+.sp-none{background:var(--s4);color:var(--muted)}
+.sp-p{background:var(--gdim);color:var(--gold);border:0.5px solid var(--gbd)}
+.sp-a{background:var(--bluedim);color:var(--blue);border:0.5px solid var(--bluebd)}
+.sp-m{background:var(--grdim);color:var(--green);border:0.5px solid var(--grbd)}
+.t-fresh{color:var(--green);font-size:9px;margin-top:3px}
+.t-ok{color:var(--muted);font-size:9px;margin-top:3px}
+.t-stale{color:var(--amber,#d97b3a);font-size:9px;margin-top:3px}
+.t-never{color:var(--red);font-size:9px;margin-top:3px}
+
+/* Actions */
+.act{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.al{font-size:11px;padding:4px 7px;border-radius:4px;text-decoration:none;cursor:pointer;background:transparent;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.al-r{color:var(--gold);border:0.5px solid var(--gbd)}
+.al-r:hover{background:var(--gdim)}
+.al-rv{color:var(--blue)}
+.al-rv:hover{background:var(--bluedim)}
+.al-l{color:var(--muted)}
+.al-l:hover{color:var(--text)}
+
+/* Expanded detail */
+.xrow td{background:var(--s2);border-bottom:0.5px solid var(--border)}
+.xi{padding:14px 20px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.xc{background:var(--s1);border-radius:8px;padding:12px 14px;border:0.5px solid var(--border)}
+.xt{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px}
+.xf{display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:11px}
+.xf:last-child{border:none;padding-bottom:0}
+.xk{color:var(--muted);width:86px;flex-shrink:0;font-family:monospace;font-size:10px}
+.xv{color:var(--text);flex:1;word-break:break-word}
+.xe{color:var(--dim);font-style:italic}
+.xbtn{display:block;text-align:center;padding:6px;border-radius:6px;border:0.5px solid var(--border2);font-size:11px;text-decoration:none;color:var(--muted);transition:all .15s;margin-top:7px;cursor:pointer;background:transparent;width:100%;font-family:'DM Sans',sans-serif}
+.xbtn:hover{color:var(--text)}
+.xbtn.gld{background:var(--gdim);border-color:var(--gbd);color:var(--gold)}
+.xbtn.blu{background:var(--bluedim);border-color:var(--bluebd);color:var(--blue)}
+
+/* Funding badges */
+.round-badge{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;background:var(--purpdim);color:var(--purple);border:0.5px solid rgba(155,114,232,0.25);margin:1px}
+
+/* Pagination */
+.pag{display:flex;align-items:center;justify-content:center;gap:5px;padding:16px 20px 28px;flex-wrap:wrap}
+.pb{padding:5px 11px;border-radius:5px;border:0.5px solid var(--border2);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.pb:hover{color:var(--text)}
+.pb.active{background:var(--bluedim);border-color:var(--bluebd);color:var(--blue)}
+
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200}
+.mo.open{display:flex}
+.m{background:var(--s1);border:0.5px solid var(--border2);border-radius:14px;padding:22px;width:460px;max-width:92vw}
+.mt{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.ms{font-size:11px;color:var(--muted);margin-bottom:16px}
+.ml{font-size:10px;color:var(--muted);margin-bottom:5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.msel{width:100%;background:var(--s2);border:0.5px solid var(--border2);border-radius:7px;padding:8px 11px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;cursor:pointer}
+.stogs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.stog{padding:4px 11px;border-radius:100px;font-size:11px;cursor:pointer;border:0.5px solid var(--border);background:var(--s3);color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.stog.on{border-color:var(--gbd);background:var(--gdim);color:var(--gold)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end}
+.mcanc{padding:7px 16px;border-radius:6px;background:transparent;border:0.5px solid var(--border2);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px}
+.mcanc:hover{color:var(--text)}
+.mrun{padding:7px 20px;border-radius:6px;background:var(--gold);border:none;color:#080a0d;cursor:pointer;font-family:'Syne',sans-serif;font-size:12px;font-weight:700}
+.mrun:hover{opacity:.85}
+.mrun:disabled{opacity:.4;cursor:not-allowed}
+
+/* States */
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;gap:10px;color:var(--muted)}
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:60px;color:var(--muted)}
+.empty-i{font-size:32px;margin-bottom:10px;opacity:.3}
+.empty-t{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px}
+
+.det-loading{display:flex;align-items:center;justify-content:center;padding:40px;gap:10px;color:var(--muted);font-size:12px}
+.det-grid{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.det-grid.wide{grid-template-columns:1fr 1fr}
+.dc{background:var(--s1);border-radius:8px;padding:12px 14px;border:0.5px solid var(--border)}
+.dc-t{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.dc-count{font-size:10px;font-family:monospace;color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+.df{display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:11px;align-items:flex-start}
+.df:last-child{border:none;padding-bottom:0}
+.dk{color:var(--muted);width:110px;flex-shrink:0;font-family:monospace;font-size:10px;padding-top:1px}
+.dv{color:var(--text);flex:1;word-break:break-word;line-height:1.55}
+.de{color:var(--dim);font-style:italic}
+.dv a{color:var(--blue);text-decoration:none;font-size:11px}
+.dv a:hover{text-decoration:underline}
+/* Team member card */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:2px}
+.tm{background:var(--s2);border-radius:6px;padding:9px 10px;border:0.5px solid var(--border)}
+.tm-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.tm-role{font-size:10px;color:var(--muted);margin-bottom:4px}
+.tm-type{font-size:9px;padding:1px 5px;border-radius:3px;display:inline-block}
+.tmt-board{background:var(--gdim);color:var(--gold)}
+.tmt-team{background:var(--bluedim);color:var(--blue)}
+.tmt-other{background:var(--s3);color:var(--muted)}
+.tm-links{display:flex;gap:5px;margin-top:5px}
+.tm-link{font-size:10px;padding:1px 6px;border-radius:3px;border:0.5px solid var(--border2);color:var(--muted);text-decoration:none}
+.tm-link:hover{color:var(--text)}
+/* Funding rounds */
+.fund-row{display:grid;grid-template-columns:110px 90px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:11px}
+.fund-row:last-child{border:none;padding-bottom:0}
+.fund-type{font-size:10px;padding:2px 7px;border-radius:3px;background:var(--purpdim,rgba(155,114,232,0.1));color:var(--purple,#9b72e8);font-weight:500;text-align:center}
+.fund-amt{font-family:monospace;font-weight:600;color:var(--green)}
+.fund-inv{color:var(--muted)}
+.fund-date{font-size:10px;color:var(--dim);text-align:right}
+/* Products */
+.prod-row{display:flex;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--border);align-items:flex-start;font-size:11px}
+.prod-row:last-child{border:none;padding-bottom:0}
+.prod-name{font-weight:500;color:var(--text);flex-shrink:0;width:120px}
+.prod-desc{color:var(--muted);flex:1;line-height:1.5}
+.prod-cat{font-size:9px;padding:1px 6px;border-radius:3px;background:var(--ambdim);color:var(--amber,#d97b3a);flex-shrink:0}
+/* Social links */
+.soc-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.soc-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;border:0.5px solid var(--border2);font-size:11px;text-decoration:none;color:var(--muted);transition:all .15s}
+.soc-btn:hover{color:var(--text);border-color:var(--border2)}
+.soc-tw{color:#1d9bf0;border-color:rgba(29,155,240,0.25)}
+.soc-li{color:var(--blue);border-color:var(--bluebd)}
+.soc-gh{color:var(--text);border-color:var(--border2)}
+.soc-tg{color:#2aabee;border-color:rgba(42,171,238,0.25)}
+.soc-dc{color:#5865F2;border-color:rgba(88,101,242,0.25)}
+.soc-rd{color:#ff4500;border-color:rgba(255,69,0,0.25)}
+.soc-yt{color:#ff0000;border-color:rgba(255,0,0,0.25)}
+.soc-med{color:var(--text);border-color:var(--border2)}
+.soc-ig{color:#e1306c;border-color:rgba(225,48,108,0.25)}
+/* Enrichment history */
+.run-block{border:0.5px solid var(--border);border-radius:6px;margin-bottom:8px;overflow:hidden}
+.run-head{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--s2);font-size:11px;cursor:pointer}
+.run-head:hover{background:var(--s3)}
+.run-id{font-family:monospace;font-size:9px;color:var(--dim);flex:1}
+.run-stats{display:flex;gap:5px}
+.rs{font-size:9px;padding:1px 6px;border-radius:3px}
+.rs-p{background:var(--gdim);color:var(--gold)}
+.rs-a{background:var(--bluedim);color:var(--blue)}
+.rs-m{background:var(--grdim);color:var(--green)}
+.rs-r{background:var(--reddim);color:var(--red)}
+.run-rows{display:none;padding:0 10px}
+.rr{display:grid;grid-template-columns:60px 100px 1fr 60px;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:10px;align-items:start}
+.rr:last-child{border:none}
+.rr-sec{font-family:monospace;color:var(--muted)}
+.rr-field{font-family:monospace;color:var(--text)}
+.rr-val{color:var(--muted);overflow:hidden;max-height:36px;line-height:1.5}
+.rr-st{font-size:9px;padding:1px 5px;border-radius:3px;text-align:center}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s3);border:0.5px solid var(--border2);border-radius:10px;padding:10px 16px;font-size:12px;color:var(--text);z-index:300;transform:translateY(16px);opacity:0;transition:all .22s;pointer-events:none;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--grbd);color:var(--green)}
+.toast.error{border-color:var(--redbd);color:var(--red)}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-brand"><div class="nav-dot"></div>Coinpedia AI Analyst</div>
+  <a class="nav-link" href="/dashboard-admin.html">📊 Dashboard</a>
+  <a class="nav-link" href="/Employees-Ultimez.html">👥 Employees</a>
+  <a class="nav-link active" href="/companies.html">🏢 Companies</a>
+  <a class="nav-link" href="/admin.html">📈 QD Reports</a>
+  <div class="nav-right">
+    <span class="nav-badge" id="nav-pending">— pending</span>
+    <a class="nav-link" href="/agent-review.html" style="font-size:11px;padding:0 12px">📋 Review Queue</a>
+  </div>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <div class="sb-pad">
+    <div class="sb-lbl">Overview</div>
+    <div class="sb-row"><span class="sb-key">Total companies</span><span class="sb-val" id="s-total">—</span></div>
+    <div class="sb-row"><span class="sb-key">Need enrichment</span><span class="sb-val c-red" id="s-need">—</span></div>
+    <div class="sb-row"><span class="sb-key">Pending review</span><span class="sb-val c-gold" id="s-pend">—</span></div>
+    <div class="sb-row"><span class="sb-key">Approved</span><span class="sb-val c-blue" id="s-appr">—</span></div>
+    <div class="sb-row"><span class="sb-key">Verified co.</span><span class="sb-val c-green" id="s-verif">—</span></div>
+    <div class="sb-row"><span class="sb-key">With funding</span><span class="sb-val c-purple" id="s-fund">—</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="fg">
+    <div class="fg-lbl">Enrichment Status</div>
+    <div class="fi active" id="fi-all" onclick="setF('s','all')"><span class="fi-l"><span class="fi-dot" style="background:var(--muted)"></span>All</span><span class="fi-n" id="fn-all"></span></div>
+    <div class="fi" id="fi-not_run" onclick="setF('s','not_run')"><span class="fi-l"><span class="fi-dot" style="background:var(--dim)"></span>Not enriched</span></div>
+    <div class="fi" id="fi-pending" onclick="setF('s','pending')"><span class="fi-l"><span class="fi-dot" style="background:var(--gold)"></span>Pending review</span><span class="fi-n" id="fn-pend"></span></div>
+    <div class="fi" id="fi-approved" onclick="setF('s','approved')"><span class="fi-l"><span class="fi-dot" style="background:var(--blue)"></span>Approved</span><span class="fi-n" id="fn-appr"></span></div>
+    <div class="fi" id="fi-merged" onclick="setF('s','merged')"><span class="fi-l"><span class="fi-dot" style="background:var(--green)"></span>Merged</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="fg">
+    <div class="fg-lbl">Profile Score</div>
+    <button class="sc-btn active" id="sc-all" onclick="setF('sc','all')">All <span style="color:var(--dim)">0–100</span></button>
+    <button class="sc-btn" id="sc-low" onclick="setF('sc','low')">Needs work <span style="color:var(--red)">0–49</span></button>
+    <button class="sc-btn" id="sc-med" onclick="setF('sc','med')">Moderate <span style="color:var(--gold)">50–79</span></button>
+    <button class="sc-btn" id="sc-high" onclick="setF('sc','high')">Strong <span style="color:var(--green)">80+</span></button>
+  </div>
+</aside>
+
+<div class="content">
+  <div class="ch">
+    <div class="ch-r1">
+      <span class="ch-title">Companies</span>
+      <div class="sw"><span class="si">🔍</span><input class="s-inp" id="search" type="text" placeholder="Search name, category, location..." oninput="deb()"></div>
+      <select class="sort-sel" id="sort-sel" onchange="go(1)">
+        <option value="priority">↑ Priority</option>
+        <option value="views">↑ Views</option>
+        <option value="followers">↑ Followers</option>
+        <option value="score">↑ Score</option>
+        <option value="name">A → Z</option>
+      </select>
+      <button class="abtn g" onclick="openModal(null)">+ Run Agent</button>
+      <button class="abtn" onclick="go(PAGE)">↻</button>
+    </div>
+    <div class="ch-meta" id="ch-meta">Loading...</div>
+  </div>
+
+  <div class="tw">
+    <table class="ct">
+      <thead><tr>
+        <th style="min-width:210px">Company</th>
+        <th style="width:78px;text-align:center">Score</th>
+        <th style="width:90px;text-align:center">Traffic</th>
+        <th style="width:130px">Data Quality</th>
+        <th style="width:82px;text-align:center">Priority</th>
+        <th style="width:115px">Status</th>
+        <th style="width:100px">Actions</th>
+      </tr></thead>
+      <tbody id="tbody"><tr><td colspan="7"><div class="loading"><div class="spinner"></div>Loading...</div></td></tr></tbody>
+    </table>
+  </div>
+  <div class="pag" id="pag"></div>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="mo" id="modal">
+  <div class="m">
+    <div class="mt">Run Agent</div>
+    <div class="ms">Fetch data from Wikipedia and the web</div>
+    <div class="ml">Company</div>
+    <select class="msel" id="msel"></select>
+    <div class="ml">Sections</div>
+    <div class="stogs">
+      <span class="stog on" data-sec="about">About</span>
+      <span class="stog on" data-sec="details">Details</span>
+      <span class="stog on" data-sec="funding">Funding</span>
+      <span class="stog on" data-sec="team">Team</span>
+      <span class="stog on" data-sec="products">Products</span>
+    </div>
+    <div class="mbtns">
+      <button class="mcanc" onclick="closeModal()">Cancel</button>
+      <button class="mrun" id="run-btn" onclick="runAgent()">Run Agent</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var AUTH = 'Bearer coinpedia-admin-2026';
+var PAGE = 1, exId = null, maxV = 1, debT = null;
+var allCo = [];
+
+window.addEventListener('DOMContentLoaded', function(){ go(1); loadStats(); });
+
+// ── Load ───────────────────────────────────────────────────────────────────
+async function go(page) {
+  PAGE = page; exId = null;
+  var search = document.getElementById('search').value.trim();
+  var sort   = document.getElementById('sort-sel').value;
+  var p = 'page='+page+'&limit=50&sort='+sort;
+  if (search) p += '&search='+encodeURIComponent(search);
+
+  document.getElementById('tbody').innerHTML = '<tr><td colspan="7"><div class="loading"><div class="spinner"></div>Loading...</div></td></tr>';
+  document.getElementById('pag').innerHTML = '';
+
+  try {
+    var res = await fetch('/api/agent-companies?'+p, { headers:{Authorization:AUTH} });
+    var raw = await res.text();
+    var d; try { d = JSON.parse(raw); } catch(e) { throw new Error('API error '+res.status); }
+    if (!d.success) throw new Error(d.error);
+
+    allCo = d.companies || [];
+    maxV  = Math.max.apply(null, allCo.map(function(c){ return c.view_count||0; })) || 1;
+
+    document.getElementById('s-total').textContent = d.total.toLocaleString();
+    document.getElementById('s-need').textContent  = allCo.filter(function(c){ return c.missing_count>0; }).length;
+    document.getElementById('s-verif').textContent = allCo.filter(function(c){ return c.is_verified; }).length;
+    document.getElementById('s-fund').textContent  = allCo.filter(function(c){ return c.funding_rounds>0; }).length;
+
+    renderTable(allCo, (page-1)*50);
+    renderPag(page, d.pages);
+    document.getElementById('ch-meta').innerHTML =
+      '<strong>'+d.total.toLocaleString()+'</strong> companies · page '+page+' of '+d.pages+
+      (search ? ' · "'+esc(search)+'"' : '')+
+      ' <span style="color:var(--muted)">·</span> <span style="color:var(--muted);font-size:10px">'+d.duration+'</span>';
+  } catch(e) {
+    document.getElementById('tbody').innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-i">⚠</div><div class="empty-t">Failed</div><div>'+esc(e.message)+'</div></div></td></tr>';
+  }
+}
+
+// ── Render table ─────────────────────────────────────────────────────────────
+function renderTable(cos, offset) {
+  if (!cos.length) {
+    document.getElementById('tbody').innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-i">🔍</div><div class="empty-t">No companies found</div></div></td></tr>';
+    return;
+  }
+  var DQ = ['description','tagline','launch_date','location','company_size','email','valuation'];
+  var html = '';
+
+  cos.forEach(function(c, i) {
+    var sc  = c.profile_score||0;
+    var scC = sc>=80?'var(--green)':sc>=50?'var(--gold)':'var(--red)';
+    var vPct = Math.round(((c.view_count||0)/maxV)*100);
+
+    var stMap = {
+      merged:  {cls:'sp-m',lbl:'⬢ Merged'},
+      approved:{cls:'sp-a',lbl:'✓ Approved'},
+      pending: {cls:'sp-p',lbl:'⏳ Pending'},
+      staged:  {cls:'sp-p',lbl:'Staged'},
+      not_run: {cls:'sp-none',lbl:'Not run'}
+    };
+    var st = stMap[c.enrichment_status]||stMap.not_run;
+
+    // Relative time
+    var tClass = 't-never', tLbl = 'Never';
+    if (c.last_run_at) {
+      var days = Math.floor((Date.now() - new Date(c.last_run_at).getTime()) / 86400000);
+      if      (days < 1)  { tLbl = 'Today';                  tClass = 't-fresh'; }
+      else if (days < 7)  { tLbl = days+'d ago';             tClass = 't-fresh'; }
+      else if (days < 30) { tLbl = Math.ceil(days/7)+'w ago'; tClass = 't-ok'; }
+      else                { tLbl = Math.ceil(days/30)+'mo ago'; tClass = 't-stale'; }
+    }
+
+    // DQ squares
+    var sq = DQ.map(function(f){ return '<span class="sq '+(c.missing_fields.indexOf(f)>=0?'sq-r':'sq-g')+'" title="'+f+'"></span>'; }).join('');
+    var dqLbl = c.missing_count===0
+      ? '<span style="font-size:10px;color:var(--green)">Complete</span>'
+      : '<span style="font-size:10px;color:var(--red)">'+c.missing_count+'/7 missing</span>';
+
+    // Priority badge
+    var rank = i + 1 + (PAGE-1)*50;
+    var prioH = '<div class="pr-num">'+( c.enrichment_priority||0).toLocaleString()+'</div>';
+    if (rank <= 10) prioH += '<div class="pr-star">⭐ Top '+rank+'</div>';
+
+    // Avatar
+    var avH = c.profile_image
+      ? '<img src="'+esc(c.profile_image)+'" onerror="this.parentNode.textContent=\'🏢\'">'
+      : '🏢';
+
+    // Verified / featured badges
+    var badges = '';
+    if (c.is_verified) badges += '<span class="vbadge">✓ Verified</span>';
+    if (c.is_featured) badges += '<span class="fbadge">★ Featured</span>';
+
+    // Social icons
+    var soc = '';
+    if (c.twitter_url)  soc += '<a class="soc-icon soc-tw" href="'+esc(c.twitter_url)+'" target="_blank" onclick="event.stopPropagation()">𝕏</a>';
+    if (c.linkedin_url) soc += '<a class="soc-icon soc-li" href="'+esc(c.linkedin_url)+'" target="_blank" onclick="event.stopPropagation()">in</a>';
+    if (c.github_url)   soc += '<a class="soc-icon soc-gh" href="'+esc(c.github_url)+'" target="_blank" onclick="event.stopPropagation()">gh</a>';
+    if (c.website)      soc += '<a class="soc-icon soc-web" href="'+esc(c.website)+'" target="_blank" onclick="event.stopPropagation()">↗</a>';
+
+    // Followers
+    var folH = c.followers_count > 0
+      ? '<div class="fol-num">'+fmtNum(c.followers_count)+' followers</div>'
+      : '';
+
+    // Review link
+    var rvH = c.pending_count > 0
+      ? '<a class="al al-rv" href="/agent-review.html?company_id='+c.company_id+'" target="_blank" onclick="event.stopPropagation()">📋 '+c.pending_count+'</a>'
+      : '';
+
+    html +=
+      '<tr class="dr" id="row-'+c.company_id+'" onclick="toggle(\''+c.company_id+'\')">'
+      +'<td class="tc">'
+      +  '<div style="display:flex;align-items:flex-start;gap:9px">'
+      +    '<div class="av">'+avH+'</div>'
+      +    '<div class="ci">'
+      +      '<div class="cn">'+esc(c.company_name||'')+badges+'</div>'
+      +      '<div class="cm">'+esc(c.category||'—')+(c.location?' · '+esc(c.location):'')+'</div>'
+      +      (soc ? '<div class="socials">'+soc+'</div>' : '')
+      +      folH
+      +    '</div>'
+      +  '</div>'
+      +'</td>'
+      +'<td class="tc" style="text-align:center">'
+      +  '<div class="sc-num" style="color:'+scC+'">'+sc+'<span style="font-size:9px;color:var(--muted)">/100</span></div>'
+      +  '<div class="sc-bar"><div class="sc-fill" style="width:'+sc+'%;background:'+scC+'"></div></div>'
+      +'</td>'
+      +'<td class="tc" style="text-align:center">'
+      +  '<div class="traf-num">'+fmtK(c.view_count||0)+'</div>'
+      +  '<div class="traf-bar"><div class="traf-fill" style="width:'+vPct+'%"></div></div>'
+      +'</td>'
+      +'<td class="tc">'
+      +  '<div class="dq">'+sq+'</div>'+dqLbl
+      +'</td>'
+      +'<td class="tc" style="text-align:center">'+prioH+'</td>'
+      +'<td class="tc">'
+      +  '<span class="sp '+st.cls+'">'+st.lbl+'</span>'
+      +  '<div class="'+tClass+'">'+tLbl+'</div>'
+      +'</td>'
+      +'<td class="tc" onclick="event.stopPropagation()">'
+      +  '<div class="act">'
+      +    '<button class="al al-r" onclick="openModal(\''+c.company_id+'\')">▶ Run</button>'
+      +    rvH
+      +    '<a class="al al-l" href="'+esc(c.live_url||'#')+'" target="_blank">↗</a>'
+      +  '</div>'
+      +'</td>'
+      +'</tr>'
+      +'<tr id="xrow-'+c.company_id+'" class="xrow" style="display:none">'
+      +  '<td colspan="7"><div id="det-'+c.company_id+'"></div></td>'
+      +'</tr>';
+  });
+  document.getElementById('tbody').innerHTML = html;
+}
+
+// ── Detail panel ─────────────────────────────────────────────────────────────
+function toggle(id) {
+  var xr  = document.getElementById('xrow-'+id);
+  var row = document.getElementById('row-'+id);
+  if (exId === id) {
+    xr.style.display='none'; row.classList.remove('ex'); exId=null;
+  } else {
+    if (exId) {
+      var px=document.getElementById('xrow-'+exId), pr=document.getElementById('row-'+exId);
+      if(px) px.style.display='none'; if(pr) pr.classList.remove('ex');
+    }
+    xr.style.display=''; row.classList.add('ex'); exId=id;
+    // Load full detail on first expand, or if not yet loaded
+    var inner = document.getElementById('det-'+id);
+    if (inner && !inner.dataset.loaded) loadDetail(id, inner);
+  }
+}
+
+async function loadDetail(company_id, container) {
+  container.innerHTML = '<div class="det-loading"><div class="spinner"></div>Loading full data...</div>';
+  try {
+    var res = await fetch('/api/agent-company-detail?company_id='+company_id, { headers:{Authorization:AUTH} });
+    var raw = await res.text();
+    var d; try { d = JSON.parse(raw); } catch(e) { throw new Error('API error '+res.status); }
+    if (!d.success) throw new Error(d.error);
+    container.innerHTML = buildFullDetail(d);
+    container.dataset.loaded = '1';
+  } catch(e) {
+    container.innerHTML = '<div style="padding:20px;color:var(--red);font-size:12px">⚠ '+esc(e.message)+'</div>';
+  }
+}
+
+function buildFullDetail(d) {
+  var c   = d.company;
+  var out = '<div id="det-tabs-'+c.company_id+'" style="display:flex;gap:0;border-bottom:0.5px solid var(--border);background:var(--s2)">';
+  var tabs = ['Overview','Team','Funding','Products','Social','Enrichment'];
+  tabs.forEach(function(t,i){
+    out += '<button data-cid="'+c.company_id+'" data-idx="'+i+'" onclick="showTab(this.dataset.cid,+this.dataset.idx)" id="dttab-'+c.company_id+'-'+i+'" '
+      + 'style="padding:8px 16px;font-size:11px;font-weight:500;border:none;background:transparent;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;transition:all .15s;'
+      + (i===0?'color:var(--text);border-bottom-color:var(--gold);':'color:var(--muted);')
+      + '">'+t
+      + (t==='Team'      && d.team.length          ? ' <span style="font-size:9px;opacity:.6">'+d.team.length+'</span>' : '')
+      + (t==='Funding'   && d.funding.round_count ? ' <span style="font-size:9px;opacity:.6">'+d.funding.round_count+(d.investments&&d.investments.length?' / '+d.investments.length:'')+'</span>' : '')
+      + (t==='Products'  && d.products.length        ? ' <span style="font-size:9px;opacity:.6">'+d.products.length+'</span>' : '')
+      + (t==='Enrichment'&& d.enrichment.total_rows  ? ' <span style="font-size:9px;opacity:.6">'+d.enrichment.total_rows+'</span>' : '')
+      + '</button>';
+  });
+  out += '</div>';
+  tabs.forEach(function(t,i){
+    out += '<div id="dtpan-'+c.company_id+'-'+i+'" style="display:'+(i===0?'block':'none')+'">';
+    if (t==='Overview')   out += buildOverview(c, d.regulatory||[]);
+    if (t==='Team')       out += buildTeam(d.team);
+    if (t==='Funding')    out += buildFunding(d.funding, d.investments||[], d.revenue||[]);
+    if (t==='Products')   out += buildProducts(d.products);
+    if (t==='Social')     out += buildSocial(d.social, c.website);
+    if (t==='Enrichment') out += buildEnrichment(d.enrichment);
+    out += '</div>';
+  });
+  return out;
+}
+
+function showTab(cid, idx) {
+  for (var i=0;i<6;i++) {
+    var t=document.getElementById('dttab-'+cid+'-'+i);
+    var p=document.getElementById('dtpan-'+cid+'-'+i);
+    if(!t||!p) continue;
+    t.style.color = i===idx?'var(--text)':'var(--muted)';
+    t.style.borderBottomColor = i===idx?'var(--gold)':'transparent';
+    p.style.display = i===idx?'block':'none';
+  }
+}
+
+function buildOverview(c, regulatory) {
+  // ── Identity & Details ─────────────────────────────────────────────────────
+  var identity = [
+    ['company_name',         c.company_name],
+    ['company_url',          c.company_url],
+    ['primary_category',     c.primary_category],
+    ['secondary_categories', c.secondary_categories],
+    ['company_type',         c.company_type],
+    ['tagline',              c.tagline],
+    ['company_description',  c.company_description],
+    ['launch_date',          c.launch_date],
+    ['location',             c.location],
+    ['city',                 c.city],
+    ['state',                c.state],
+    ['registration_country', c.registration_country],
+    ['address',              c.address],
+    ['company_size',         c.company_size],
+    ['email',                c.email],
+    ['phone',                c.phone],
+    ['valuation',            c.valuation],
+  ];
+  // ── Metrics & Flags ────────────────────────────────────────────────────────
+  var metrics = [
+    ['profile_score',   c.profile_score + ' / 100'],
+    ['view_count',      (c.view_count||0).toLocaleString()],
+    ['followers_count', (c.followers_count||0).toLocaleString()],
+    ['is_verified',     c.is_verified  ? '✓ Yes' : 'No'],
+    ['is_featured',     c.is_featured  ? '★ Yes' : 'No'],
+    ['claim_status',    c.claim_status ? '✓ Claimed' : 'Not claimed'],
+    ['approval_status', c.approval_status ? '✓ Approved' : 'Pending'],
+    ['active_status',   c.active_status === '1' ? '✓ Active' : 'Inactive'],
+    ['stock_symbol',    c.stock_symbol],
+    ['cmc_id',          c.cmc_id],
+    ['coingecko_id',    c.coingecko_id],
+    ['created_at',      c.created_at],
+    ['updated_at',      c.updated_at],
+  ];
+
+  function buildRows(fields) {
+    return fields.map(function(f){
+      var val = f[1];
+      return '<div class="df"><span class="dk">'+f[0]+'</span>'
+        + (val !== null && val !== undefined && val !== ''
+            ? '<span class="dv">'+esc(String(val))+'</span>'
+            : '<span class="de">— empty</span>')
+        + '</div>';
+    }).join('');
+  }
+
+  return '<div class="det-grid">'
+    + '<div class="dc"><div class="dc-t">Identity & Details</div>'+buildRows(identity)+'</div>'
+    + '<div class="dc"><div class="dc-t">Metrics & Flags</div>'+buildRows(metrics)+'</div>'
+    + '<div class="dc"><div class="dc-t">Live Profile</div>'
+    + '<div class="df"><span class="dk">live_url</span><span class="dv"><a href="'+esc(c.live_url)+'" target="_blank">'+esc(c.live_url)+'</a></span></div>'
+    + (c.website ? '<div class="df"><span class="dk">website</span><span class="dv"><a href="'+esc(c.website)+'" target="_blank">'+esc(c.website)+'</a></span></div>' : '')
+    + (c.profile_image ? '<div class="df"><span class="dk">logo</span><span class="dv"><img src="'+esc(c.profile_image)+'" style="width:40px;height:40px;border-radius:6px;object-fit:cover;border:0.5px solid var(--border)" onerror="this.style.display=String.fromCharCode(110,111,110,101)"></span></div>' : '')
+    + '</div>'
+    + '</div>'
+    + buildRegulatory(regulatory);
+}
+
+function buildRegulatory(regulatory) {
+  if (!regulatory || !regulatory.length) return '';
+  var rows = regulatory.map(function(r) {
+    return '<div class="df">'
+      + '<span class="dk" style="display:flex;align-items:center;gap:5px">'
+      + (r.country_flag ? '<img src="'+esc(r.country_flag)+'" style="width:16px;height:11px;object-fit:cover;border-radius:2px" onerror="this.style.display=String.fromCharCode(110,111,110,101)">' : '')
+      + esc(r.country)+'</span>'
+      + '<span class="dv" style="font-size:11px">'+esc(r.regulator_type)+'</span>'
+      + '</div>';
+  }).join('');
+  return '<div style="padding:0 20px 16px">'
+    + '<div class="dc" style="margin-top:14px">'
+    + '<div class="dc-t">Regulatory Presence <span class="dc-count">'+regulatory.length+' countries</span></div>'
+    + rows
+    + '</div></div>';
+}
+
+function buildTeam(team) {
+  if (!team.length) return '<div class="det-grid"><div class="dc" style="grid-column:1/-1"><div class="dc-t">Team</div><div style="color:var(--dim);font-style:italic;font-size:11px;padding:10px 0">No team members linked yet</div></div></div>';
+  var boards = team.filter(function(m){ return m.member_type==='board'; });
+  var members = team.filter(function(m){ return m.member_type!=='board'; });
+  function card(m) {
+    var tc = m.member_type==='board'?'tmt-board':m.member_type==='team'?'tmt-team':'tmt-other';
+    return '<div class="tm">'
+      + '<div class="tm-name">'+esc(m.full_name||'—')+'</div>'
+      + '<div class="tm-role">'+esc(m.role||'—')+'</div>'
+      + '<span class="tm-type '+tc+'">'+esc(m.member_type||'team')+'</span>'
+      + (m.linkedin_url||m.twitter_url ? '<div class="tm-links">'
+          +(m.linkedin_url?'<a class="tm-link" href="'+esc(m.linkedin_url)+'" target="_blank">in</a>':'')
+          +(m.twitter_url ?'<a class="tm-link" href="'+esc(m.twitter_url)+'" target="_blank">𝕏</a>':'')
+          +'</div>':'')
+      + '</div>';
+  }
+  var out = '<div style="padding:14px 20px">';
+  if (boards.length) {
+    out += '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Board ('+ boards.length+')</div>';
+    out += '<div class="team-grid" style="margin-bottom:16px">'+boards.map(card).join('')+'</div>';
+  }
+  if (members.length) {
+    out += '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Team ('+ members.length+')</div>';
+    out += '<div class="team-grid">'+members.map(card).join('')+'</div>';
+  }
+  out += '</div>';
+  return out;
+}
+
+function buildFunding(funding, investments, revenue) {
+  var fundingHtml = '';
+  investments = investments || [];
+  revenue = revenue || [];
+
+  // ── Funding Received section ──────────────────────────────────────────────
+  if (!funding.rounds.length) {
+    fundingHtml += '<div style="padding:14px 20px 0"><div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px">Funding Received</div><div style="color:var(--dim);font-style:italic;font-size:11px">No funding rounds recorded</div></div>';
+  } else {
+    var raised = funding.total_raised >= 1e9 ? '$'+(funding.total_raised/1e9).toFixed(2)+'B'
+      : funding.total_raised >= 1e6 ? '$'+(funding.total_raised/1e6).toFixed(0)+'M'
+      : funding.total_raised > 0 ? '$'+Math.round(funding.total_raised).toLocaleString() : '—';
+    var rows = funding.rounds.map(function(r){
+      var amt = parseFloat(r.amount);
+      var amtStr = !isNaN(amt) && amt>0
+        ? (amt>=1e9?'$'+(amt/1e9).toFixed(1)+'B':amt>=1e6?'$'+(amt/1e6).toFixed(0)+'M':'$'+Math.round(amt).toLocaleString())
+        : 'Not Disclosed';
+      return '<div class="fund-row">'
+        + '<span class="fund-type">'+esc(r.funding_type||'—')+'</span>'
+        + '<span class="fund-amt">'+amtStr+'</span>'
+        + '<span class="fund-inv">'+esc(r.investor_name||'—')+'</span>'
+        + '<span class="fund-date">'+(r.funding_date ? (r.funding_date.value||String(r.funding_date)).substring(0,10) : '—')+'</span>'
+        + '</div>';
+    }).join('');
+    fundingHtml += '<div style="padding:14px 20px 0">'
+      + '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px">Funding Received</div>'
+      + '<div style="display:flex;gap:12px;margin-bottom:12px">'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--green)">'+raised+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Total raised</div></div>'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--purple,#9b72e8)">'+funding.round_count+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Rounds</div></div>'
+      + '</div>'
+      + '<div style="background:var(--s1);border-radius:8px;border:0.5px solid var(--border);overflow:hidden">'
+      + '<div style="display:grid;grid-template-columns:110px 90px 1fr auto;gap:8px;padding:6px 8px;background:var(--s3);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600">'
+      + '<div>Type</div><div>Amount</div><div>Investor</div><div>Date</div></div>'
+      + rows + '</div></div>';
+  }
+
+  // ── Investments Made section ───────────────────────────────────────────────
+  fundingHtml += '<div style="height:0.5px;background:var(--border);margin:16px 20px"></div>';
+  fundingHtml += '<div style="padding:0 20px 14px">';
+  fundingHtml += '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px">Investments Made</div>';
+
+  if (!investments.length) {
+    fundingHtml += '<div style="color:var(--dim);font-style:italic;font-size:11px">No investments recorded</div>';
+  } else {
+    var totalInvested = investments.reduce(function(s,r){ return s + (parseFloat(r.amount)||0); }, 0);
+    var totalInvStr = totalInvested >= 1e9 ? '$'+(totalInvested/1e9).toFixed(2)+'B'
+      : totalInvested >= 1e6 ? '$'+(totalInvested/1e6).toFixed(0)+'M'
+      : totalInvested > 0 ? '$'+Math.round(totalInvested).toLocaleString() : 'Not Disclosed';
+    fundingHtml += '<div style="display:flex;gap:12px;margin-bottom:12px">'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--gold)">'+totalInvStr+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Total invested</div></div>'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--blue)">'+investments.length+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Companies</div></div>'
+      + '</div>';
+    var invRows = investments.map(function(r){
+      var amt = parseFloat(r.amount);
+      var amtStr = !isNaN(amt) && amt > 0
+        ? (amt>=1e9?'$'+(amt/1e9).toFixed(1)+'B':amt>=1e6?'$'+(amt/1e6).toFixed(0)+'M':'$'+Math.round(amt).toLocaleString())
+        : 'Not Disclosed';
+      var logo = r.funded_company_logo
+        ? '<img src="'+esc(r.funded_company_logo)+'" style="width:20px;height:20px;border-radius:4px;object-fit:cover;margin-right:6px;vertical-align:middle">'
+        : '<span style="width:20px;height:20px;border-radius:4px;background:var(--s3);display:inline-block;margin-right:6px;vertical-align:middle"></span>';
+      return '<div style="display:grid;grid-template-columns:1fr 110px 130px 110px;gap:12px;align-items:center;padding:9px 12px;border-bottom:0.5px solid var(--border);font-size:11px">'
+        + '<span style="color:var(--text);font-weight:500">'+logo+esc(r.funded_company_name||'—')+'</span>'
+        + '<span style="font-size:9px;padding:2px 7px;border-radius:3px;background:var(--purpdim);color:var(--purple);font-weight:500;text-align:center">'+esc(r.investment_round||'—')+'</span>'
+        + '<span style="color:var(--muted);font-size:10px">'+esc(r.investor_category||'—')+'</span>'
+        + '<span style="font-family:monospace;color:var(--gold);font-size:13px;font-weight:600;text-align:right">'+amtStr+'</span>'
+        + '</div>';
+    }).join('');
+    fundingHtml += '<div style="background:var(--s1);border-radius:8px;border:0.5px solid var(--border);overflow:hidden">'
+      + '<div style="display:grid;grid-template-columns:1fr 110px 130px 110px;gap:12px;padding:7px 12px;background:var(--s3);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:0.5px solid var(--border)">'
+      + '<div>Company</div><div>Round</div><div>Category</div><div style="text-align:right">Amount</div></div>'
+      + invRows + '</div>';
+  }
+  fundingHtml += '</div>';
+
+  // ── Revenue section ────────────────────────────────────────────────────────
+  if (revenue.length) {
+    var totalRev = revenue.reduce(function(s,r){ return s + (r.revenue||0); }, 0);
+    var totalRevStr = totalRev >= 1e9 ? '$'+(totalRev/1e9).toFixed(1)+'B'
+      : totalRev >= 1e6 ? '$'+(totalRev/1e6).toFixed(0)+'M' : '—';
+    fundingHtml += '<div style="height:0.5px;background:var(--border);margin:0 20px"></div>';
+    fundingHtml += '<div style="padding:14px 20px">';
+    fundingHtml += '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px">Revenue</div>';
+    fundingHtml += '<div style="display:flex;gap:12px;margin-bottom:12px">'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--green)">'+totalRevStr+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Total revenue</div></div>'
+      + '<div style="background:var(--s2);border-radius:8px;padding:9px 14px;border:0.5px solid var(--border)">'
+      + '<div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--blue)">'+revenue.length+'</div>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:2px">Records</div></div>'
+      + '</div>';
+    var revRows = revenue.map(function(r){
+      return '<div style="display:grid;grid-template-columns:70px 90px 1fr 110px;gap:12px;align-items:center;padding:9px 12px;border-bottom:0.5px solid var(--border);font-size:11px">'
+        + '<span style="font-family:monospace;font-size:13px;font-weight:600;color:var(--text)">'+esc(String(r.year||'—'))+'</span>'
+        + '<span style="display:inline-flex;align-items:center;justify-content:center;font-size:10px;padding:2px 10px;border-radius:100px;background:var(--bluedim);border:0.5px solid var(--bluebd);color:var(--blue)">'+esc(r.quarter||'—')+'</span>'
+        + '<span style="color:var(--dim);font-size:10px;font-style:italic">—</span>'
+        + '<span style="font-family:monospace;font-size:13px;font-weight:700;color:var(--green);text-align:right">'+esc(r.revenue_fmt||'—')+'</span>'
+        + '</div>';
+    }).join('');
+    fundingHtml += '<div style="background:var(--s1);border-radius:8px;border:0.5px solid var(--border);overflow:hidden">'
+      + '<div style="display:grid;grid-template-columns:70px 90px 1fr 110px;gap:12px;padding:7px 12px;background:var(--s3);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:0.5px solid var(--border)">'
+      + '<div>Year</div><div>Period</div><div>Revenue Stream</div><div style="text-align:right">Revenue</div></div>'
+      + revRows + '</div>';
+    fundingHtml += '</div>';
+  }
+
+  return fundingHtml;
+}
+
+function buildProducts(products) {
+  if (!products.length) return '<div style="padding:20px;color:var(--dim);font-style:italic;font-size:11px">No products recorded</div>';
+  var rows = products.map(function(p){
+    return '<div class="prod-row">'
+      + '<span class="prod-name">'+(p.product_url?'<a href="'+esc(p.product_url)+'" target="_blank" style="color:var(--blue)">'+esc(p.product_name||'—')+'</a>':esc(p.product_name||'—'))+'</span>'
+      + '<span class="prod-desc">'+esc(p.product_description||'—')+'</span>'
+      + (p.product_category?'<span class="prod-cat">'+esc(p.product_category)+'</span>':'')
+      + '</div>';
+  }).join('');
+  return '<div style="padding:14px 20px"><div style="background:var(--s1);border-radius:8px;border:0.5px solid var(--border);padding:0 12px">'+rows+'</div></div>';
+}
+
+function buildSocial(social, website) {
+  var links = [
+    { key:'twitter_url',   label:'𝕏 Twitter',   cls:'soc-tw',  val:social.twitter_url   },
+    { key:'linkedin_url',  label:'in LinkedIn', cls:'soc-li',  val:social.linkedin_url  },
+    { key:'github_url',    label:'gh GitHub',   cls:'soc-gh',  val:social.github_url    },
+    { key:'telegram_url',  label:'✈ Telegram',  cls:'soc-tg',  val:social.telegram_url  },
+    { key:'discord_url',   label:'Discord',     cls:'soc-dc',  val:social.discord_url   },
+    { key:'reddit_url',    label:'Reddit',      cls:'soc-rd',  val:social.reddit_url    },
+    { key:'youtube_url',   label:'YouTube',     cls:'soc-yt',  val:social.youtube_url   },
+    { key:'medium_url',    label:'Medium',      cls:'soc-med', val:social.medium_url    },
+    { key:'instagram_url', label:'Instagram',   cls:'soc-ig',  val:social.instagram_url },
+    { key:'website',       label:'↗ Website',   cls:'',        val:website              },
+  ];
+  var btns = links.filter(function(l){ return l.val; }).map(function(l){
+    return '<a class="soc-btn '+l.cls+'" href="'+esc(l.val)+'" target="_blank">'+l.label+'</a>';
+  }).join('');
+  if (!btns) return '<div style="padding:20px;color:var(--dim);font-style:italic;font-size:11px">No social links found</div>';
+  return '<div style="padding:14px 20px"><div class="soc-grid">'+btns+'</div></div>';
+}
+
+function buildEnrichment(enrich) {
+  if (!enrich.history.length) return '<div style="padding:20px;color:var(--dim);font-style:italic;font-size:11px">No enrichment runs yet</div>';
+  var summary = '<div style="display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap">'
+    + '<span style="font-size:11px;padding:3px 10px;border-radius:5px;background:var(--s2);border:0.5px solid var(--border);color:var(--muted)">'+enrich.total_rows+' total rows</span>'
+    + (enrich.pending_count  ?'<span style="font-size:11px;padding:3px 10px;border-radius:5px;background:var(--gdim);border:0.5px solid var(--gbd);color:var(--gold)">'+enrich.pending_count+' pending</span>':'')
+    + (enrich.approved_count ?'<span style="font-size:11px;padding:3px 10px;border-radius:5px;background:var(--bluedim);border:0.5px solid var(--bluebd);color:var(--blue)">'+enrich.approved_count+' approved</span>':'')
+    + (enrich.merged_count   ?'<span style="font-size:11px;padding:3px 10px;border-radius:5px;background:var(--grdim);border:0.5px solid var(--grbd);color:var(--green)">'+enrich.merged_count+' merged</span>':'')
+    + (enrich.rejected_count ?'<span style="font-size:11px;padding:3px 10px;border-radius:5px;background:var(--reddim);border:0.5px solid var(--redbd);color:var(--red)">'+enrich.rejected_count+' rejected</span>':'')
+    + '</div>';
+  var runs = enrich.history.map(function(run){
+    var pend = run.rows.filter(function(r){ return r.status==='pending'; }).length;
+    var appr = run.rows.filter(function(r){ return r.status==='approved'||r.status==='edited'; }).length;
+    var merg = run.rows.filter(function(r){ return r.status==='merged'; }).length;
+    var rej  = run.rows.filter(function(r){ return r.status==='rejected'; }).length;
+    var date = run.created_at ? new Date(run.created_at).toLocaleString('en-GB') : '—';
+    var rows = run.rows.map(function(r){
+      var stCls = {pending:'rs-p',approved:'rs-a',edited:'rs-a',merged:'rs-m',rejected:'rs-r'}[r.status]||'';
+      var val = r.final_value || r.agent_value || (r.agent_data ? '[structured data]' : '—');
+      return '<div class="rr">'
+        + '<span class="rr-sec">'+esc(r.section||'')+'</span>'
+        + '<span class="rr-field">'+esc(r.field_name||'')+'</span>'
+        + '<span class="rr-val">'+esc(String(val).substring(0,120))+'</span>'
+        + '<span class="rr-st '+stCls+'">'+esc(r.status||'')+'</span>'
+        + '</div>';
+    }).join('');
+    return '<div class="run-block">'
+      + '<div class="run-head" onclick="toggleRun(this)">'
+      + '<span class="run-id">'+esc(run.run_id||'—')+'</span>'
+      + '<span style="font-size:10px;color:var(--muted);margin-right:8px">'+date+'</span>'
+      + '<div class="run-stats">'
+      + (pend?'<span class="rs rs-p">'+pend+' pend</span>':'')
+      + (appr?'<span class="rs rs-a">'+appr+' appr</span>':'')
+      + (merg?'<span class="rs rs-m">'+merg+' merg</span>':'')
+      + (rej ?'<span class="rs rs-r">'+rej+' rej</span>':'')
+      + '</div>'
+      + '<span style="font-size:10px;color:var(--dim);margin-left:4px">'+run.rows.length+' rows ▶</span>'
+      + '</div>'
+      + '<div class="run-rows" style="display:none">'
+      + '<div style="display:grid;grid-template-columns:60px 100px 1fr 60px;gap:8px;padding:6px 0;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:0.5px solid var(--border)">'
+      + '<div>Section</div><div>Field</div><div>Value</div><div>Status</div></div>'
+      + rows + '</div></div>';
+  }).join('');
+  return summary + '<div style="padding:10px 20px">'+runs+'</div>';
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    var res = await fetch('/api/agent-queue?status=all&limit=1',{headers:{Authorization:AUTH}});
+    var raw = await res.text(); var d; try{d=JSON.parse(raw);}catch(e){return;}
+    if (d.summary) {
+      var s = d.summary;
+      document.getElementById('s-pend').textContent  = s.pending  || 0;
+      document.getElementById('s-appr').textContent  = s.approved || 0;
+      document.getElementById('nav-pending').textContent = (s.pending||0)+' pending';
+      document.getElementById('fn-pend').textContent = s.pending  || '';
+      document.getElementById('fn-appr').textContent = s.approved || '';
+    }
+  } catch(e) {}
+}
+
+// ── Filters ─────────────────────────────────────────────────────────────────
+function setF(type, val) {
+  if (type==='s') {
+    document.querySelectorAll('.fi').forEach(function(el){ el.classList.remove('active'); });
+    var el=document.getElementById('fi-'+val); if(el) el.classList.add('active');
+  } else {
+    document.querySelectorAll('.sc-btn').forEach(function(el){ el.classList.remove('active'); });
+    var el=document.getElementById('sc-'+val); if(el) el.classList.add('active');
+  }
+  go(1);
+}
+function deb(){ clearTimeout(debT); debT=setTimeout(function(){ go(1); },350); }
+
+// ── Pagination ──────────────────────────────────────────────────────────────
+function renderPag(cur, tot) {
+  var el=document.getElementById('pag');
+  if(tot<=1){el.innerHTML='';return;}
+  var h='';
+  if(cur>1) h+=pb('← Prev',cur-1,false);
+  var s=Math.max(1,cur-2),e=Math.min(tot,s+4);
+  if(s>1) h+=pb('1',1,false);
+  if(s>2) h+='<span style="color:var(--muted);padding:0 3px">…</span>';
+  for(var p=s;p<=e;p++) h+=pb(String(p),p,p===cur);
+  if(e<tot-1) h+='<span style="color:var(--muted);padding:0 3px">…</span>';
+  if(e<tot) h+=pb(String(tot),tot,false);
+  if(cur<tot) h+=pb('Next →',cur+1,false);
+  el.innerHTML=h;
+}
+function pb(l,p,a){ return '<button class="pb'+(a?' active':'')+'" onclick="go('+p+')">'+l+'</button>'; }
+
+// ── Run Agent modal ──────────────────────────────────────────────────────────
+function openModal(cid) {
+  var sel=document.getElementById('msel'); sel.innerHTML='';
+  allCo.forEach(function(c){
+    var o=document.createElement('option');
+    o.value=c.company_id; o.textContent=c.company_name+' (ID: '+c.company_id+')';
+    sel.appendChild(o);
+  });
+  if(cid) sel.value=cid;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+document.querySelectorAll('.stog').forEach(function(el){ el.addEventListener('click',function(){ this.classList.toggle('on'); }); });
+
+async function runAgent() {
+  var cid=document.getElementById('msel').value;
+  var secs=Array.from(document.querySelectorAll('.stog.on')).map(function(e){ return e.dataset.sec; });
+  if(!secs.length) return toast('Select at least one section','error');
+  var btn=document.getElementById('run-btn'); btn.disabled=true;
+  var msgs=['Fetching Wikipedia...','Calling Gemini...','Extracting...','Writing to staging...'];
+  var mi=0, iv=setInterval(function(){ btn.textContent=msgs[mi++%msgs.length]; },4000);
+  try {
+    var ctrl=new AbortController(), t=setTimeout(function(){ ctrl.abort(); },90000);
+    var res=await fetch('/api/agent',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json',Authorization:AUTH},
+      body:JSON.stringify({company_id:cid,sections:secs})});
+    clearTimeout(t);
+    var raw=await res.text(); var d; try{d=JSON.parse(raw);}catch(e){toast('Server error '+res.status,'error');return;}
+    if(d.success){ toast('✓ '+d.rows_staged+' rows staged for '+d.company_name,'success'); closeModal(); go(PAGE); loadStats(); }
+    else toast(d.message||d.error||'No data found','error');
+  } catch(e) {
+    toast(e.name==='AbortError'?'Timed out — agent still running. Refresh in 30s.':'Error: '+e.message,'error');
+    if(e.name==='AbortError') closeModal();
+  } finally { clearInterval(iv); btn.textContent='Run Agent'; btn.disabled=false; }
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtK(n){ return n>=1000?(n/1000).toFixed(1)+'k':String(n); }
+function fmtNum(n){ return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1000?(n/1000).toFixed(0)+'k':String(n); }
+function toast(msg,type){
+  var t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(type||'')+' show';
+  setTimeout(function(){ t.classList.remove('show'); },3500);
+}
+
+function toggleRun(el){ var r=el.nextSibling; r.style.display=r.style.display==='block'?'none':'block'; }
+document.getElementById('modal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>

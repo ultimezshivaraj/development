@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Endpoints — QD Expecting Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --qd-blue:#0003AA;--qd-purple:#6A0A5C;--qd-cyan:#00C2ED;
+  --bg:#F8F9FC;--bg2:#fff;--bg3:#F1F3F8;
+  --border:#E2E5EE;--border2:#C8CCDB;
+  --text:#1A1D2E;--muted:#6B7189;--dim:#9CA3B8;
+  --get:#1D6EE8;--get-bg:#EEF4FF;--get-border:#C2D5FF;
+  --post:#0F7B4F;--post-bg:#EDFAF4;--post-border:#A8E8CB;
+  --patch:#A0560A;--patch-bg:#FFF4E8;--patch-border:#F6CF9A;
+  --del:#C0142B;--del-bg:#FEF0F2;--del-border:#F9B9C2;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --r:6px;--r2:10px;--r3:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── TOP NAV ── */
+.topnav{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:0 32px;display:flex;align-items:stretch;gap:0;
+  position:sticky;top:0;z-index:100;
+}
+.nav-brand{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  margin-right:24px;border-right:1px solid var(--border);padding-right:24px;
+  text-decoration:none;
+}
+.nav-brand img{height:26px;width:auto}
+.nav-brand-sep{font-size:13px;color:var(--dim)}
+.nav-links{display:flex;align-items:stretch;gap:0;flex:1;overflow-x:auto}
+.nav-link{
+  display:flex;align-items:center;gap:6px;padding:0 14px;
+  font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;
+  border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--qd-blue);border-bottom-color:var(--qd-blue)}
+.nav-link .pill{
+  font-size:10px;padding:1px 6px;border-radius:10px;
+  background:var(--bg3);color:var(--dim);font-family:var(--mono);
+}
+.nav-link.active .pill{background:#EEF0FF;color:var(--qd-blue)}
+.nav-num{
+  width:18px;height:18px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:700;
+  background:var(--bg3);color:var(--dim);flex-shrink:0;
+}
+.nav-link.active .nav-num{background:var(--qd-blue);color:#fff}
+
+/* ── PAGE HERO ── */
+.hero{
+  background:linear-gradient(135deg,#F0F2FF 0%,#FBF0FF 50%,#F0FAFF 100%);
+  border-bottom:1px solid var(--border);padding:36px 32px 28px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--qd-cyan);background:#fff;
+  padding:3px 10px;border-radius:100px;border:1px solid #C5EEFA;
+  margin-bottom:12px;
+}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+.hero h1 span{background:linear-gradient(90deg,var(--qd-blue),var(--qd-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:13px;color:var(--muted);max-width:600px;line-height:1.6;margin-bottom:16px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badge{
+  display:flex;align-items:center;gap:5px;padding:5px 11px;
+  background:#fff;border:1px solid var(--border);border-radius:100px;
+  font-size:11px;color:var(--muted);font-family:var(--mono);
+}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%}
+
+/* ── SHELL ── */
+.shell{max-width:980px;margin:0 auto;padding:28px 32px 64px}
+
+/* ── INFO CARD ── */
+.info-card{
+  display:flex;gap:12px;padding:14px 16px;
+  background:#EEF7FF;border:1px solid #BDD9F8;border-radius:var(--r2);
+  margin-bottom:24px;font-size:12px;color:#1D5490;line-height:1.6;
+}
+.info-card .icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.info-card code{
+  font-family:var(--mono);font-size:11px;
+  background:#D6EAFC;padding:1px 6px;border-radius:4px;
+}
+
+/* ── STATS BAR ── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;margin-bottom:20px;
+}
+.stat-cell{background:#fff;padding:12px 14px}
+.stat-num{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-.02em;color:var(--text)}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-family:var(--mono);margin-top:2px}
+
+/* ── FILTERS ── */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filter-label{font-size:11px;color:var(--dim);font-family:var(--mono);margin-right:4px}
+.fb{
+  font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:100px;
+  border:1px solid var(--border2);background:#fff;color:var(--muted);cursor:pointer;
+  transition:all .15s;
+}
+.fb:hover{border-color:var(--qd-blue);color:var(--qd-blue)}
+.fb.on{background:var(--qd-blue);border-color:var(--qd-blue);color:#fff;font-weight:500}
+
+/* ── GROUPS ── */
+.ep-group{margin-bottom:24px;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ep-group:nth-child(1){animation-delay:.00s}.ep-group:nth-child(2){animation-delay:.04s}
+.ep-group:nth-child(3){animation-delay:.08s}.ep-group:nth-child(4){animation-delay:.12s}
+.ep-group:nth-child(5){animation-delay:.16s}.ep-group:nth-child(6){animation-delay:.20s}
+.ep-group:nth-child(7){animation-delay:.24s}.ep-group:nth-child(8){animation-delay:.28s}
+
+.group-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.group-title{font-size:11px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.group-line{flex:1;height:1px;background:var(--border)}
+.group-count{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:100px;background:var(--bg3);color:var(--muted)}
+
+/* ── ENDPOINT ROWS ── */
+.ep-row{
+  display:flex;align-items:center;gap:10px;padding:9px 13px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r2);
+  margin-bottom:4px;cursor:default;transition:all .12s;
+}
+.ep-row:hover{border-color:var(--border2);box-shadow:0 1px 6px rgba(0,3,170,.06)}
+.ep-method{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:var(--r);min-width:52px;
+  text-align:center;letter-spacing:.04em;flex-shrink:0;
+}
+.m-get   {background:var(--get-bg);   color:var(--get);   border:1px solid var(--get-border)}
+.m-post  {background:var(--post-bg);  color:var(--post);  border:1px solid var(--post-border)}
+.m-patch {background:var(--patch-bg); color:var(--patch); border:1px solid var(--patch-border)}
+.m-delete{background:var(--del-bg);   color:var(--del);   border:1px solid var(--del-border)}
+
+.ep-path{font-family:var(--mono);font-size:12px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-path .param{color:var(--qd-cyan)}
+.ep-path .qs{color:var(--muted)}
+.ep-desc{font-size:12px;color:var(--muted);text-align:right;flex-shrink:0;max-width:210px}
+.ep-badge{
+  font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:100px;
+  flex-shrink:0;letter-spacing:.03em;white-space:nowrap;
+}
+.ep-badge.warn{background:#FFF4E8;color:var(--patch);border:1px solid var(--patch-border)}
+.ep-badge.new {background:var(--post-bg);color:var(--post);border:1px solid var(--post-border)}
+
+.ep-data-dot{width:5px;height:5px;border-radius:50%;background:var(--qd-cyan);flex-shrink:0;opacity:.7}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px;color:var(--dim);font-family:var(--mono);font-size:12px;border:1px dashed var(--border);border-radius:var(--r2)}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding-top:20px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+footer span{font-size:11px;font-family:var(--mono);color:var(--dim)}
+.footer-nav{display:flex;gap:12px}
+.footer-nav a{font-size:11px;color:var(--muted);text-decoration:none}
+.footer-nav a:hover{color:var(--qd-blue)}
+
+@media(max-width:640px){
+  .topnav{padding:0 16px}
+  .shell{padding:20px 16px 48px}
+  .hero{padding:24px 16px 20px}
+  .stats-bar{grid-template-columns:repeat(3,1fr)}
+  .ep-desc{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <a class="nav-brand" href="01-api-endpoints.html">
+    <img src="https://c-sable-two.vercel.app/QDGold.png" alt="QD">
+    <span class="nav-brand-sep">/ Teramind</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="01-api-endpoints.html">
+      <span class="nav-num">1</span>API Endpoints
+    </a>
+    <a class="nav-link" href="02-fields-reference.html">
+      <span class="nav-num">2</span>Fields Reference
+    </a>
+    <a class="nav-link" href="03-page-planner.html">
+      <span class="nav-num">3</span>Page Planner
+    </a>
+    <a class="nav-link" href="04-setup-guide.html">
+      <span class="nav-num">4</span>Setup Guide
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">QD Expecting Data · Doc 1 of 4</div>
+  <h1>Teramind <span>API Endpoints</span></h1>
+  <p class="hero-desc">Every confirmed API endpoint extracted from Teramind's Knowledge Base and release notes. DevOps needs to supply the access token and instance URL. Dev team uses these routes to build the sync service feeding BigQuery.</p>
+  <div class="hero-badges">
+    <span class="hero-badge"><span class="dot" style="background:#1D6EE8"></span>Confirmed from KB</span>
+    <span class="hero-badge"><span class="dot" style="background:#0F7B4F"></span>Auth: x-access-token header</span>
+    <span class="hero-badge"><span class="dot" style="background:var(--qd-cyan)"></span>Last updated Mar 2026</span>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- DevOps note -->
+  <div class="info-card">
+    <span class="icon">🔧</span>
+    <div>
+      <strong>DevOps must provide:</strong> Teramind instance subdomain (e.g. <code>acme.teramind.co</code>) and an access token created at <strong>Administrator menu → Access Tokens</strong>. Token inherits the access level of the creating admin. Store as <code>TERAMIND_INSTANCE</code> and <code>TERAMIND_TOKEN</code> environment variables on Vercel.
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-cell"><div class="stat-num" style="color:var(--qd-blue)" id="s-total">0</div><div class="stat-label">Endpoints</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--get)" id="s-get">0</div><div class="stat-label">GET</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--post)" id="s-post">0</div><div class="stat-label">POST</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--patch)" id="s-other">0</div><div class="stat-label">PATCH/DELETE</div></div>
+    <div class="stat-cell"><div class="stat-num" style="color:var(--qd-cyan)" id="s-data">0</div><div class="stat-label">Data sync</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="fb on" data-f="all">All</button>
+    <button class="fb" data-f="GET">GET</button>
+    <button class="fb" data-f="POST">POST</button>
+    <button class="fb" data-f="PATCH">PATCH / DELETE</button>
+    <button class="fb" data-f="data">Data sync only</button>
+  </div>
+
+  <div id="ep-list"></div>
+
+  <footer>
+    <span>Teramind API · Confirmed · qd_teramind BigQuery dataset</span>
+    <div class="footer-nav">
+      <a href="02-fields-reference.html">Fields Reference →</a>
+      <a href="03-page-planner.html">Page Planner →</a>
+      <a href="04-setup-guide.html">Setup Guide →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const groups=[
+  {title:"Authentication",endpoints:[
+    {m:"POST",p:"/tm-api/token",d:"Get JWT access token",tag:""},
+    {m:"GET",p:"/tm-api/agent/me",d:"Current logged-in user profile",tag:""},
+  ]},
+  {title:"Employees (agents)",endpoints:[
+    {m:"GET",p:"/tm-api/agent",d:"List all employees",tag:"data"},
+    {m:"GET",p:"/tm-api/agent/:id",d:"Get employee by ID",tag:"data"},
+    {m:"GET",p:"/tm-api/agent/:email",d:"Get employee by email",tag:"data",badge:"2024",btype:"new"},
+    {m:"GET",p:"/tm-api/agent/:id?fileds=f1,f2",d:"Selective field fetch",tag:"data",badge:"typo: fileds",btype:"warn"},
+    {m:"PATCH",p:"/tm-api/agent/:id",d:"Update employee profile",tag:""},
+    {m:"DELETE",p:"/tm-api/agent/:id",d:"Delete employee",tag:""},
+  ]},
+  {title:"Computers",endpoints:[
+    {m:"GET",p:"/tm-api/computer",d:"List all monitored computers",tag:"data"},
+    {m:"GET",p:"/tm-api/computer/:id",d:"Get computer by ID",tag:"data"},
+  ]},
+  {title:"Tasks (time tracking)",endpoints:[
+    {m:"GET",p:"/tm-api/v1/tasks",d:"List all tasks",tag:"data"},
+    {m:"GET",p:"/tm-api/v1/time-tracker/status",d:"Time tracker status",tag:"data"},
+  ]},
+  {title:"Monitoring settings",endpoints:[
+    {m:"GET",p:"/tm-api/monitoring-settings",d:"List monitoring profiles",tag:"data"},
+    {m:"POST",p:"/tm-api/monitoring-settings",d:"Create monitoring profile",tag:""},
+  ]},
+  {title:"Behavior policies",endpoints:[
+    {m:"POST",p:"/tm-api/behavior-policy",d:"Create behavior policy",tag:""},
+    {m:"GET",p:"/tm-api/behavior-policy",d:"List behavior policies",tag:"data"},
+  ]},
+  {title:"Dashboards",endpoints:[
+    {m:"GET",p:"/tm-api/dashboards",d:"List dashboards",tag:"data"},
+    {m:"GET",p:"/tm-api/dashboards/:id",d:"Get full dashboard entity",tag:"data"},
+  ]},
+  {title:"LDAP / Active Directory",endpoints:[
+    {m:"GET",p:"/tm-api/ldap/groups/content",d:"List AD LDAP groups",tag:"data"},
+    {m:"POST",p:"/tm-api/ldap/groups/content",d:"Update LDAP group",tag:""},
+    {m:"GET",p:"/tm-api/ldap/:server_id/attr",d:"Get LDAP attributes",tag:"data"},
+    {m:"POST",p:"/tm-api/ldap/:server_id/attr",d:"Add/update LDAP attributes",tag:""},
+  ]},
+  {title:"Data search (Elasticsearch / mining)",endpoints:[
+    {m:"POST",p:"/tm-api/elastic-search-screen",d:"Search screen records in Elasticsearch",tag:"data",badge:"KEY ENDPOINT",btype:"new"},
+    {m:"POST",p:"/tm-api/mining-data/search",d:"Search OCR / mining data",tag:"data"},
+  ]},
+  {title:"Agent downloads",endpoints:[
+    {m:"GET",p:"/tm-api/download/links",d:"Agent download links (all platforms)",tag:"data",badge:"?fullPaths=true",btype:"warn"},
+  ]},
+  {title:"Notifications / scheduling",endpoints:[
+    {m:"GET",p:"/tm-api/send-schedule",d:"Send schedule notification email",tag:""},
+    {m:"GET",p:"/tm-api/send-instructions",d:"Send agent instructions",tag:""},
+  ]},
+];
+let cur='all';
+const mc=m=>({GET:'m-get',POST:'m-post',PATCH:'m-patch',DELETE:'m-delete'}[m]||'m-get');
+function fmtPath(p){return p.replace(/(:[a-zA-Z_]+)/g,'<span class="param">$1</span>').replace(/(\?[^<"]+)/g,'<span class="qs">$1</span>')}
+function updateStats(rows){
+  document.getElementById('s-total').textContent=rows.length;
+  document.getElementById('s-get').textContent=rows.filter(e=>e.m==='GET').length;
+  document.getElementById('s-post').textContent=rows.filter(e=>e.m==='POST').length;
+  document.getElementById('s-other').textContent=rows.filter(e=>e.m==='PATCH'||e.m==='DELETE').length;
+  document.getElementById('s-data').textContent=rows.filter(e=>e.tag==='data').length;
+}
+function render(){
+  const el=document.getElementById('ep-list');
+  let html='';const allRows=[];
+  groups.forEach(g=>{
+    const rows=g.endpoints.filter(e=>{
+      if(cur==='all')return true;
+      if(cur==='data')return e.tag==='data';
+      if(cur==='PATCH')return e.m==='PATCH'||e.m==='DELETE';
+      return e.m===cur;
+    });
+    if(!rows.length)return;
+    allRows.push(...rows);
+    html+=`<div class="ep-group"><div class="group-hdr"><span class="group-title">${g.title}</span><div class="group-line"></div><span class="group-count">${rows.length}</span></div>`;
+    rows.forEach(e=>{
+      const badge=e.badge?`<span class="ep-badge ${e.btype||'warn'}">${e.badge}</span>`:'';
+      const dataDot=e.tag==='data'?'<span class="ep-data-dot"></span>':'';
+      html+=`<div class="ep-row">${dataDot}<span class="ep-method ${mc(e.m)}">${e.m}</span><span class="ep-path">${fmtPath(e.p)}${badge}</span><span class="ep-desc">${e.d}</span></div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html||'<div class="empty">No endpoints match this filter</div>';
+  updateStats(allRows);
+}
+document.querySelectorAll('.fb').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');cur=b.dataset.f;render();
+}));
+render();
+</script>
+</body>
+</html>

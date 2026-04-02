@@ -1,0 +1,120 @@
+{
+  "functions": {
+    "api/ai-proxy.js": {
+      "maxDuration": 120
+    },
+    "api/agent.js": {
+      "maxDuration": 60
+    },
+    "api/knowledge-writer.js": {
+      "maxDuration": 60
+    },
+    "api/projects.js": {
+      "maxDuration": 15
+    },
+    "api/work-log.js": {
+      "maxDuration": 15
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/ai-proxy",
+      "dest": "/api/ai-proxy.js"
+    },
+    {
+      "src": "/api/knowledge-writer",
+      "dest": "/api/knowledge-writer.js"
+    },
+    {
+      "src": "/api/projects",
+      "dest": "/api/projects.js"
+    },
+    {
+      "src": "/api/work-log",
+      "dest": "/api/work-log.js"
+    },
+    {
+      "src": "/api/chat",
+      "dest": "/api/chat.js"
+    },
+    {
+      "src": "/api/health",
+      "dest": "/api/health.js"
+    },
+    {
+      "src": "/api/report",
+      "dest": "/api/report.js"
+    },
+    {
+      "src": "/api/reports",
+      "dest": "/api/reports.js"
+    },
+    {
+      "src": "/api/run-report",
+      "dest": "/api/run-report.js"
+    },
+    {
+      "src": "/api/status",
+      "dest": "/api/status.js"
+    },
+    {
+      "src": "/api/overview",
+      "dest": "/api/overview.js"
+    },
+    {
+      "src": "/api/agent",
+      "dest": "/api/agent.js"
+    },
+    {
+      "src": "/api/agent-queue",
+      "dest": "/api/agent-queue.js"
+    },
+    {
+      "src": "/api/agent-review",
+      "dest": "/api/agent-review.js"
+    },
+    {
+      "src": "/api/agent-companies",
+      "dest": "/api/agent-companies.js"
+    },
+    {
+      "src": "/api/agent-company-detail",
+      "dest": "/api/agent-company-detail.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ]
+}

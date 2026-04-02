@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Manager — Application Reference</title>
+<style>
+/* ── Reset & base ─────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#f9f8f4;
+  color:#1a1a18;
+  padding:28px 20px 56px;
+  max-width:980px;
+  margin:0 auto;
+  line-height:1.5;
+}
+a{color:#185FA5;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── Page header ──────────────────────────────────────── */
+.page-header{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(0,0,0,0.10)}
+.page-header h1{font-size:20px;font-weight:600;color:#1a1a18;margin-bottom:3px}
+.page-header p{font-size:12px;color:#888780}
+
+/* ── Dark mode ────────────────────────────────────────── */
+@media(prefers-color-scheme:dark){
+  body{background:#1a1a18;color:#e8e6de}
+  .page-header{border-color:rgba(255,255,255,0.10)}
+  .page-header h1{color:#e8e6de}
+  .st{background:#2c2c2a!important;color:#e8e6de}
+  .sn{color:#e8e6de!important}
+  .sl{color:#73726c!important}
+  .card{border-color:rgba(255,255,255,0.10)!important;background:#1a1a18}
+  .card:hover{border-color:rgba(255,255,255,0.20)!important}
+  .card.on{border-color:rgba(255,255,255,0.38)!important;background:#242422!important}
+  .tabs{border-color:rgba(255,255,255,0.10)!important}
+  .tab{color:#73726c!important}
+  .tab.on{color:#e8e6de!important;border-color:#e8e6de!important}
+  .detail{border-color:rgba(255,255,255,0.10)!important}
+  .dh{background:#242422!important;border-color:rgba(255,255,255,0.10)!important}
+  .dt{color:#e8e6de!important}
+  .dx{color:#73726c!important}
+  .db{background:#1a1a18}
+  .tn{color:#e8e6de!important}
+  .ns{color:#888780!important}
+  .sec{color:#73726c!important}
+  .dl{color:#73726c!important}
+  .pill{background:#2c2c2a!important;border-color:rgba(255,255,255,0.10)!important;color:#9c9a92!important}
+  .pill.new{background:#04342C!important;color:#9FE1CB!important;border-color:#085041!important}
+  .col-row{border-color:rgba(255,255,255,0.08)!important}
+  .cname{color:#e8e6de!important}
+  .ctype{color:#73726c!important}
+  .note{color:#9c9a92!important}
+  .issue-card{border-color:rgba(255,255,255,0.10)!important;background:#1a1a18}
+  .in{color:#e8e6de!important}
+  .id{color:#9c9a92!important}
+  .ifile{color:#73726c!important}
+  pre{background:#242422!important;border-color:rgba(255,255,255,0.10)!important;color:#e8e6de!important}
+  .fb{background:#242422!important;border-color:rgba(255,255,255,0.18)!important;color:#9c9a92!important}
+  .fa{color:#73726c!important}
+  .tg{background:#2c2c2a!important;color:#9c9a92!important}
+  .diff-col{border-color:rgba(255,255,255,0.10)!important;background:#1a1a18}
+  .diff-head{color:#e8e6de!important;border-color:rgba(255,255,255,0.10)!important}
+  .diff-item{color:#9c9a92!important}
+  .flow .fb{background:#242422!important}
+  strong{color:#e8e6de!important}
+}
+
+/* ── Widget CSS (from original export) ───────────────── */
+
+*{box-sizing:border-box;margin:0;padding:0}
+.w{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:2px 0}
+.tabs{display:flex;border-bottom:0.5px solid rgba(0,0,0,0.12);margin-bottom:10px;overflow-x:auto;gap:0}
+.tab{padding:7px 13px;font-size:11px;font-weight:500;color:#5f5e5a;cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;white-space:nowrap;flex-shrink:0}
+.tab.on{color:#1a1a18;border-bottom-color:#1a1a18}
+.pnl{display:none}.pnl.on{display:block}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.card{border:0.5px solid rgba(0,0,0,0.12);border-radius:12px;padding:11px 13px;cursor:pointer;transition:border-color .1s}
+.card:hover{border-color:rgba(0,0,0,0.22)}
+.card.on{border-color:rgba(0,0,0,0.35);background:#f5f4ef}
+.tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px;margin-bottom:5px;display:inline-block}
+.tp{background:#EEEDFE;color:#534AB7}.tb{background:#E6F1FB;color:#185FA5}
+.tt{background:#E1F5EE;color:#0F6E56}.ta{background:#FAEEDA;color:#854F0B}
+.tr{background:#FCEBEB;color:#A32D2D}.tg{background:#f5f4ef;color:#5f5e5a}
+.tn{font-size:12px;font-weight:500;color:#1a1a18;margin-bottom:2px}
+.ns{font-size:11px;color:#888780;line-height:1.45}
+.sec{font-size:10px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 5px}
+.stat-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.st{background:#f5f4ef;border-radius:8px;padding:7px 11px;text-align:center;min-width:56px}
+.sn{font-size:18px;font-weight:500;color:#1a1a18}
+.sl{font-size:10px;color:#888780;margin-top:1px}
+.detail{margin-top:10px;border:0.5px solid rgba(0,0,0,0.12);border-radius:12px;overflow:hidden}
+.dh{padding:9px 13px;background:#f5f4ef;border-bottom:0.5px solid rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:space-between}
+.dt{font-size:12px;font-weight:500;color:#1a1a18}
+.dx{font-size:16px;cursor:pointer;color:#888780;background:none;border:none;line-height:1;padding:0 2px}
+.dx:hover{color:#1a1a18}
+.db{padding:11px 13px}
+.dl{font-size:10px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 4px}
+.dl:first-child{margin-top:0}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:2px}
+.pill{font-size:10px;font-family:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;background:#f5f4ef;border:0.5px solid rgba(0,0,0,0.12);border-radius:4px;padding:2px 5px;color:#5f5e5a}
+.pill.new{background:#E1F5EE;border-color:#9FE1CB;color:#085041}
+.col-row{display:flex;align-items:baseline;gap:5px;padding:2px 0;border-bottom:0.5px solid rgba(0,0,0,0.12);font-size:11px}
+.col-row:last-child{border:none}
+.cname{font-family:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;color:#1a1a18;min-width:160px;flex-shrink:0}
+.ctype{color:#888780;flex:1}
+.badge{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:500;flex-shrink:0}
+.bpk{background:#FAEEDA;color:#854F0B}.bfk{background:#E6F1FB;color:#185FA5}
+.bbug{background:#FCEBEB;color:#A32D2D}.bwarn{background:#FAEEDA;color:#854F0B}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:5px 0}
+.fb{font-size:10px;padding:3px 8px;border-radius:5px;border:0.5px solid rgba(0,0,0,0.22);background:#f5f4ef;color:#5f5e5a}
+.fa{font-size:11px;color:#888780}
+.note{font-size:11px;color:#5f5e5a;line-height:1.6;margin:4px 0}
+.issue-card{border:0.5px solid rgba(0,0,0,0.12);border-left:3px solid;border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.ic{border-left-color:#E24B4A}.iw{border-left-color:#BA7517}.im{border-left-color:#378ADD}
+.isev{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;margin-bottom:4px;display:inline-block}
+.sc{background:#FCEBEB;color:#A32D2D}.sw{background:#FAEEDA;color:#854F0B}.sm{background:#E6F1FB;color:#185FA5}
+.in{font-size:12px;font-weight:500;color:#1a1a18;margin-bottom:3px}
+.id{font-size:11px;color:#5f5e5a;line-height:1.5}
+.ifile{font-size:10px;font-family:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;color:#888780;margin-top:3px}
+.ask{margin-top:7px;font-size:11px;padding:3px 9px;border-radius:8px;border:0.5px solid #85b7eb;background:#e6f1fb;color:#0c447c;cursor:pointer}
+.ask:hover{opacity:.8}
+pre{background:#eeede8;border:0.5px solid rgba(0,0,0,0.12);border-radius:8px;padding:7px 9px;font-size:10.5px;font-family:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;overflow-x:auto;white-space:pre;line-height:1.5;color:#1a1a18;margin:5px 0}
+.diff-row{display:flex;gap:8px;margin-top:6px}
+.diff-col{flex:1;border:0.5px solid rgba(0,0,0,0.12);border-radius:8px;padding:9px 11px}
+.diff-head{font-size:11px;font-weight:500;color:#1a1a18;margin-bottom:6px;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.12)}
+.diff-item{font-size:11px;color:#5f5e5a;padding:2px 0;line-height:1.4}
+
+/* ── Overrides for standalone use ────────────────────── */
+.w{padding:0}
+.stat-row{margin-bottom:14px}
+.st{background:#ffffff;border:0.5px solid rgba(0,0,0,0.12);border-radius:8px}
+.card{background:#ffffff}
+pre{white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="page-header">
+  <h1>Community Manager — Application Reference</h1>
+  <p>Full codebase analysis · 88 PHP files · 16 database tables · 154 columns · CodeIgniter 3 + MariaDB</p>
+</div>
+<div class="w">
+<div class="w">
+<div class="stat-row">
+  <div class="st"><div class="sn">88</div><div class="sl">PHP files</div></div>
+  <div class="st"><div class="sn">16</div><div class="sl">DB tables</div></div>
+  <div class="st"><div class="sn">154</div><div class="sl">Columns</div></div>
+  <div class="st"><div class="sn">3</div><div class="sl">Roles</div></div>
+  <div class="st"><div class="sn">26</div><div class="sl">Platforms</div></div>
+  <div class="st"><div class="sn">6</div><div class="sl">Live OAuth</div></div>
+  <div class="st"><div class="sn">1</div><div class="sl">AI (GPT-4o)</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="st('overview',this)">Overview</button>
+  <button class="tab" onclick="st('modules',this)">4 Modules</button>
+  <button class="tab" onclick="st('database',this)">16 Tables</button>
+  <button class="tab" onclick="st('roles',this)">3 Roles</button>
+  <button class="tab" onclick="st('flows',this)">Data flows</button>
+  <button class="tab" onclick="st('issues',this)">Issues</button>
+  <button class="tab" onclick="st('bq',this)">BigQuery</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="pnl-overview" class="pnl on">
+  <div class="sec">What this application is</div>
+  <div class="g2" style="margin-bottom:8px">
+    <div class="card">
+      <div class="tag tp">Purpose</div>
+      <div class="tn">Social media operations panel</div>
+      <div class="ns">Employees add social accounts, connect them via OAuth, write posts with AI captions, schedule and publish to 26 platforms, and track follower growth — all in one internal tool.</div>
+    </div>
+    <div class="card">
+      <div class="tag tb">Tech stack</div>
+      <div class="tn">CodeIgniter 3 · MariaDB 10.4 · Redis</div>
+      <div class="ns">PHP MVC on cPanel/Apache. Redis caching (partially disabled). Datastream CDC → BigQuery every 15 min. OpenAI GPT-4o-mini for AI captions. 6 live OAuth integrations.</div>
+    </div>
+    <div class="card">
+      <div class="tag tt">Connected platforms</div>
+      <div class="tn">26 platforms, 6 with full OAuth + publish</div>
+      <div class="ns">Full publish support: Twitter/X, Facebook, Instagram, Slack, Discord, Tumblr. Preview-only: YouTube, LinkedIn, Reddit, Medium, Telegram, Pinterest, and 14 more.</div>
+    </div>
+    <div class="card">
+      <div class="tag ta">File structure</div>
+      <div class="tn">3 role folders × 4 modules each</div>
+      <div class="ns">community_manager/ · leader/community/ · junior/ — each role gets its own controllers, models, views. Duplicated code across roles is the main maintenance challenge.</div>
+    </div>
+  </div>
+  <div class="sec">Application architecture</div>
+  <div class="flow">
+    <div class="fb">Browser request</div><div class="fa">→</div>
+    <div class="fb">CI3 Router</div><div class="fa">→</div>
+    <div class="fb">Role check (session)</div><div class="fa">→</div>
+    <div class="fb">Controller</div><div class="fa">→</div>
+    <div class="fb">Model (DB + Redis)</div><div class="fa">→</div>
+    <div class="fb">View (PHP template)</div>
+  </div>
+  <div class="flow">
+    <div class="fb" style="border-color:#534AB7;color:#534AB7">community_manager/ (operator)</div><div class="fa">→</div>
+    <div class="fb" style="border-color:#185FA5;color:#185FA5">leader/community/ (reviewer)</div><div class="fa">→</div>
+    <div class="fb" style="border-color:#0F6E56;color:#0F6E56">junior/ (read-only)</div>
+  </div>
+  <div class="sec">Module map — 4 sections of the application</div>
+  <div class="g4">
+    <div class="card" onclick="st('modules',document.querySelectorAll('.tab')[1]);showMod('social')">
+      <div class="tag tp">social_accounts</div>
+      <div class="tn">Account manager</div>
+      <div class="ns">Add/edit/OAuth-connect platform accounts. DA + spam tracking. Leader approves.</div>
+    </div>
+    <div class="card" onclick="st('modules',document.querySelectorAll('.tab')[1]);showMod('mod')">
+      <div class="tag tb">moderator_groups</div>
+      <div class="tn">Group tracker</div>
+      <div class="ns">Track admin/mod accounts across pages/groups. Follower growth logs. Leader rates.</div>
+    </div>
+    <div class="card" onclick="st('modules',document.querySelectorAll('.tab')[1]);showMod('work')">
+      <div class="tag tt">work_reports</div>
+      <div class="tn">Post + publish</div>
+      <div class="ns">Create cluster posts. AI captions. Preview per platform. Publish to 6 live APIs. Schedule + repeat.</div>
+    </div>
+    <div class="card" onclick="st('modules',document.querySelectorAll('.tab')[1]);showMod('groups')">
+      <div class="tag ta">groups_channels</div>
+      <div class="tn">Channel directory</div>
+      <div class="ns">Simple directory of Telegram/Discord channels/groups. Follower counts. Category tags.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODULES -->
+<div id="pnl-modules" class="pnl">
+  <div class="g2" id="mod-cards">
+    <div class="card" onclick="showMod('social')"><div class="tag tp">social_accounts</div><div class="tn">Social account management</div><div class="ns">OAuth connect, credential storage, DA/spam tracking, leader approval workflow, full audit log</div></div>
+    <div class="card" onclick="showMod('mod')"><div class="tag tb">moderator_groups</div><div class="tn">Moderator account tracking</div><div class="ns">Admin/mod accounts per group/page, follower growth history, leader review, category tagging</div></div>
+    <div class="card" onclick="showMod('work')"><div class="tag tt">work_reports</div><div class="tn">Post creation + publishing</div><div class="ns">Cluster posts, AI captions, per-platform preview, live publish to 6 APIs, scheduling + repeat rules</div></div>
+    <div class="card" onclick="showMod('groups')"><div class="tag ta">groups_channels</div><div class="tn">Groups & channel directory</div><div class="ns">Simple channel/group directory with follower counts, platform tags, notification on new entry</div></div>
+  </div>
+  <div id="mod-detail"></div>
+</div>
+
+<!-- DATABASE -->
+<div id="pnl-database" class="pnl">
+  <div class="sec">16 tables — click any to inspect columns and issues</div>
+  <div id="db-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px"></div>
+  <div id="db-detail"></div>
+</div>
+
+<!-- ROLES -->
+<div id="pnl-roles" class="pnl">
+  <div class="sec">Role access — what each role can see and do</div>
+  <div class="g3">
+    <div class="card">
+      <div class="tag tp">community_manager</div>
+      <div class="tn">Day-to-day operator</div>
+      <div class="ns" style="margin-top:6px">
+        <strong style="color:#1a1a18;font-size:11px">Access gate:</strong> session must have create_type_row_id containing 17<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Sees:</strong> Only their own accounts, posts, and moderator records (WHERE employee_row_id = session)<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Can do:</strong> Add social accounts · Connect OAuth · Create cluster posts · Write/AI-generate captions · Upload images · Publish posts · Update moderator accounts · Track followers<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Cannot:</strong> See other employees' work · Rate posts · Override approvals
+      </div>
+    </div>
+    <div class="card">
+      <div class="tag tb">leader</div>
+      <div class="tn">Team leader / reviewer</div>
+      <div class="ns" style="margin-top:6px">
+        <strong style="color:#1a1a18;font-size:11px">Access gate:</strong> Same role 17, but also checks tbl_employees_team_leaders<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Sees:</strong> All juniors' work via WHERE_IN(juniors_row_ids). Admin flag bypasses this and sees everything in the project.<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Extra functions:</strong> update_account_status() · update_moderator_status() · update_work_status() · work_and_reports_overview() · get_work_status_summary() · get_SS_charts() / get_DA_charts() across all juniors<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Approval flow:</strong> Sets team_leader_status 0→1 (approve), 0→2 (improve), 0→3 (remove). Status 2 triggers action checklist for employee to fix.
+      </div>
+    </div>
+    <div class="card">
+      <div class="tag tt">junior</div>
+      <div class="tn">Performance viewer (read-only)</div>
+      <div class="ns" style="margin-top:6px">
+        <strong style="color:#1a1a18;font-size:11px">Own controller:</strong> Work_n_performance (separate from other modules)<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Function:</strong> View login-by-login activity for a specific junior — counts of social accounts updated, moderator accounts updated, and posts submitted per login session<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Data source:</strong> Cross-references tbl_employees_login_logs with community_manager tables by date range<br><br>
+        <strong style="color:#1a1a18;font-size:11px">Most restricted:</strong> Cannot create or edit anything — purely a performance dashboard
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">How leader-junior relationship is stored and queried</div>
+  <pre>-- The relationship is stored as a comma-separated string:
+SELECT juniors_row_ids FROM tbl_employees_team_leaders
+WHERE employee_row_id = {leader_id}
+-- Returns: "12,45,67,89" (IDs of juniors)
+
+-- Leader queries juniors' work:
+$this->db->where_in('account.employee_row_id', explode(',', $juniors_row_ids));
+
+-- Notification sent up the chain when junior acts:
+WHERE FIND_IN_SET('{junior_employee_row_id}', juniors_row_ids) &lt;&gt; 0
+
+-- Admin bypasses all this — sees entire project:
+if ($this->session->userdata('admin_row_id')) {
+    // no employee_row_id filter applied
+}</pre>
+
+  <div class="sec">Key differences between community_manager and leader models</div>
+  <div class="diff-row">
+    <div class="diff-col">
+      <div class="diff-head">community_manager model does this</div>
+      <div class="diff-item">Filters by own employee_row_id only</div>
+      <div class="diff-item">Uses session('employee_row_id') for all queries</div>
+      <div class="diff-item">No employee JOIN in account list</div>
+      <div class="diff-item">Cannot call update_account_status()</div>
+      <div class="diff-item">Redis cache keys include own employee_row_id</div>
+      <div class="diff-item">Notifications go UP to leader</div>
+    </div>
+    <div class="diff-col">
+      <div class="diff-head">leader model additionally does this</div>
+      <div class="diff-item">Filters by WHERE_IN(juniors_row_ids) or admin-all</div>
+      <div class="diff-item">JOINs tbl_employees to show full_name, profile_image</div>
+      <div class="diff-item">Has update_account_status() — inserts/deletes submitted_actions rows</div>
+      <div class="diff-item">Has work_and_reports_overview() aggregated summary</div>
+      <div class="diff-item">Cache keys include employee_id filter + leader_id</div>
+      <div class="diff-item">Notifications go DOWN to employee, up to admin</div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOWS -->
+<div id="pnl-flows" class="pnl">
+  <div class="sec">Post creation → publish flow</div>
+  <div class="flow"><div class="fb">Employee fills post form</div><div class="fa">→</div><div class="fb">Cluster row inserted</div><div class="fa">→</div><div class="fb">Per-account post rows inserted</div><div class="fa">→</div><div class="fb">Leader reviews + rates</div><div class="fa">→</div><div class="fb">publish_now_with_link()</div><div class="fa">→</div><div class="fb">publish_to_platforms()</div><div class="fa">→</div><div class="fb">Platform API called</div><div class="fa">→</div><div class="fb">link + posted_date_time saved</div></div>
+
+  <div class="sec">OAuth connect flow (Twitter example)</div>
+  <div class="flow"><div class="fb">connect_twitter()</div><div class="fa">→</div><div class="fb">Redirect → twitter.com/oauth2/authorize</div><div class="fa">→</div><div class="fb">callback() receives code</div><div class="fa">→</div><div class="fb">POST /oauth2/token → access_token</div><div class="fa">→</div><div class="fb">GET /2/users/me → user_id, username</div><div class="fa">→</div><div class="fb">Save all to social_accounts row</div></div>
+  <div class="note">Facebook and Instagram are similar but 3-step: get user token → exchange for long-lived token → fetch page access token + page_id/ig_user_id.</div>
+
+  <div class="sec">Twitter token auto-refresh flow</div>
+  <div class="flow"><div class="fb">publish_to_platforms() called</div><div class="fa">→</div><div class="fb">refresh_twitter_token_if_needed(account)</div><div class="fa">→</div><div class="fb">expires_at > now? Return current token</div><div class="fa">→</div><div class="fb">else POST /oauth2/token with refresh_token</div><div class="fa">→</div><div class="fb">Update social_accounts row</div><div class="fa">→</div><div class="fb">Return new access_token to caller</div></div>
+
+  <div class="sec">AI caption generation flow (GPT-4o-mini)</div>
+  <div class="flow"><div class="fb">Employee types caption idea</div><div class="fa">→</div><div class="fb">generate_caption_ai() AJAX POST</div><div class="fa">→</div><div class="fb">Build prompt with guidelines</div><div class="fa">→</div><div class="fb">POST api.openai.com/v1/chat/completions</div><div class="fa">→</div><div class="fb">model: gpt-4o-mini, temp: 0.8</div><div class="fa">→</div><div class="fb">Caption + 3-5 hashtags returned</div><div class="fa">→</div><div class="fb">Injected into form field</div></div>
+
+  <div class="sec">Follower growth tracking flow</div>
+  <div class="flow"><div class="fb">Employee updates no_of_followers</div><div class="fa">→</div><div class="fb">growth = new_followers − current_in_DB</div><div class="fa">→</div><div class="fb">moderator_accounts.growth_followers updated</div><div class="fa">→</div><div class="fb">New row inserted in moderator_followers_logs</div><div class="fa">→</div><div class="fb">History available for charts + BigQuery</div></div>
+
+  <div class="sec">Leader approval flow</div>
+  <div class="flow"><div class="fb">Leader clicks Approve / Improve / Remove</div><div class="fa">→</div><div class="fb">update_account_status() / update_work_status()</div><div class="fa">→</div><div class="fb">If status=2 (improve): insert submitted_actions rows</div><div class="fa">→</div><div class="fb">team_leader_status updated</div><div class="fa">→</div><div class="fb">notification() sent to employee</div><div class="fa">→</div><div class="fb">admin_notification() sent to admin</div><div class="fa">→</div><div class="fb">Redis cache cleared</div></div>
+
+  <div class="sec">MySQL → BigQuery sync flow (Datastream CDC)</div>
+  <div class="flow"><div class="fb">Any INSERT/UPDATE/DELETE on MySQL</div><div class="fa">→</div><div class="fb">Datastream reads binlog</div><div class="fa">→</div><div class="fb">Change replicated to BigQuery (15 min lag)</div><div class="fa">→</div><div class="fb">raw_layer dataset updated</div><div class="fa">→</div><div class="fb">staging SQL views refresh</div><div class="fa">→</div><div class="fb">Looker Studio dashboards live</div></div>
+
+  <div class="sec">Notification chain</div>
+  <pre>// notification IDs used across community_manager:
+26  = new social account added       (employee → leaders)
+27  = new moderator account added    (employee → leaders)
+28  = new group/channel added        (employee → leaders)
+71  = account status updated         (leader → employee)
+245 = status updated by admin        (admin → employee)
+246 = social account action fixed    (employee → leader)
+247 = social account updated         (employee → leader)
+248 = moderator action fixed         (employee → leader)
+249 = moderator account updated      (employee → leader)
+250 = work status fixed              (employee → leader)</pre>
+</div>
+
+<!-- ISSUES -->
+<div id="pnl-issues" class="pnl">
+  <div class="sec">Critical — actively broken or security risk right now</div>
+
+  <div class="issue-card ic">
+    <div class="isev sc">Critical — Live bug</div>
+    <div class="in">change_moderator_status() always crashes — echo + exit in production</div>
+    <div class="id">Line 82 of Moderator_groupsM.php has a debug statement that was never removed. Every call prints raw SQL and terminates. The DB update runs, but Redis is never cleared, no notification is sent, no redirect happens. Moderator status updates are completely broken.</div>
+    <div class="ifile">Moderator_groupsM.php:82 — echo "SQL QUERY:" . $this->db->last_query(); exit;</div>
+    <button class="ask" onclick="sendPrompt('Show me the exact fix for the echo exit debug bug on line 82 of Moderator_groupsM change_moderator_status')">Get exact fix ↗</button>
+  </div>
+
+  <div class="issue-card ic">
+    <div class="isev sc">Critical — Security</div>
+    <div class="in">4 sets of live API credentials hardcoded in PHP files</div>
+    <div class="id">Twitter access token, bearer, API key + secret are in comments in Social_accountsM.php lines 3–11. Tumblr consumer_key and consumer_secret are hardcoded class properties in Work_reportsM.php. Twitter OAuth client_id is hardcoded in refresh_twitter_token_if_needed(). All 4 must be revoked immediately and moved to .env.</div>
+    <div class="ifile">Social_accountsM.php:3-11 · Work_reportsM.php (private $consumer_key) · Work_reportsM.php (client_id hardcoded)</div>
+    <button class="ask" onclick="sendPrompt('List every hardcoded credential in the community panel code and give me the step by step to revoke and move each one to environment variables')">Get fix ↗</button>
+  </div>
+
+  <div class="issue-card ic">
+    <div class="isev sc">Critical — Security</div>
+    <div class="in">SQL injection in all 3 search filter_value() functions</div>
+    <div class="id">Social_accountsM, Moderator_groupsM (leader), and Work_reportsM all build LIKE queries by concatenating raw $_GET['search'] with NULL, FALSE — which explicitly disables CodeIgniter's query builder escaping. An attacker can inject arbitrary SQL through the search box.</div>
+    <div class="ifile">Social_accountsM.php · leader/Social_accountsM.php · Work_reportsM.php — filter_value()</div>
+    <button class="ask" onclick="sendPrompt('Fix all SQL injection vulnerabilities in filter_value() across all community manager model files')">Get fix ↗</button>
+  </div>
+
+  <div class="issue-card ic">
+    <div class="isev sc">Critical — Security</div>
+    <div class="in">Passwords hashed with MD5 — crackable in seconds</div>
+    <div class="id">update_account_details() hashes social account passwords with md5(). MD5 is a checksum, not a password hash — free online tools crack it instantly. Also, get_accounts_list() in the leader model SELECTs account.password and sends it to the view unnecessarily.</div>
+    <div class="ifile">Social_accountsM.php:183 · leader/Social_accountsM.php get_accounts_list() SELECT</div>
+    <button class="ask" onclick="sendPrompt('Write the full migration to convert MD5 passwords to bcrypt in tbl_community_manager_social_accounts including the PHP model change')">Get fix ↗</button>
+  </div>
+
+  <div class="issue-card ic">
+    <div class="isev sc">Critical — Bug</div>
+    <div class="in">publish_twitter() uses Bearer token — posting always returns 403 Forbidden</div>
+    <div class="id">publish_twitter() sends "Authorization: Bearer {access_token}" but Bearer tokens are app-only and read-only. Posting tweets requires OAuth 1.0a user context with the user's access_token + secret. The oauth_sign() function to do this correctly already exists in the codebase but is not being used here.</div>
+    <div class="ifile">Work_reportsM.php — publish_twitter()</div>
+    <button class="ask" onclick="sendPrompt('Fix publish_twitter in Work_reportsM to use OAuth 1.0a user context using the existing oauth_sign function')">Get fix ↗</button>
+  </div>
+
+  <div class="sec">High — fix before next release</div>
+
+  <div class="issue-card iw">
+    <div class="isev sw">High — Performance</div>
+    <div class="in">Triple N+1 query in get_posts_list() — up to 61 queries per page load</div>
+    <div class="id">For every cluster post in the paginated list, 2 separate DB queries fire: one for posts_details, one for actions_list. 20 results = 61 queries. Same pattern in the leader Work_reportsM. Fix: collect all cluster IDs, batch load with WHERE IN, group in PHP.</div>
+    <div class="ifile">Work_reportsM.php · leader/Work_reportsM.php — get_posts_list()</div>
+    <button class="ask" onclick="sendPrompt('Refactor get_posts_list in Work_reportsM to eliminate N+1 queries using batch loading with WHERE IN')">Get fix ↗</button>
+  </div>
+
+  <div class="issue-card iw">
+    <div class="isev sw">High — Performance</div>
+    <div class="in">save_self_post_details() fires 2 DB queries inside foreach per account</div>
+    <div class="id">For each account in a cluster post, a SELECT fetches platform_row_id and another SELECT checks if a post row already exists. With 10 accounts this is 20 extra queries per save. Pre-load all accounts and existing posts before the loop.</div>
+    <div class="ifile">Work_reportsM.php — save_self_post_details()</div>
+  </div>
+
+  <div class="issue-card iw">
+    <div class="isev sw">High — Bug</div>
+    <div class="in">change_work_status() / change_account_status() update regardless of row existence</div>
+    <div class="id">Both functions fetch check_query to verify the row exists, then run UPDATE unconditionally without checking num_rows(). A CI DB result object is never empty — it is always truthy. The condition always passes, so updates fire even when no matching row exists.</div>
+    <div class="ifile">Work_reportsM.php · Social_accountsM.php — check_query always truthy</div>
+    <button class="ask" onclick="sendPrompt('Fix change_work_status and change_account_status to correctly use num_rows() before running the UPDATE')">Get fix ↗</button>
+  </div>
+
+  <div class="issue-card iw">
+    <div class="isev sw">High — Data</div>
+    <div class="in">groups_or_channels.no_of_followers stored as varchar(30)</div>
+    <div class="id">Cannot sort numerically, cannot do math on it, cannot range-filter it. BigQuery will replicate it as STRING — follower growth analytics on this table will be broken. Needs ALTER to decimal(22,0) with data migration.</div>
+    <div class="ifile">tbl_community_manager_groups_or_channels — no_of_followers varchar(30)</div>
+    <button class="ask" onclick="sendPrompt('Write the safe SQL migration to change no_of_followers from varchar to decimal in tbl_community_manager_groups_or_channels')">Get fix ↗</button>
+  </div>
+
+  <div class="sec">Medium — improve when possible</div>
+
+  <div class="issue-card im">
+    <div class="isev sm">Medium — Design</div>
+    <div class="in">10 scheduling columns redundant between self_profile_posts and repeat_details</div>
+    <div class="id">repeat_enable, daily_times, weekly_days, weekly_times, monthly_dates, monthly_times, daily_start_date, daily_end_date, holiday_event, holiday_time exist in self_profile_posts but belong exclusively in repeat_details. Migration SQL was already generated — run Steps 0–6.</div>
+    <div class="ifile">tbl_community_manager_self_profile_posts (34 cols → should be 24)</div>
+    <button class="ask" onclick="sendPrompt('Give me the complete step by step SQL migration to move scheduling columns from self_profile_posts into repeat_details')">Get migration SQL ↗</button>
+  </div>
+
+  <div class="issue-card im">
+    <div class="isev sm">Medium — Performance</div>
+    <div class="in">Redis caching computed but not stored — wasted CPU on every request</div>
+    <div class="id">In both community_manager and leader models, cache keys are built on every request (including md5() calls) but the redis_key_exists / redis_set calls are commented out. Either re-enable caching with a TTL or remove the dead key computation entirely.</div>
+    <div class="ifile">Social_accountsM.php · Moderator_groupsM.php · Work_reportsM.php — most functions</div>
+  </div>
+
+  <div class="issue-card im">
+    <div class="isev sm">Medium — Correctness</div>
+    <div class="in">STR_TO_DATE(CONCAT()) in event_type_value() prevents index use</div>
+    <div class="id">The overdue post filter wraps publish_date + publish_time in STR_TO_DATE(CONCAT()) in the WHERE clause. MySQL cannot use any index on this computed expression — every filter does a full table scan. Add a stored generated column publish_datetime with an index.</div>
+    <div class="ifile">Work_reportsM.php — event_type_value() case 4</div>
+    <button class="ask" onclick="sendPrompt('Write the ALTER TABLE to add a stored generated column for publish_datetime in tbl_community_manager_self_profile_posts_cluster and the updated query')">Get fix ↗</button>
+  </div>
+</div>
+
+<!-- BIGQUERY -->
+<div id="pnl-bq" class="pnl">
+  <div class="sec">What is already in BigQuery (Datastream CDC running)</div>
+  <div class="g2">
+    <div class="card" style="border-color:#97c459">
+      <div class="tag tt">Already synced — every 15 min</div>
+      <div class="tn">All 16 community_manager tables</div>
+      <div class="ns">Every row from every table is live in BigQuery via Datastream. Follower growth logs, post clusters, social accounts — all queryable right now without any extra code.</div>
+    </div>
+    <div class="card" style="border-color:#ef9f27">
+      <div class="tag ta">Not yet built</div>
+      <div class="tn">Staging views + Looker dashboards</div>
+      <div class="ns">Raw tables are there but no analytics SQL views exist. No Looker Studio connection. Platform API data (real impressions, reach) is not yet piped in.</div>
+    </div>
+  </div>
+
+  <div class="sec">Tables most valuable for BigQuery analytics</div>
+  <div class="g2">
+    <div class="card">
+      <div class="tag tp">Follower growth — ready now</div>
+      <div class="tn">tbl_community_manager_moderator_followers_logs</div>
+      <div class="ns">Append-only. Every follower update writes a new row with moderator_row_id, followers, growth_followers, updated_on. This is your best analytics table — zero transformation needed.</div>
+      <pre style="margin-top:6px">SELECT
+  moderator_row_id,
+  DATE(updated_on) AS day,
+  SUM(growth_followers) AS daily_growth,
+  MAX(followers) AS peak_followers
+FROM raw_layer.tbl_community_manager_moderator_followers_logs
+GROUP BY 1, 2
+ORDER BY 2 DESC</pre>
+    </div>
+    <div class="card">
+      <div class="tag tb">Post performance — ready now</div>
+      <div class="tn">tbl_community_manager_self_profile_posts_cluster</div>
+      <div class="ns">team_leader_status (0-3), cluster_status (1-6), publish_date, repeat_type all available. Join to self_profile_posts for per-platform breakdown and work_rating.</div>
+      <pre style="margin-top:6px">SELECT
+  cluster_status,
+  team_leader_status,
+  COUNT(*) AS total,
+  AVG(c.team_leader_status) AS avg_status
+FROM raw_layer.tbl_community_manager_self_profile_posts_cluster c
+GROUP BY 1, 2</pre>
+    </div>
+    <div class="card">
+      <div class="tag tt">Account health — fix varchar first</div>
+      <div class="tn">tbl_community_manager_social_accounts</div>
+      <div class="ns">spam_scrore (typo col name), domain_authority, team_leader_status all available. Note: spam_scrore typo in MySQL is replicated as-is to BigQuery — queries must use the typo column name.</div>
+      <pre style="margin-top:6px">SELECT
+  platform_row_id,
+  AVG(spam_scrore) AS avg_spam,
+  AVG(domain_authority) AS avg_da,
+  COUNT(*) AS accounts
+FROM raw_layer.tbl_community_manager_social_accounts
+GROUP BY 1</pre>
+    </div>
+    <div class="card">
+      <div class="tag ta">Watch out — data quality issues</div>
+      <div class="tn">Tables with BigQuery impact bugs</div>
+      <div class="ns">groups_or_channels.no_of_followers is VARCHAR — will arrive as STRING in BigQuery, breaking numeric queries. Fix the MySQL column first. Also: expires_at in social_accounts is Unix integer — convert with TIMESTAMP_SECONDS() in BigQuery.</div>
+      <pre style="margin-top:6px">-- BigQuery: convert Unix expires_at
+SELECT
+  TIMESTAMP_SECONDS(expires_at) AS token_expires,
+  CAST(no_of_followers AS INT64) AS followers
+FROM raw_layer.tbl_community_manager_groups_or_channels</pre>
+    </div>
+  </div>
+
+  <div class="sec">Recommended BigQuery dataset structure</div>
+  <div class="flow"><div class="fb">raw_layer (Datastream output — never edit)</div><div class="fa">→</div><div class="fb">staging_layer (cleaned + joined SQL views)</div><div class="fa">→</div><div class="fb">analytics_layer (report-ready views)</div><div class="fa">→</div><div class="fb">Looker Studio (dashboards)</div></div>
+  <button class="ask" onclick="sendPrompt('Write all the BigQuery staging layer SQL views for the community manager tables including follower growth, post performance, and account health')">Build staging SQL views ↗</button>
+</div>
+</div>
+
+<script>
+const MODS={
+  social:{name:'Social accounts module',tag:'tp',
+    cm_fns:['index()','change_account_status()','connect_twitter($id)','callback()','connect_facebook($id)','facebook_callback()','connect_instagram($id)','instagram_callback()','connect_discord($id)','discord_callback()','connect_slack($id)','slack_callback()','save_slack_channel()','connect_tumblr($id)','tumblr_callback()','connect_steemit($id)','fetch_and_store_user_posts_twitter($u)','fetchUserMetrics($id)','fetch_medium_page_data()','individual_details()','individual_details_modern()'],
+    cm_model:['get_platforms_list()','accounts_actions_list($id)','get_status_info_content_list()','change_account_status()','update_account_details($id)','filter_value()','get_accounts_list($l,$o)','get_accounts_list_counts_overview()','get_individual_account_detail($id)','get_SS_charts()','get_DA_charts()','get_platform_by_id($id)','save_account_logs($id,$emp,$old,$new)','get_account_history($id)','update_twitter_account($id,$data)','update_facebook_account($id,$data)','update_instagram_account($id,$data)','update_social_account($id,$data)'],
+    leader_extras:['update_account_status() — leader approval action','get_accounts_list() adds employee JOIN','get_individual_account_detail() adds full_name/profile_image','filter_value() adds employee_id filter','Supports admin_row_id bypass for full project view'],
+    tables:['tbl_community_manager_social_accounts','tbl_community_manager_platforms','tbl_community_manager_social_accounts_submitted_actions','tbl_community_manager_social_account_logs'],
+    note:'OAuth2 flows built for: Twitter/X (PKCE), Facebook, Instagram (via Facebook pages), Discord, Slack (bot token + channel), Tumblr (OAuth 1.0a), Steemit. Token storage: access_token, access_secret, refresh_token, expires_at, page_id, user_id all in social_accounts row. Approval: team_leader_status 0=pending, 1=approved, 2=needs_improvement (triggers action checklist), 3=remove.'
+  },
+  mod:{name:'Moderator groups module',tag:'tb',
+    cm_fns:['index()','change_moderator_status() — BROKEN','check_account_link($link)','get_accounts_list() AJAX','individual_details()'],
+    cm_model:['get_categories_list()','get_all_moderator_actions_list()','moderator_actions_list($id)','change_moderator_status() — BROKEN','get_social_accounts_list($platform_id)','get_platforms_list()','update_moderator_account_details($id)','filter_value()','get_accounts_list($l,$o)','get_accounts_list_counts_overview()','get_individual_account_detail($id)','get_follower_charts()','get_account_profile_link($id)','save_moderator_account_logs($id,$emp,$old,$new)','get_moderator_account_history($id)'],
+    leader_extras:['update_moderator_status() — sets approval status','No change_moderator_status() (employee-only)','Sees all juniors moderator accounts','filter by any junior via employee_id'],
+    tables:['tbl_community_manager_moderator_accounts','tbl_community_manager_moderator_accounts_category','tbl_community_manager_moderator_accounts_submitted_actions','tbl_community_manager_moderator_followers_logs'],
+    note:'Each moderator account links to: a social_account (via account_row_id), a platform, a business category. Growth tracking: every follower update auto-calculates delta and appends a row to moderator_followers_logs. account_type field identifies Admin vs Moderator role on that group/page. CRITICAL: change_moderator_status() has echo+exit debug code — feature is broken in production.'
+  },
+  work:{name:'Work reports module',tag:'tt',
+    cm_fns:['list()','change_work_status()','get_accounts_list() AJAX','individual_details()','get_account_tabs_with_logo()','load_platform_preview()','generate_caption_ai()','publish_now_with_link()','upload_temp_image()','publish_to_platforms() private'],
+    cm_model:['get_all_accounts_actions_list()','accounts_actions_list($id)','change_work_status()','get_social_accounts_list($platform_id)','get_platforms_list()','get_account_groups_list($id)','save_self_post_details($images)','filter_value()','event_type_value($type,$now)','get_posts_list($l,$o,$type)','get_posts_list_counts($type)','get_posts_list_counts_overview($type)','get_individual_post_detail($id)','get_accounts_data_based_on_ids($id)','soft_delete_post()','get_platform_by_id($id)','publish_now($id)','publish_now_link()','publish_twitter($msg,$token)','refresh_twitter_token_if_needed($account)','publish_facebook($page,$msg,$img,$token)','upload_fb_image()','publish_fb_image_post()','publish_instagram($ig,$msg,$img,$token)','create_ig_container()','publish_ig_media()','publish_discord($url,$msg,$img)','publish_slack($ch,$msg,$img,$token)','oauth_sign()','build_oauth_header()','get_tumblr_blog_hostname()','publish_tumblr_post()'],
+    leader_extras:['update_work_status() — sets post approval','work_and_reports_overview() — aggregated summary','get_work_status_summary($emp,$proj,$date) — detailed breakdown','No publish functions (leader approves, employee publishes)','Sees all juniors cluster posts and individual posts'],
+    tables:['tbl_community_manager_self_profile_posts_cluster','tbl_community_manager_self_profile_posts','tbl_community_manager_self_profile_posts_actions','tbl_community_manager_self_profile_posts_submitted_actions','tbl_community_manager_self_profile_posts_scheduled','tbl_community_manager_self_profile_posts_repeat_details'],
+    note:'Cluster = parent (title, schedule, repeat_type). Self_profile_posts = one row per account per platform per cluster. event_type values: 1=pending/scheduled, 2=draft(cluster_status=4), 3=live(1), 4=overdue(5+past date), 5=on_process(2), 6=rejected(3). repeat_type: 1=daily, 2=weekly, 3=monthly, 4=indian_holidays, 5=international_holidays. 26 platform previews rendered via load_platform_preview() AJAX.'
+  },
+  groups:{name:'Groups & channels module',tag:'ta',
+    cm_fns:['index()','individual_details()'],
+    cm_model:['get_categories_list()','get_channel_types_list()','get_platforms_list()','save_channel_details()','get_channels_list($l,$o)','get_channels_list_counts()','get_individual_account_detail($id)','update_channel_details($id)'],
+    leader_extras:['No extra leader-specific functions','Leader sees all juniors channels via project scoping','No approval flow — channels are informational only'],
+    tables:['tbl_community_manager_groups_or_channels','tbl_community_manager_channel_types'],
+    note:'Oldest module (2022). Simple directory of Telegram groups, Discord channels, Facebook groups etc. no_of_followers stored as varchar(30) — BUG, breaks sorting and BigQuery numerics. Category pulled from tbl_employees_leads_generation_category (shared table). Notification logic embedded inside the model save function — should be in controller. 85 lines of notification + rate-limit code inside save_channel_details().'
+  }
+};
+
+const TABLES={
+  'tbl_community_manager_platforms':{g:'tg',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'platform_name',t:'varchar(50)'},{n:'platform_image',t:'varchar(50)'},{n:'document_link',t:'text'}],note:'Master lookup — 26 platforms. document_link = tutorial/help URL for that platform. No FK references back to this (platform_row_id in other tables is an int FK but not formally declared).'},
+  'tbl_community_manager_channel_types':{g:'tg',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'name',t:'varchar(60)'}],note:'Tiny lookup: Group vs Channel type identifiers. Used only by groups_or_channels module.'},
+  'tbl_community_manager_social_accounts':{g:'tp',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'project_access_type_row_id',t:'int(11)',k:'FK'},{n:'login_method',t:'tinyint(2)'},{n:'platform_row_id',t:'int(11)',k:'FK'},{n:'profile_link',t:'text'},{n:'login_id',t:'varchar(60)'},{n:'password',t:'varchar(50)',bug:'MD5 hashed — not bcrypt'},{n:'recovery_contact_number',t:'varchar(30)'},{n:'recovery_email_id',t:'varchar(60)'},{n:'domain_authority',t:'decimal(22,5)'},{n:'spam_scrore',t:'decimal(22,5)',bug:'typo → should be spam_score'},{n:'no_of_followers',t:'decimal(22,0)'},{n:'team_leader_status',t:'tinyint(1)'},{n:'date_n_time',t:'datetime'},{n:'access_token',t:'varchar(255)'},{n:'access_secret',t:'varchar(255)'},{n:'page_id',t:'varchar(50)'},{n:'user_id',t:'int(20)'},{n:'username',t:'varchar(255)'},{n:'refresh_token',t:'varchar(255)'},{n:'expires_at',t:'int(10)',bug:'Unix int → should be datetime'},{n:'updated_at',t:'timestamp'}],note:'Core accounts table. team_leader_status: 0=pending, 1=approved, 2=needs_improvement, 3=remove. All OAuth tokens stored here. expires_at is Unix timestamp — query in BigQuery with TIMESTAMP_SECONDS(). No indexes on platform_row_id.'},
+  'tbl_community_manager_social_accounts_submitted_actions':{g:'tp',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'account_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'action_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'employee_status',t:'tinyint(1)'}],note:'Tracks per-account improvement actions. employee_status: 0=pending, 1=fixed. No created_at timestamp — impossible to audit when actions were completed.'},
+  'tbl_community_manager_social_account_logs':{g:'tp',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'account_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'field_name',t:'varchar(100)'},{n:'old_value',t:'text'},{n:'new_value',t:'text'},{n:'created_at',t:'datetime'},{n:'ip_address',t:'varchar(50)'},{n:'user_agent',t:'text'}],note:'Full audit log — every field change on every social account. Good implementation: captures old/new values, IP address, user agent. No index on account_row_id slows history lookups.'},
+  'tbl_community_manager_moderator_accounts':{g:'tb',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'project_access_type_row_id',t:'int(11)',k:'FK'},{n:'category_row_id',t:'int(11)',k:'FK'},{n:'account_type',t:'int(4)'},{n:'platform_row_id',t:'int(11)',k:'FK'},{n:'account_row_id',t:'int(11)',k:'FK'},{n:'group_channel_title',t:'varchar(255)'},{n:'group_channel_link',t:'text'},{n:'platform_profile_image',t:'text'},{n:'no_of_followers',t:'decimal(22,0)'},{n:'growth_followers',t:'decimal(22,0)'},{n:'hash_tags',t:'varchar(255)'},{n:'team_leader_status',t:'tinyint(1)'},{n:'date_n_time',t:'datetime'}],note:'Links a social_account (account_row_id FK) to a group/page it manages. account_type distinguishes Admin vs Moderator role. growth_followers = delta from last update (not cumulative). No index on account_row_id.'},
+  'tbl_community_manager_moderator_accounts_category':{g:'tb',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'category_name',t:'varchar(50)'}],note:'Simple lookup for moderator categories (e.g. Crypto, Finance, News). Note: groups_or_channels uses tbl_employees_leads_generation_category instead — different category table.'},
+  'tbl_community_manager_moderator_accounts_submitted_actions':{g:'tb',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'moderator_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'action_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'employee_status',t:'tinyint(1)'}],note:'Same pattern as social_accounts_submitted_actions. change_moderator_status() which manages this table is BROKEN in production (echo+exit on line 82).'},
+  'tbl_community_manager_moderator_followers_logs':{g:'tb',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'moderator_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'followers',t:'decimal(22,0)'},{n:'growth_followers',t:'decimal(22,0)'},{n:'updated_on',t:'datetime'}],note:'Append-only growth history. New row on every follower count update. Best table for BigQuery analytics — ready to query right now with no transformation.'},
+  'tbl_community_manager_groups_or_channels':{g:'ta',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'project_access_type_row_id',t:'int(11)',k:'FK'},{n:'category_row_id',t:'int(11)',k:'FK'},{n:'channel_row_id',t:'int(11)',k:'FK'},{n:'platform_row_id',t:'int(11)',k:'FK'},{n:'group_channel_link',t:'text'},{n:'no_of_followers',t:'varchar(30)',bug:'should be decimal — breaks sorting + BigQuery'},{n:'date_n_time',t:'datetime'}],note:'Oldest table (2022). no_of_followers is varchar — cannot sort, cannot do math, will arrive as STRING in BigQuery breaking all follower analytics. Needs ALTER TABLE + migration.'},
+  'tbl_community_manager_self_profile_posts_cluster':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'project_access_type_row_id',t:'tinyint(2)',k:'FK'},{n:'title',t:'varchar(255)'},{n:'cluster_status',t:'tinyint(2)'},{n:'publish_date',t:'date'},{n:'publish_time',t:'time'},{n:'repeat_enable',t:'tinyint(2)'},{n:'repeat_type',t:'tinyint(2)'},{n:'daily_repeat_date_from',t:'date'},{n:'daily_repeat_date_to',t:'date'},{n:'daily_time',t:'text'},{n:'weekly_days',t:'text'},{n:'weekly_time',t:'text'},{n:'monthly_dates',t:'text'},{n:'monthly_time',t:'text'},{n:'indian_holiday',t:'int(11)'},{n:'indian_holiday_time',t:'time'},{n:'international_holiday',t:'int(11)'},{n:'international_holiday_time',t:'time'},{n:'comments',t:'text'},{n:'team_leader_status',t:'tinyint(2)'},{n:'date_n_time',t:'datetime'}],note:'Parent of every post. cluster_status: 1=live, 2=on_process, 3=rejected, 4=draft, 5=scheduled. repeat_type: 1=daily, 2=weekly, 3=monthly, 4=indian_holidays, 5=international_holidays. No index on employee_row_id or publish_date.'},
+  'tbl_community_manager_self_profile_posts':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'cluster_post_id',t:'int(11)',k:'FK'},{n:'employee_row_id',t:'int(11)',k:'FK'},{n:'project_access_type_row_id',t:'int(11)',k:'FK'},{n:'platform_row_id',t:'varchar(255)',bug:'should be int — legacy comma-separated'},{n:'account_row_id',t:'varchar(255)',bug:'should be int — legacy comma-separated'},{n:'moderator_group_row_id',t:'int(11)',k:'FK'},{n:'link',t:'text'},{n:'comments',t:'text'},{n:'traffic_driven',t:'decimal(22,0)'},{n:'title',t:'varchar(255)'},{n:'profile_post_status',t:'int(11)'},{n:'post_caption',t:'text'},{n:'generated_hashtags',t:'text'},{n:'publish_date',t:'date'},{n:'publish_time',t:'time'},{n:'post_published_status',t:'int(11)'},{n:'work_rating',t:'decimal(5,2)'},{n:'work_status',t:'int(2)'},{n:'work_feedback',t:'text'},{n:'date_n_time',t:'datetime'},{n:'posted_date_time',t:'datetime'},{n:'post_deleted_date_n_time',t:'datetime'},{n:'profile_post_image',t:'varchar(255)'},{n:'repeat_enable',t:'tinyint(1)',warn:'redundant'},{n:'daily_times',t:'text',warn:'redundant'},{n:'weekly_days',t:'text',warn:'redundant'},{n:'weekly_times',t:'text',warn:'redundant'},{n:'monthly_dates',t:'text',warn:'redundant'},{n:'monthly_times',t:'text',warn:'redundant'},{n:'daily_start_date',t:'date',warn:'redundant'},{n:'daily_end_date',t:'date',warn:'redundant'},{n:'holiday_event',t:'text',warn:'redundant'},{n:'holiday_time',t:'text',warn:'redundant'}],note:'One row per platform+account per cluster. platform_row_id and account_row_id are varchar(255) — originally comma-separated IDs, now used as single int values. 10 scheduling columns are redundant with repeat_details table. No index on cluster_post_id.'},
+  'tbl_community_manager_self_profile_posts_actions':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'action_name',t:'varchar(255)'},{n:'info_content',t:'text'}],note:'Lookup table of post improvement actions that a leader can assign when marking a post as "needs improvement". Employee marks each action complete via submitted_actions.'},
+  'tbl_community_manager_self_profile_posts_submitted_actions':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'post_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'action_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'employee_status',t:'tinyint(1)'}],note:'Same pattern as social + moderator submitted_actions. No timestamp, no created_by. No indexes on either FK column.'},
+  'tbl_community_manager_self_profile_posts_scheduled':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'profile_post_row_id',t:'int(11)',k:'FK',bug:'no index'},{n:'scheduled_date_n_time',t:'datetime'},{n:'date_n_time',t:'datetime'}],note:'Two datetimes: scheduled_date_n_time = when to publish, date_n_time = when this schedule row was created. No index on profile_post_row_id.'},
+  'tbl_community_manager_self_profile_posts_repeat_details':{g:'tt',cols:[{n:'id',t:'int(11)',k:'PK'},{n:'cluster_post_id',t:'int(11)',k:'FK',bug:'no index'},{n:'created_at',t:'datetime'},{n:'updated_at',t:'datetime'},{n:'daily_times',t:'text'},{n:'weekly_days',t:'text'},{n:'weekly_times',t:'text'},{n:'monthly_dates',t:'text'},{n:'monthly_times',t:'text'}],note:'Intended home for repeat scheduling data but INCOMPLETE — missing 5 columns that still live in self_profile_posts: repeat_enable, daily_start_date, daily_end_date, holiday_event, holiday_time. Migration SQL has been generated to fix this.'}
+};
+
+function showMod(key){
+  const m=MODS[key];
+  document.querySelectorAll('#mod-cards .card').forEach(c=>c.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+  document.getElementById('mod-detail').innerHTML=`
+  <div class="detail">
+    <div class="dh"><span class="dt">${m.name}</span><button class="dx" onclick="document.getElementById('mod-detail').innerHTML=''">×</button></div>
+    <div class="db">
+      <div class="dl">community_manager controller functions (${m.cm_fns.length})</div>
+      <div class="pills">${m.cm_fns.map(f=>`<span class="pill${f.includes('BROKEN')?'" style="background:#FCEBEB;color:#A32D2D':''}">${f}</span>`).join('')}</div>
+      <div class="dl">community_manager model functions (${m.cm_model.length})</div>
+      <div class="pills">${m.cm_model.map(f=>`<span class="pill">${f}</span>`).join('')}</div>
+      <div class="dl">Leader role differences</div>
+      <div class="pills">${m.leader_extras.map(f=>`<span class="pill new">${f}</span>`).join('')}</div>
+      <div class="dl">Database tables</div>
+      <div class="pills">${m.tables.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+      <div class="dl">Notes</div>
+      <div class="note">${m.note}</div>
+    </div>
+  </div>`;
+}
+
+function renderDb(){
+  const keys=Object.keys(TABLES);
+  document.getElementById('db-grid').innerHTML=keys.map(k=>{
+    const t=TABLES[k];
+    const bugs=t.cols.filter(c=>c.bug).length;
+    const warns=t.cols.filter(c=>c.warn).length;
+    const short=k.replace('tbl_community_manager_','').replace(/_/g,' ');
+    return`<div class="card" onclick="showDb('${k}')">
+      <div class="tn">${short}</div>
+      <div class="ns">${t.cols.length} columns${bugs?` · <span style="color:#a32d2d">${bugs} bug${bugs>1?'s':''}</span>`:''}${warns?` · <span style="color:#633806">${warns} redundant</span>`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+function showDb(key){
+  const t=TABLES[key];
+  document.querySelectorAll('#db-grid .card').forEach(c=>c.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+  const rows=t.cols.map(c=>{
+    const badges=[];
+    if(c.k==='PK') badges.push('<span class="badge bpk">PK</span>');
+    if(c.k==='FK') badges.push('<span class="badge bfk">FK</span>');
+    if(c.bug) badges.push(`<span class="badge bbug" title="${c.bug}">bug</span>`);
+    if(c.warn) badges.push('<span class="badge bwarn">redundant</span>');
+    return`<div class="col-row"><span class="cname">${c.n}</span><span class="ctype">${c.t||''}</span>${badges.join('')}</div>`;
+  }).join('');
+  document.getElementById('db-detail').innerHTML=`
+  <div class="detail">
+    <div class="dh"><span class="dt" style="font-family:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;font-size:11px">${key}</span><button class="dx" onclick="document.getElementById('db-detail').innerHTML=''">×</button></div>
+    <div class="db"><div class="note" style="margin-bottom:8px">${t.note}</div>${rows}</div>
+  </div>`;
+}
+
+function st(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pnl-'+name).classList.add('on');
+}
+
+renderDb();
+</script>
+</div>
+<script>
+function sendPrompt(text){
+  navigator.clipboard.writeText(text).then(function(){
+    var btn=event.target;
+    var orig=btn.textContent;
+    btn.textContent='Copied to clipboard!';
+    setTimeout(function(){btn.textContent=orig},1800);
+  }).catch(function(){
+    window.prompt('Copy this prompt:',text);
+  });
+}
+</script>
+</body>
+</html>

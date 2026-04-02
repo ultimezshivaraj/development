@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Coinpedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#06080c;--bg2:#111318;--bg3:#0d0f14;--border:#1e2028;--border2:#25272f;--text:#e4e4e7;--text2:#a1a1aa;--text3:#71717a;--text4:#52525b;--accent:linear-gradient(135deg,#f59e0b,#ef4444);--accent-c:#f59e0b;--card-hover:#13151b;--input-bg:#0d0f14;--code-color:#a5f3fc;--overlay:rgba(0,0,0,.7)}
+    [data-theme="light"]{--bg:#f8f9fb;--bg2:#ffffff;--bg3:#f1f3f5;--border:#e2e4e8;--border2:#d1d5db;--text:#1a1a2e;--text2:#4a4a5a;--text3:#6b7280;--text4:#9ca3af;--card-hover:#f3f4f6;--input-bg:#ffffff;--code-color:#0369a1;--overlay:rgba(0,0,0,.4)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+    .app{max-width:1200px;margin:0 auto;padding:24px}
+    .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px}
+    .nav h1{font-size:20px;font-weight:700;color:var(--accent-c)}
+    .nav-links{display:flex;gap:8px;align-items:center}
+    .nav-links a{color:var(--text3);text-decoration:none;font-size:13px;padding:6px 14px;border-radius:6px;transition:all .15s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--bg2)}
+    .nav-links a.active{border:1px solid var(--accent-c);color:var(--accent-c)}
+    .theme-btn{background:var(--bg2);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .theme-btn:hover{border-color:var(--accent-c);color:var(--accent-c)}
+    .stats{display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+    .stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;min-width:140px;transition:background .3s}
+    .stat-value{font-size:28px;font-weight:700;color:var(--text)}
+    .stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-bottom:24px}
+    .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;transition:all .2s;cursor:pointer;position:relative}
+    .card:hover{border-color:var(--border2);transform:translateY(-2px)}
+    .card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+    .card-name{font-size:15px;font-weight:600;color:var(--text)}
+    .card-category{font-size:10px;padding:3px 8px;border-radius:4px;background:var(--bg3);color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+    .card-desc{font-size:13px;color:var(--text3);line-height:1.5;margin-bottom:12px}
+    .card-query{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text4);background:var(--bg3);padding:8px 10px;border-radius:6px;max-height:60px;overflow:hidden;white-space:pre;line-height:1.5}
+    .card-actions{display:flex;gap:6px;margin-top:12px}
+    .card-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s}
+    .card-btn:hover{border-color:var(--accent-c);color:var(--accent-c)}
+    .card-btn.danger:hover{border-color:#ef4444;color:#ef4444}
+    .modal-overlay{position:fixed;inset:0;background:var(--overlay);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:700px;max-height:90vh;overflow-y:auto}
+    .modal-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .modal-header h2{font-size:18px;font-weight:600;color:var(--text)}
+    .modal-close{background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;padding:4px 8px}
+    .modal-close:hover{color:var(--text)}
+    .modal-body{padding:24px}
+    .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+    .form-group{margin-bottom:18px}
+    .form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+    .form-input{width:100%;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:border .2s}
+    .form-input:focus{border-color:var(--accent-c)}
+    .form-input::placeholder{color:var(--text4)}
+    textarea.form-input{font-family:'JetBrains Mono',monospace;font-size:13px;min-height:180px;resize:vertical;line-height:1.6;color:var(--code-color)}
+    select.form-input{cursor:pointer}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{padding:10px 20px;border-radius:8px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{box-shadow:0 0 20px rgba(245,158,11,.3)}
+    .btn-secondary{background:var(--bg3);border:1px solid var(--border2);color:var(--text2)}
+    .btn-secondary:hover{border-color:var(--accent-c);color:var(--accent-c)}
+    .btn-add{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 20px rgba(245,158,11,.4);transition:transform .2s;z-index:50}
+    .btn-add:hover{transform:scale(1.1)}
+    .toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:8px;font-size:13px;z-index:200;animation:slideIn .3s}
+    .toast.success{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
+    .toast.error{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+    @keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+    .empty{text-align:center;padding:60px 20px;color:var(--text4)}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="nav">
+      <h1>Admin Dashboard</h1>
+      <div class="nav-links">
+        <a href="/admin.html" class="active">Admin</a>
+        <a href="/dashboard.html">Employee View</a>
+        <a href="/report.html">SQL Editor</a>
+        <a href="/">Chatbot</a>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="reportsGrid"></div>
+    <button class="btn-add" onclick="openModal()" title="Create New Report">+</button>
+  </div>
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modalTitle">Create New Report</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="reportId">
+        <div class="form-group"><label class="form-label">Report Name</label><input class="form-input" id="reportName" placeholder="e.g., Content Audit"></div>
+        <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="reportDesc" placeholder="What does this report show?"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="reportCategory"><option>Content</option><option>SEO</option><option>Companies</option><option>Courses</option><option>Users</option><option>Analytics</option><option>Agent</option><option>Fact Check</option><option>General</option></select></div>
+          <div class="form-group"><label class="form-label">Sort Order</label><input class="form-input" id="reportOrder" type="number" value="0"></div>
+        </div>
+        <div class="form-group"><label class="form-label">SQL Query</label><textarea class="form-input" id="reportQuery" placeholder="SELECT ..."></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveReport()">Save Report</button></div>
+    </div>
+  </div>
+  <script>
+    function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️'}
+    (function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️'})();
+
+    var API_KEY=localStorage.getItem('adminKey')||'coinpedia-admin-2026';
+    localStorage.setItem('adminKey',API_KEY);
+    var HEADERS={'Content-Type':'application/json','Authorization':'Bearer '+API_KEY};
+    var reports=[];
+
+    function loadReports(){fetch('/api/reports',{headers:HEADERS}).then(function(r){return r.json()}).then(function(d){if(d.success){reports=d.reports;render()}}).catch(function(e){showToast('Failed to load','error')})}
+
+    function render(){
+      var cats={};reports.forEach(function(r){cats[r.category||'General']=1});
+      document.getElementById('stats').innerHTML='<div class="stat"><div class="stat-value">'+reports.length+'</div><div class="stat-label">Total Reports</div></div><div class="stat"><div class="stat-value">'+Object.keys(cats).length+'</div><div class="stat-label">Categories</div></div>';
+      var g=document.getElementById('reportsGrid');
+      if(!reports.length){g.innerHTML='<div class="empty"><p>No reports yet. Click + to create one.</p></div>';return}
+      g.innerHTML=reports.map(function(r){return'<div class="card"><div class="card-header"><div class="card-name">'+r.name+'</div><div class="card-category">'+(r.category||'General')+'</div></div>'+(r.description?'<div class="card-desc">'+r.description+'</div>':'')+'<div class="card-query">'+(r.sql_query||'').substring(0,150)+'</div><div class="card-actions"><button class="card-btn" onclick="editReport(\''+r.id+'\')">Edit</button><button class="card-btn" onclick="testReport(\''+r.id+'\')">Test Run</button><button class="card-btn" onclick="copyQuery(\''+r.id+'\')">Copy SQL</button><button class="card-btn danger" onclick="deleteReport(\''+r.id+'\')">Delete</button></div></div>'}).join('');
+    }
+
+    function openModal(report){document.getElementById('modal').classList.add('show');document.getElementById('modalTitle').textContent=report?'Edit Report':'Create New Report';document.getElementById('reportId').value=report?report.id:'';document.getElementById('reportName').value=report?report.name:'';document.getElementById('reportDesc').value=report?report.description:'';document.getElementById('reportCategory').value=report?report.category:'General';document.getElementById('reportOrder').value=report?report.sort_order:0;document.getElementById('reportQuery').value=report?report.sql_query:''}
+    function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+    function saveReport(){
+      var body={id:document.getElementById('reportId').value||undefined,name:document.getElementById('reportName').value,description:document.getElementById('reportDesc').value,sql_query:document.getElementById('reportQuery').value,category:document.getElementById('reportCategory').value,sort_order:parseInt(document.getElementById('reportOrder').value)||0};
+      if(!body.name||!body.sql_query){showToast('Name and query required','error');return}
+      fetch('/api/reports',{method:'POST',headers:HEADERS,body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){if(d.success){showToast('Report saved!','success');closeModal();loadReports()}else showToast(d.error,'error')}).catch(function(e){showToast('Failed','error')})
+    }
+
+    function editReport(id){var r=reports.filter(function(x){return x.id===id})[0];if(r)openModal(r)}
+    function deleteReport(id){if(!confirm('Delete this report?'))return;fetch('/api/reports',{method:'DELETE',headers:HEADERS,body:JSON.stringify({id:id})}).then(function(r){return r.json()}).then(function(d){if(d.success){showToast('Deleted','success');loadReports()}}).catch(function(){showToast('Failed','error')})}
+    function testReport(id){showToast('Running...','success');fetch('/api/run-report',{method:'POST',headers:HEADERS,body:JSON.stringify({reportId:id,limit:5})}).then(function(r){return r.json()}).then(function(d){if(d.success)showToast('OK! '+d.rowCount+' rows in '+d.duration,'success');else showToast(d.error,'error')}).catch(function(e){showToast('Failed','error')})}
+    function copyQuery(id){var r=reports.filter(function(x){return x.id===id})[0];if(r){navigator.clipboard.writeText(r.sql_query);showToast('SQL copied!','success')}}
+    function showToast(msg,type){var el=document.createElement('div');el.className='toast '+type;el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.remove()},3000)}
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+    loadReports();
+  </script>
+</body>
+</html>

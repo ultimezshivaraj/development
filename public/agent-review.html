@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Companies AI Analyst — Review</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0b0c0f;
+  --s1:       #111318;
+  --s2:       #16181e;
+  --s3:       #1c1e26;
+  --s4:       #22252f;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --text:     #e8e4db;
+  --muted:    #6b6860;
+  --dim:      #2e313b;
+  --gold:     #d4a843;
+  --gdim:     rgba(212,168,67,0.12);
+  --gbd:      rgba(212,168,67,0.3);
+  --green:    #4caf82;
+  --grdim:    rgba(76,175,130,0.1);
+  --grbd:     rgba(76,175,130,0.3);
+  --red:      #e05555;
+  --reddim:   rgba(224,85,85,0.1);
+  --redbd:    rgba(224,85,85,0.3);
+  --blue:     #5b9cf6;
+  --bluedim:  rgba(91,156,246,0.1);
+  --bluebd:   rgba(91,156,246,0.25);
+  --amber:    #e9923a;
+  --ambdim:   rgba(233,146,58,0.1);
+  --ambbd:    rgba(233,146,58,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;background:var(--s1);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main{margin-left:260px;flex:1;padding:28px 32px 80px}
+
+/* ── Sidebar ── */
+.sb-header{padding:20px 20px 16px;border-bottom:0.5px solid var(--border)}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sb-icon{width:32px;height:32px;border-radius:8px;background:var(--gdim);border:0.5px solid var(--gbd);display:flex;align-items:center;justify-content:center;font-size:14px}
+.sb-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)}
+.sb-ver{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+.sb-stats{padding:14px 20px;border-bottom:0.5px solid var(--border)}
+.sb-stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+.sb-stat-label{font-size:11px;color:var(--muted)}
+.sb-stat-val{font-size:13px;font-weight:500;font-family:'IBM Plex Mono',monospace}
+.sv-gold{color:var(--gold)}
+.sv-green{color:var(--green)}
+.sv-red{color:var(--red)}
+.sv-blue{color:var(--blue)}
+
+.sb-section{padding:12px 20px;border-bottom:0.5px solid var(--border)}
+.sb-section-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;font-weight:500}
+.filter-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 10px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left;margin-bottom:2px;transition:all .15s}
+.filter-btn:hover{background:var(--s2);color:var(--text)}
+.filter-btn.active{background:var(--gdim);border-color:var(--gbd);color:var(--gold)}
+.filter-count{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.7}
+
+.sb-footer{margin-top:auto;padding:16px 20px;border-top:0.5px solid var(--border)}
+.run-btn{width:100%;padding:9px;background:var(--gold);color:#0b0c0f;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:opacity .15s}
+.run-btn:hover{opacity:.85}
+.run-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Top bar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.action-chip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;border:0.5px solid var(--border2);background:var(--s2);color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.action-chip:hover{border-color:var(--border2);color:var(--text)}
+.chip-green{border-color:var(--grbd);color:var(--green);background:var(--grdim)}
+.chip-green:hover{background:rgba(76,175,130,0.18)}
+
+/* ── Company group ── */
+.company-group{margin-bottom:20px}
+.company-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--s2);border:0.5px solid var(--border);border-radius:10px 10px 0 0;cursor:pointer;user-select:none}
+.company-header:hover{background:var(--s3)}
+.company-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text);flex:1}
+.company-url{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.company-meta{display:flex;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;font-size:10px;padding:2px 8px;border-radius:100px;font-weight:500}
+.b-gold{background:var(--gdim);color:var(--gold);border:0.5px solid var(--gbd)}
+.b-green{background:var(--grdim);color:var(--green);border:0.5px solid var(--grbd)}
+.b-red{background:var(--reddim);color:var(--red);border:0.5px solid var(--redbd)}
+.b-blue{background:var(--bluedim);color:var(--blue);border:0.5px solid var(--bluebd)}
+.b-muted{background:var(--s3);color:var(--muted)}
+.bulk-approve-btn{padding:5px 12px;border-radius:5px;background:var(--grdim);border:0.5px solid var(--grbd);color:var(--green);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s}
+.bulk-approve-btn:hover{background:rgba(76,175,130,0.2)}
+.chevron-icon{font-size:10px;color:var(--muted);transition:transform .2s}
+.chevron-icon.open{transform:rotate(90deg)}
+.company-rows{border:0.5px solid var(--border);border-top:none;border-radius:0 0 10px 10px;overflow:hidden}
+
+/* ── Row card ── */
+.row-card{display:grid;grid-template-columns:90px 130px 1fr 1fr 80px 130px;gap:0;border-bottom:0.5px solid var(--border);background:var(--s1);transition:background .1s}
+.row-card:last-child{border-bottom:none}
+.row-card:hover{background:var(--s2)}
+.row-card.approved{background:rgba(76,175,130,0.04)}
+.row-card.rejected{background:rgba(224,85,85,0.04);opacity:.6}
+.row-card.edited{background:rgba(91,156,246,0.04)}
+
+.rc-cell{padding:11px 14px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;border-right:0.5px solid var(--border)}
+.rc-cell:last-child{border-right:none}
+.rc-label{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px;font-weight:500}
+
+/* Section pill */
+.sec-pill{font-size:10px;padding:2px 9px;border-radius:100px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.sp-about{background:var(--gdim);color:var(--gold)}
+.sp-details{background:var(--bluedim);color:var(--blue)}
+.sp-funding{background:rgba(155,100,220,0.12);color:#a87ee8}
+.sp-team{background:var(--grdim);color:var(--green)}
+.sp-products{background:var(--ambdim);color:var(--amber)}
+
+.field-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text)}
+
+/* Value cells */
+.val-text{font-size:11px;line-height:1.6;color:var(--muted);max-height:80px;overflow:hidden}
+.val-text.current{color:var(--muted)}
+.val-text.agent{color:var(--text)}
+.val-empty{font-size:11px;color:var(--dim);font-style:italic}
+.val-json{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--blue);line-height:1.5;max-height:80px;overflow:hidden}
+.val-conflict{color:var(--amber)}
+
+/* Confidence */
+.conf-bar-wrap{width:100%;margin-top:4px}
+.conf-bar{height:3px;background:var(--s4);border-radius:2px;overflow:hidden}
+.conf-fill{height:100%;border-radius:2px;transition:width .3s}
+.conf-high{background:var(--green)}
+.conf-med{background:var(--gold)}
+.conf-low{background:var(--red)}
+.conf-num{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:3px}
+
+/* Actions cell */
+.actions-cell{padding:11px 10px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.act-btn{padding:4px 10px;border-radius:5px;font-size:11px;cursor:pointer;border:0.5px solid;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s;white-space:nowrap;width:100%;text-align:center}
+.act-approve{background:var(--grdim);border-color:var(--grbd);color:var(--green)}
+.act-approve:hover{background:rgba(76,175,130,0.22)}
+.act-edit{background:var(--bluedim);border-color:var(--bluebd);color:var(--blue)}
+.act-edit:hover{background:rgba(91,156,246,0.22)}
+.act-reject{background:transparent;border-color:var(--border);color:var(--muted)}
+.act-reject:hover{background:var(--reddim);border-color:var(--redbd);color:var(--red)}
+.act-done{background:transparent;border-color:var(--border);color:var(--dim);cursor:default;font-size:10px;text-align:center;padding:6px 0}
+
+/* Table header */
+.table-header{display:grid;grid-template-columns:90px 130px 1fr 1fr 80px 130px;background:var(--s3);border-bottom:0.5px solid var(--border)}
+.th-cell{padding:7px 14px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;border-right:0.5px solid var(--border)}
+.th-cell:last-child{border-right:none}
+
+/* Edit modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-overlay.open{display:flex}
+.modal{background:var(--s1);border:0.5px solid var(--border2);border-radius:14px;padding:24px;width:520px;max-width:90vw}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.modal-label{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.modal-current{background:var(--s3);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;font-style:italic}
+.modal-input{width:100%;background:var(--s2);border:0.5px solid var(--border2);border-radius:8px;padding:10px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;resize:vertical;min-height:80px;margin-bottom:12px;outline:none;transition:border-color .15s}
+.modal-input:focus{border-color:var(--blue)}
+.modal-notes{width:100%;background:var(--s2);border:0.5px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;margin-bottom:18px;outline:none;transition:border-color .15s}
+.modal-notes:focus{border-color:var(--blue)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.modal-cancel{padding:8px 18px;border-radius:6px;background:transparent;border:0.5px solid var(--border2);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px}
+.modal-cancel:hover{color:var(--text)}
+.modal-save{padding:8px 20px;border-radius:6px;background:var(--blue);border:none;color:#fff;cursor:pointer;font-family:'Syne',sans-serif;font-size:12px;font-weight:600}
+.modal-save:hover{opacity:.85}
+
+/* Run agent modal */
+.run-modal{background:var(--s1);border:0.5px solid var(--border2);border-radius:14px;padding:24px;width:460px}
+.run-select{width:100%;background:var(--s2);border:0.5px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;cursor:pointer}
+.run-sections{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.sec-toggle{padding:5px 12px;border-radius:100px;font-size:11px;cursor:pointer;border:0.5px solid var(--border);background:var(--s3);color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.sec-toggle.on{border-color:var(--gbd);background:var(--gdim);color:var(--gold)}
+
+/* Empty + loading states */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:32px;margin-bottom:12px;opacity:.4}
+.empty-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;gap:10px;color:var(--muted);font-size:13px}
+.spinner{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--s3);border:0.5px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:12px;color:var(--text);z-index:200;transform:translateY(20px);opacity:0;transition:all .25s;pointer-events:none;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--grbd);color:var(--green)}
+.toast.error{border-color:var(--redbd);color:var(--red)}
+
+.source-link{font-size:10px;color:var(--blue);text-decoration:none;opacity:.7;font-family:'IBM Plex Mono',monospace}
+.source-link:hover{opacity:1}
+.conflict-tag{font-size:9px;padding:1px 6px;border-radius:3px;background:var(--ambdim);color:var(--amber);border:0.5px solid var(--ambbd);margin-top:3px;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-icon">🔍</div>
+      <div>
+        <div class="sb-name">Companies AI Analyst</div>
+        <div class="sb-ver">Review Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-stats" id="sb-stats">
+    <div class="sb-stat-row"><span class="sb-stat-label">Pending review</span><span class="sb-stat-val sv-gold" id="stat-pending">—</span></div>
+    <div class="sb-stat-row"><span class="sb-stat-label">Approved</span><span class="sb-stat-val sv-green" id="stat-approved">—</span></div>
+    <div class="sb-stat-row"><span class="sb-stat-label">Rejected</span><span class="sb-stat-val sv-red" id="stat-rejected">—</span></div>
+    <div class="sb-stat-row"><span class="sb-stat-label">Companies</span><span class="sb-stat-val" id="stat-companies">—</span></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Filter by status</div>
+    <button class="filter-btn active" onclick="setFilter('status','pending')" id="f-pending">Pending <span class="filter-count" id="fc-pending"></span></button>
+    <button class="filter-btn" onclick="setFilter('status','approved')" id="f-approved">Approved <span class="filter-count" id="fc-approved"></span></button>
+    <button class="filter-btn" onclick="setFilter('status','edited')" id="f-edited">Edited <span class="filter-count" id="fc-edited"></span></button>
+    <button class="filter-btn" onclick="setFilter('status','rejected')" id="f-rejected">Rejected <span class="filter-count" id="fc-rejected"></span></button>
+    <button class="filter-btn" onclick="setFilter('status','all')" id="f-all">All rows</button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Filter by section</div>
+    <button class="filter-btn" onclick="setFilter('section','about')">About</button>
+    <button class="filter-btn" onclick="setFilter('section','details')">Details</button>
+    <button class="filter-btn" onclick="setFilter('section','funding')">Funding</button>
+    <button class="filter-btn" onclick="setFilter('section','team')">Team</button>
+    <button class="filter-btn" onclick="setFilter('section','products')">Products</button>
+    <button class="filter-btn" onclick="setFilter('section','')">All sections</button>
+  </div>
+
+  <div class="sb-footer">
+    <button class="run-btn" onclick="openRunModal()">+ Run Agent on Company</button>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Review Queue</div>
+      <div class="page-sub" id="page-sub">Loading...</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="action-chip" onclick="loadQueue()">↻ Refresh</button>
+      <button class="action-chip chip-green" onclick="exportApproved()">↓ Export Approved CSV</button>
+    </div>
+  </div>
+
+  <div id="queue-content">
+    <div class="loading"><div class="spinner"></div>Loading queue...</div>
+  </div>
+</main>
+
+</div>
+
+<!-- ── Edit modal ── -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Edit value</div>
+    <div class="modal-sub" id="edit-modal-sub">Correct the agent's suggestion before approving</div>
+    <div class="modal-label">Current DB value</div>
+    <div class="modal-current" id="edit-current-val">—</div>
+    <div class="modal-label">Agent suggested</div>
+    <div class="modal-current" id="edit-agent-val" style="color:var(--text)">—</div>
+    <div class="modal-label" style="margin-top:14px">Your corrected value</div>
+    <textarea class="modal-input" id="edit-final-val" placeholder="Enter corrected value..."></textarea>
+    <div class="modal-label">Notes (optional)</div>
+    <input class="modal-notes" id="edit-notes" placeholder="Why did you change this?">
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="modal-save" onclick="saveEdit()">Save & Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Run agent modal ── -->
+<div class="modal-overlay" id="run-modal">
+  <div class="modal run-modal">
+    <div class="modal-title">Run Agent</div>
+    <div class="modal-sub">Choose a company from the priority queue to enrich</div>
+    <div class="modal-label">Company ID</div>
+    <select class="run-select" id="run-company-select">
+      <option value="1291">Binance (ID: 1291)</option>
+      <option value="1835">Ethereum (ID: 1835)</option>
+      <option value="1310">Coinbase (ID: 1310)</option>
+      <option value="1316">Ripple (ID: 1316)</option>
+      <option value="1356">Kraken (ID: 1356)</option>
+      <option value="1424">Solana Foundation (ID: 1424)</option>
+      <option value="1827">PancakeSwap (ID: 1827)</option>
+      <option value="1829">MEXC (ID: 1829)</option>
+      <option value="1845">WazirX (ID: 1845)</option>
+    </select>
+    <div class="modal-label">Sections to enrich</div>
+    <div class="run-sections" id="run-sections">
+      <span class="sec-toggle on" data-sec="about" onclick="toggleSec(this)">About</span>
+      <span class="sec-toggle on" data-sec="details" onclick="toggleSec(this)">Details</span>
+      <span class="sec-toggle on" data-sec="funding" onclick="toggleSec(this)">Funding</span>
+      <span class="sec-toggle on" data-sec="team" onclick="toggleSec(this)">Team</span>
+      <span class="sec-toggle on" data-sec="products" onclick="toggleSec(this)">Products</span>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeRunModal()">Cancel</button>
+      <button class="modal-save" onclick="runAgent()" id="run-agent-btn">Run Agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// v3 — fixed duplicate variable errors
+var API_BASE    = '';
+var AUTH_HEADER = 'Bearer coinpedia-admin-2026';
+var REVIEWER    = 'Qadir';
+
+let allRows    = [];
+let rowMap     = {};  // id → row object, avoids JSON-in-onclick issues
+let activeFilters = { status: 'pending', section: '' };
+let editingRow = null;
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', loadQueue);
+
+async function loadQueue() {
+  document.getElementById('queue-content').innerHTML = '<div class="loading"><div class="spinner"></div>Loading queue...</div>';
+
+  const params = new URLSearchParams({ status: 'all', limit: '500' });
+
+  try {
+    const res  = await fetch(`${API_BASE}/api/agent-queue?${params}`, {
+      headers: { Authorization: AUTH_HEADER }
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); } catch(e) { throw new Error('API error (' + res.status + ')'); }
+    if (!data.success) throw new Error(data.error);
+
+    allRows = data.rows || [];
+    rowMap = {};
+    allRows.forEach(r => { rowMap[r.id] = r; });
+    updateStats(data.summary || {});
+    renderQueue();
+
+    const sub = `${data.summary?.total_rows || 0} rows · ${data.summary?.companies_count || 0} companies`;
+    document.getElementById('page-sub').textContent = sub;
+  } catch (e) {
+    document.getElementById('queue-content').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠</div><div class="empty-title">Failed to load</div><div>${e.message}</div></div>`;
+    showToast('Failed to load queue: ' + e.message, 'error');
+  }
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats(s) {
+  document.getElementById('stat-pending').textContent   = s.pending   || 0;
+  document.getElementById('stat-approved').textContent  = s.approved  || 0;
+  document.getElementById('stat-rejected').textContent  = s.rejected  || 0;
+  document.getElementById('stat-companies').textContent = s.companies_count || 0;
+  document.getElementById('fc-pending').textContent   = s.pending  || '';
+  document.getElementById('fc-approved').textContent  = s.approved || '';
+  document.getElementById('fc-edited').textContent    = s.edited   || '';
+  document.getElementById('fc-rejected').textContent  = s.rejected || '';
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderQueue() {
+  let filtered = allRows.filter(r => {
+    if (activeFilters.status && activeFilters.status !== 'all' && r.status !== activeFilters.status) return false;
+    if (activeFilters.section && r.section !== activeFilters.section) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    document.getElementById('queue-content').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">✓</div><div class="empty-title">No rows match this filter</div><div>Try a different filter or run the agent on more companies</div></div>`;
+    return;
+  }
+
+  // Group by company
+  const groups = {};
+  for (const row of filtered) {
+    if (!groups[row.company_id]) groups[row.company_id] = { name: row.company_name, url: row.company_url, rows: [] };
+    groups[row.company_id].rows.push(row);
+  }
+
+  let html = '';
+  for (const [cid, group] of Object.entries(groups)) {
+    const pendingCount  = group.rows.filter(r => r.status === 'pending').length;
+    const approvedCount = group.rows.filter(r => r.status === 'approved' || r.status === 'edited').length;
+    html += `
+    <div class="company-group" id="cg-${cid}">
+      <div class="company-header" onclick="toggleGroup('${cid}')">
+        <div class="company-name">${group.name}</div>
+        <div class="company-url">${group.url || ''}</div>
+        <div class="company-meta">
+          ${pendingCount  ? `<span class="badge b-gold">${pendingCount} pending</span>` : ''}
+          ${approvedCount ? `<span class="badge b-green">${approvedCount} approved</span>` : ''}
+          <span class="badge b-muted">${group.rows.length} total</span>
+          ${pendingCount ? `<button class="bulk-approve-btn" onclick="event.stopPropagation();bulkApprove('${cid}','${group.name}')">✓ Approve all</button>` : ''}
+          <a href="https://app.coinpedia.org/company/${group.url || group.name.toLowerCase()}/" target="_blank" onclick="event.stopPropagation()" style="font-size:10px;color:var(--blue);opacity:.7">↗ View</a>
+        </div>
+        <span class="chevron-icon open" id="chev-${cid}">▶</span>
+      </div>
+      <div id="rows-${cid}" class="company-rows">
+        <div class="table-header">
+          <div class="th-cell">Section</div>
+          <div class="th-cell">Field</div>
+          <div class="th-cell">Current in DB</div>
+          <div class="th-cell">Agent suggests</div>
+          <div class="th-cell">Confidence</div>
+          <div class="th-cell">Actions</div>
+        </div>
+        ${group.rows.map(r => renderRow(r)).join('')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('queue-content').innerHTML = html;
+}
+
+function renderRow(r) {
+  const isStructured = ['funding', 'team', 'products'].includes(r.section);
+  const isDone = r.status !== 'pending';
+  const isConflict = r.current_value && r.agent_value && r.current_value !== r.agent_value;
+
+  // Current value display
+  let currentDisplay = r.current_value
+    ? `<div class="val-text current">${escHtml(r.current_value)}</div>`
+    : `<div class="val-empty">— empty in DB</div>`;
+
+  // Agent value display
+  let agentDisplay = '';
+  if (isStructured && r.agent_data) {
+    const d = typeof r.agent_data === 'object' ? r.agent_data : safeJSON(r.agent_data);
+    agentDisplay = `<div class="val-json">${formatAgentData(d, r.section)}</div>`;
+  } else if (r.agent_value) {
+    agentDisplay = `<div class="val-text agent">${escHtml(r.agent_value)}</div>`;
+    if (isConflict) agentDisplay += `<span class="conflict-tag">⚠ conflicts with DB</span>`;
+  } else {
+    agentDisplay = `<div class="val-empty">no data extracted</div>`;
+  }
+
+  // Confidence display
+  const conf = parseFloat(r.confidence) || 0;
+  const confClass = conf >= 0.85 ? 'conf-high' : conf >= 0.7 ? 'conf-med' : 'conf-low';
+  const confColor = conf >= 0.85 ? 'var(--green)' : conf >= 0.7 ? 'var(--gold)' : 'var(--red)';
+  const confDisplay = `
+    <div class="conf-num" style="color:${confColor}">${Math.round(conf*100)}%</div>
+    <div class="conf-bar-wrap"><div class="conf-bar"><div class="conf-fill ${confClass}" style="width:${conf*100}%"></div></div></div>
+    ${r.source_url ? `<a class="source-link" href="${r.source_url}" target="_blank">${r.source_name || 'source'} ↗</a>` : ''}`;
+
+  // Actions
+  let actionsDisplay = '';
+  if (isDone) {
+    const statusLabel = { approved:'✓ Approved', rejected:'✗ Rejected', edited:'✏ Edited' }[r.status] || r.status;
+    actionsDisplay = `<div class="act-done">${statusLabel}<br><span style="font-size:9px;color:var(--dim)">${r.reviewed_by || ''}</span></div>
+      <button class="act-btn act-edit" onclick="copyValue('${r.id}')" style="font-size:10px">⎘ Copy</button>
+      <button class="act-btn act-reject" onclick="resetRow('${r.id}')">↩ Undo</button>`;
+  } else {
+    actionsDisplay = `
+      <button class="act-btn act-approve" onclick="approveRow('${r.id}')">✓ Approve</button>
+      <button class="act-btn act-edit" onclick="openEditModalById('${r.id}')">✏ Edit</button>
+      <button class="act-btn act-reject" onclick="rejectRow('${r.id}')">✗ Reject</button>`;
+  }
+
+  return `
+  <div class="row-card ${r.status}" id="row-${r.id}">
+    <div class="rc-cell">
+      <div class="rc-label">Section</div>
+      <span class="sec-pill sp-${r.section}">${r.section}</span>
+    </div>
+    <div class="rc-cell">
+      <div class="rc-label">Field</div>
+      <div class="field-name">${r.field_name || '—'}</div>
+    </div>
+    <div class="rc-cell">${currentDisplay}</div>
+    <div class="rc-cell">${agentDisplay}</div>
+    <div class="rc-cell">${confDisplay}</div>
+    <div class="rc-cell actions-cell">${actionsDisplay}</div>
+  </div>`;
+}
+
+function formatAgentData(d, section) {
+  if (!d || typeof d !== 'object') return String(d);
+  const lines = [];
+  for (const [k, v] of Object.entries(d)) {
+    if (v && v !== 'null') lines.push(`<span style="color:var(--muted)">${k}:</span> ${escHtml(String(v))}`);
+  }
+  return lines.join('<br>');
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+async function approveRow(id) {
+  const ok = await reviewAction({ action: 'approve', id, reviewed_by: REVIEWER });
+  if (ok) { updateRowStatus(id, 'approved'); reloadStats(); showToast('Approved ✓', 'success'); }
+}
+
+async function rejectRow(id) {
+  const notes = prompt('Reason for rejection (optional):') || null;
+  const ok = await reviewAction({ action: 'reject', id, reviewed_by: REVIEWER, review_notes: notes });
+  if (ok) { updateRowStatus(id, 'rejected'); reloadStats(); showToast('Rejected', 'error'); }
+}
+
+async function resetRow(id) {
+  const ok = await reviewAction({ action: 'reset', id });
+  if (ok) { updateRowStatus(id, 'pending'); reloadStats(); showToast('Reset to pending'); }
+}
+
+async function bulkApprove(companyId, companyName) {
+  if (!confirm(`Approve all pending rows for ${companyName}?`)) return;
+  const ok = await reviewAction({ action: 'bulk_approve', company_id: companyId, reviewed_by: REVIEWER });
+  if (ok) {
+    allRows.filter(r => r.company_id === companyId && r.status === 'pending').forEach(r => r.status = 'approved');
+    renderQueue(); reloadStats();
+    showToast(`All ${companyName} rows approved ✓`, 'success');
+  }
+}
+
+function exportApproved() {
+  const approved = allRows.filter(r => r.status === 'approved' || r.status === 'edited');
+  if (!approved.length) return showToast('No approved rows to export', 'error');
+
+  const headers = ['company_name','company_url','section','field_name','value','source_url','source_name','confidence','reviewed_by'];
+  const csvRows = [headers.join(',')];
+
+  approved.forEach(r => {
+    const val = (r.final_value || r.agent_value || '').replace(/"/g,'""').replace(/\n/g,' ');
+    const agentData = r.agent_data ? JSON.stringify(r.agent_data).replace(/"/g,'""') : '';
+    const displayVal = val || agentData;
+    csvRows.push([
+      '"' + (r.company_name||'').replace(/"/g,'""') + '"',
+      '"' + (r.company_url||'') + '"',
+      '"' + (r.section||'') + '"',
+      '"' + (r.field_name||'') + '"',
+      '"' + displayVal + '"',
+      '"' + (r.source_url||'') + '"',
+      '"' + (r.source_name||'') + '"',
+      r.confidence || '',
+      '"' + (r.reviewed_by||'') + '"'
+    ].join(','));
+  });
+
+  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'approved_enrichments_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported ' + approved.length + ' approved rows ✓', 'success');
+}
+
+async function approveAllVisible() {
+  const visible = allRows.filter(r => {
+    if (activeFilters.status && activeFilters.status !== 'all' && r.status !== activeFilters.status) return false;
+    if (activeFilters.section && r.section !== activeFilters.section) return false;
+    return r.status === 'pending';
+  });
+  if (!visible.length) return showToast('No pending rows visible', 'error');
+  if (!confirm('Approve ' + visible.length + ' visible pending rows?')) return;
+  const ids = visible.map(r => r.id);
+  const ok = await reviewAction({ action: 'bulk_approve', ids, reviewed_by: REVIEWER });
+  if (ok) {
+    ids.forEach(id => { const r = allRows.find(x => x.id === id); if (r) r.status = 'approved'; });
+    renderQueue(); reloadStats();
+    showToast(ids.length + ' rows approved ✓', 'success');
+  }
+}
+
+// ── Edit modal ────────────────────────────────────────────────────────────────
+function openEditModalById(id) {
+  const row = rowMap[id];
+  if (!row) return showToast('Row not found', 'error');
+  openEditModal(row);
+}
+
+function openEditModal(row) {
+  if (typeof row === 'string') row = JSON.parse(row);
+  editingRow = row;
+  document.getElementById('edit-modal-sub').textContent = `${row.company_name} · ${row.section} · ${row.field_name}`;
+  document.getElementById('edit-current-val').textContent = row.current_value || '(empty in DB)';
+  const agentVal = row.agent_value || (row.agent_data ? JSON.stringify(typeof row.agent_data === 'object' ? row.agent_data : safeJSON(row.agent_data), null, 2) : '');
+  document.getElementById('edit-agent-val').textContent = agentVal;
+  document.getElementById('edit-final-val').value = row.agent_value || '';
+  document.getElementById('edit-notes').value = '';
+  document.getElementById('edit-modal').classList.add('open');
+  document.getElementById('edit-final-val').focus();
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingRow = null;
+}
+
+async function saveEdit() {
+  if (!editingRow) return;
+  const finalVal = document.getElementById('edit-final-val').value.trim();
+  const notes    = document.getElementById('edit-notes').value.trim() || null;
+  if (!finalVal) return showToast('Please enter a corrected value', 'error');
+
+  const ok = await reviewAction({
+    action:      'edit',
+    id:          editingRow.id,
+    reviewed_by: REVIEWER,
+    final_value: finalVal,
+    review_notes: notes
+  });
+  if (ok) {
+    updateRowStatus(editingRow.id, 'edited');
+    reloadStats();
+    closeEditModal();
+    showToast('Saved & approved ✓', 'success');
+  }
+}
+
+// ── Run agent modal ───────────────────────────────────────────────────────────
+function openRunModal() {
+  document.getElementById('run-modal').classList.add('open');
+}
+function closeRunModal() {
+  document.getElementById('run-modal').classList.remove('open');
+}
+function toggleSec(el) {
+  el.classList.toggle('on');
+}
+async function runAgent() {
+  const companyId = document.getElementById('run-company-select').value;
+  const sections  = Array.from(document.querySelectorAll('.sec-toggle.on')).map(el => el.dataset.sec);
+  if (!sections.length) return showToast('Select at least one section', 'error');
+
+  const btn = document.getElementById('run-agent-btn');
+  btn.textContent = 'Running...';
+  btn.disabled = true;
+
+  // Show live progress messages while waiting
+  const messages = [
+    'Fetching Wikipedia...',
+    'Scraping website...',
+    'Calling Gemini AI...',
+    'Extracting sections...',
+    'Writing to staging...'
+  ];
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    btn.textContent = messages[msgIdx % messages.length];
+    msgIdx++;
+  }, 4000);
+
+  try {
+    // 90 second timeout — agent can take up to 60s for all 5 sections
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 90000);
+
+    const res = await fetch('/api/agent', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: AUTH_HEADER },
+      body:    JSON.stringify({ company_id: companyId, sections }),
+      signal:  controller.signal
+    });
+    clearTimeout(timeout);
+
+    // Safely parse response — server might return HTML on 504/500
+    let data;
+    const rawText = await res.text();
+    try {
+      data = JSON.parse(rawText);
+    } catch (parseErr) {
+      // Server returned HTML (likely a 504 or function crash)
+      const statusMsg = res.status === 504 ? 'Vercel timeout (504) — agent still ran in background. Refresh in 30s.'
+                      : res.status === 500 ? 'Server error (500) — check Vercel logs'
+                      : 'Unexpected response (' + res.status + '): ' + rawText.substring(0, 100);
+      showToast(statusMsg, 'error');
+      if (res.status === 504) { closeRunModal(); setTimeout(loadQueue, 30000); }
+      return;
+    }
+
+    if (data.success) {
+      showToast('✓ ' + data.rows_staged + ' rows staged for ' + data.company_name + ' (' + data.duration + ')', 'success');
+      closeRunModal();
+      setTimeout(loadQueue, 1500);
+    } else {
+      showToast(data.message || data.error || 'Agent returned no data — check Vercel logs', 'error');
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      showToast('Timed out — agent is still running in background. Refresh in 30s.', 'error');
+      closeRunModal();
+      setTimeout(loadQueue, 30000);
+    } else {
+      showToast('Error: ' + e.message, 'error');
+    }
+  } finally {
+    clearInterval(msgInterval);
+    btn.textContent = 'Run Agent';
+    btn.disabled = false;
+  }
+}
+
+// ── Core review API call ──────────────────────────────────────────────────────
+async function reviewAction(payload) {
+  try {
+    const res = await fetch('/api/agent-review', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: AUTH_HEADER },
+      body:    JSON.stringify(payload)
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch (e) {
+      showToast('Server error (' + res.status + ') — check Vercel logs', 'error');
+      return false;
+    }
+    if (!data.success) throw new Error(data.error || 'Unknown error');
+    return true;
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+    return false;
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function updateRowStatus(id, status) {
+  const row = allRows.find(r => r.id === id);
+  if (row) row.status = status;
+  const el = document.getElementById(`row-${id}`);
+  if (el) {
+    el.className = `row-card ${status}`;
+    // Re-render just this row's actions
+    const actionsCell = el.querySelector('.actions-cell');
+    if (actionsCell) {
+      if (status !== 'pending') {
+        const label = { approved:'✓ Approved', rejected:'✗ Rejected', edited:'✏ Edited' }[status] || status;
+        actionsCell.innerHTML = `<div class="act-done">${label}<br><span style="font-size:9px;color:var(--dim)">${REVIEWER}</span></div>
+          <button class="act-btn act-reject" onclick="resetRow('${id}')">↩ Undo</button>`;
+      }
+    }
+  }
+}
+
+async function reloadStats() {
+  try {
+    const res  = await fetch(`/api/agent-queue?status=all&limit=1`, { headers: { Authorization: AUTH_HEADER } });
+    const data = await res.json();
+    if (data.summary) updateStats(data.summary);
+  } catch (e) {}
+}
+
+function setFilter(type, val) {
+  activeFilters[type] = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (type === 'status') {
+    const el = document.getElementById(`f-${val === 'all' ? 'all' : val}`);
+    if (el) el.classList.add('active');
+  }
+  renderQueue();
+}
+
+function toggleGroup(cid) {
+  const rows = document.getElementById(`rows-${cid}`);
+  const chev = document.getElementById(`chev-${cid}`);
+  const hidden = rows.style.display === 'none';
+  rows.style.display = hidden ? '' : 'none';
+  chev.classList.toggle('open', hidden);
+}
+
+function safeJSON(str) {
+  try { return JSON.parse(str); } catch { return str; }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function copyValue(id) {
+  const r = rowMap[id];
+  if (!r) return;
+  let val = r.final_value || r.agent_value || '';
+  if (!val && r.agent_data) {
+    const d = typeof r.agent_data === 'object' ? r.agent_data : JSON.parse(r.agent_data || '{}');
+    val = JSON.stringify(d, null, 2);
+  }
+  navigator.clipboard.writeText(val).then(() => {
+    showToast('Copied: ' + val.substring(0,60) + (val.length > 60 ? '...' : ''), 'success');
+  });
+}
+
+// Close modals on overlay click
+document.getElementById('edit-modal').addEventListener('click', e => { if (e.target === document.getElementById('edit-modal')) closeEditModal(); });
+document.getElementById('run-modal').addEventListener('click', e => { if (e.target === document.getElementById('run-modal')) closeRunModal(); });
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeEditModal(); closeRunModal(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growth Admin — Coinpedia AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a0f;--sur:#101419;--sur2:#161c27;--sur3:#1c2336;--bdr:#1e2740;--bdr2:#28344d;--tx:#dde3f0;--tx2:#6e7d99;--tx3:#3e4d66;--ac:#3b82f6;--ac2:#60a5fa;--green:#22c55e;--red:#ef4444;--yel:#f59e0b;--pur:#a78bfa;--ora:#f97316;--nav-h:56px;--r:10px}
+.light{--bg:#f0f2f8;--sur:#fff;--sur2:#e9ecf5;--sur3:#dde2ee;--bdr:#d0d6e8;--bdr2:#c4cad8;--tx:#0d1120;--tx2:#4b5673;--tx3:#8898b4;--ac:#2563eb;--ac2:#3b82f6}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .2s,color .2s}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:color-mix(in srgb,var(--sur) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;gap:6px;z-index:200}
+.brand{font-weight:700;font-size:15px;color:var(--ac);text-decoration:none;margin-right:12px;white-space:nowrap;letter-spacing:-.01em}
+.nav-links{display:flex;align-items:center;gap:1px;flex:1;overflow-x:auto}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:12.5px;font-weight:500;color:var(--tx2);text-decoration:none;padding:5px 10px;border-radius:6px;white-space:nowrap;transition:all .14s}
+.nav-links a:hover{background:var(--sur2);color:var(--tx)}
+.nav-links a.active{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac2);font-weight:600}
+/* Project switcher */
+.proj-switcher{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0}
+.psw-btn{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--sur2);border:1px solid var(--bdr2);border-radius:8px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--tx);transition:all .15s;white-space:nowrap;max-width:200px}
+.psw-btn:hover{border-color:var(--ac)}
+.psw-btn .pd{width:7px;height:7px;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
+.psw-btn .pn{overflow:hidden;text-overflow:ellipsis;flex:1}
+.psw-btn .arr{font-size:9px;color:var(--tx2);transition:transform .2s;flex-shrink:0}
+.psw-btn.open .arr{transform:rotate(180deg)}
+.psw-drop{position:absolute;top:calc(100%+8px);right:0;width:280px;background:var(--sur);border:1px solid var(--bdr2);border-radius:var(--r);box-shadow:0 16px 48px rgba(0,0,0,.5);z-index:500;opacity:0;transform:translateY(-6px);pointer-events:none;transition:all .18s;overflow:hidden}
+.psw-drop.open{opacity:1;transform:translateY(0);pointer-events:all}
+.psw-dh{padding:10px 14px;border-bottom:1px solid var(--bdr);font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em}
+.psw-di{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;font-size:13px;border-bottom:1px solid var(--bdr)}
+.psw-di:last-child{border-bottom:none}
+.psw-di:hover{background:var(--sur2)}
+.psw-di.cur{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.psw-di .dc{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.psw-di .dn{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis}
+.psw-di .dg{font-size:10.5px;color:var(--tx2);font-family:monospace;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.psw-new{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;border-top:1px solid var(--bdr);font-size:13px;font-weight:600;color:var(--ac);transition:background .12s}
+.psw-new:hover{background:var(--sur2)}
+.theme-btn{background:transparent;border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;border-radius:6px;padding:5px 9px;font-size:14px;transition:all .15s;flex-shrink:0;margin-left:6px}
+.theme-btn:hover{color:var(--tx);border-color:var(--bdr2)}
+
+/* ── LAYOUT: SIDEBAR + CONTENT ── */
+.app{display:flex;min-height:100vh;padding-top:var(--nav-h)}
+.sidebar{width:260px;flex-shrink:0;border-right:1px solid var(--bdr);background:var(--sur);display:flex;flex-direction:column;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto}
+@media(max-width:900px){.sidebar{display:none}}
+.content{flex:1;padding:28px 28px 80px;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sb-section{padding:16px 12px 8px;font-size:10.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em}
+.sb-link{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;border-radius:8px;margin:1px 8px;transition:all .14s;text-decoration:none}
+.sb-link:hover{background:var(--sur2);color:var(--tx)}
+.sb-link.on{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac2);font-weight:600}
+.sb-link .sl-icon{font-size:15px;width:20px;text-align:center}
+.sb-link .sl-cnt{margin-left:auto;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--sur3);color:var(--tx3)}
+.sb-link.on .sl-cnt{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.sb-divider{height:1px;background:var(--bdr);margin:8px 12px}
+.sb-proj-list{padding:0 8px}
+.sb-proj-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--tx2);transition:all .14s;margin-bottom:2px}
+.sb-proj-item:hover{background:var(--sur2);color:var(--tx)}
+.sb-proj-item.cur{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac2);font-weight:600}
+.sb-proj-item .spi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sb-proj-item .spi-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-proj-item .spi-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:20px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);flex-shrink:0}
+
+/* ── PAGE SECTIONS ── */
+.pane{display:none;animation:fadeUp .3s ease both}
+.pane.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SECTION HEADER ── */
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.sec-head h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sec-head .sub{font-size:13px;color:var(--tx2);margin-top:3px}
+.sec-lbl{display:flex;align-items:center;gap:10px;font-size:10.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid transparent}
+.btn-ac{background:var(--ac);color:#fff;border-color:var(--ac)}.btn-ac:hover{opacity:.88;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--tx2);border-color:var(--bdr2)}.btn-ghost:hover{color:var(--tx);border-color:var(--ac)}
+.btn-sm{font-size:12px;padding:5px 12px;border-radius:7px}
+.btn-green{background:transparent;color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)}.btn-green:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-red{background:transparent;color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}.btn-red:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-yel{background:transparent;color:var(--yel);border-color:color-mix(in srgb,var(--yel) 40%,transparent)}.btn-yel:hover{background:var(--yel);color:#fff}
+
+/* ── CARDS ── */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r)}
+.card-p{padding:20px}
+
+/* ── PROJECT GRID ── */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.proj-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+.proj-card:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.proj-card.cur{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 3%,var(--sur))}
+.proj-card .pc-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.pc-ico{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--sur2);border:1px solid var(--bdr)}
+.pc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-live{background:color-mix(in srgb,#22c55e 14%,transparent);color:var(--green);border:1px solid color-mix(in srgb,#22c55e 28%,transparent)}
+.b-cur{background:color-mix(in srgb,#3b82f6 14%,transparent);color:var(--ac2);border:1px solid color-mix(in srgb,#3b82f6 28%,transparent)}
+.b-draft{background:color-mix(in srgb,#f59e0b 14%,transparent);color:var(--yel);border:1px solid color-mix(in srgb,#f59e0b 28%,transparent)}
+.pc-name{font-size:15px;font-weight:700;margin-bottom:2px;letter-spacing:-.01em}
+.pc-gcp{font-size:11px;color:var(--tx2);font-family:monospace;margin-bottom:14px}
+.pc-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.pc-m{background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;padding:7px 8px;text-align:center}
+.pc-m .mv{font-size:16px;font-weight:700;line-height:1}.pc-m .ml{font-size:10px;color:var(--tx2);margin-top:2px}
+.pc-acts{display:flex;gap:6px;padding-top:12px;border-top:1px solid var(--bdr);flex-wrap:wrap}
+.proj-card-new{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;cursor:pointer;transition:all .15s;background:transparent}
+.proj-card-new:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 4%,transparent)}
+.proj-card-new .pni{font-size:28px;opacity:.35}
+.proj-card-new .pnl{font-size:13px;font-weight:600;color:var(--tx2)}
+
+/* ── DATASET MANAGER ── */
+.ds-layout{display:grid;grid-template-columns:240px 1fr;gap:14px;min-height:440px}
+@media(max-width:860px){.ds-layout{grid-template-columns:1fr}}
+.ds-sidebar{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ds-sh{padding:12px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700}
+.ds-list{flex:1;overflow-y:auto}
+.ds-it{display:flex;align-items:center;gap:9px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bdr);font-size:12.5px;transition:background .12s}
+.ds-it:last-child{border-bottom:none}
+.ds-it:hover{background:var(--sur2)}
+.ds-it.on{background:color-mix(in srgb,var(--ac) 9%,transparent);border-left:2px solid var(--ac)}
+.ds-it .din{font-weight:600;flex:1;font-family:monospace;font-size:12px}
+.ds-it .dic{font-size:10.5px;color:var(--tx2);background:var(--sur2);padding:1px 6px;border-radius:20px;border:1px solid var(--bdr)}
+.ds-add{padding:12px 14px;border-top:1px solid var(--bdr)}
+.ds-add input,.ds-add select{width:100%;padding:7px 10px;background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;color:var(--tx);font-family:inherit;font-size:12.5px;outline:none;margin-bottom:6px;transition:border-color .15s}
+.ds-add input:focus,.ds-add select:focus{border-color:var(--ac)}
+
+.ds-main{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ds-mh{padding:12px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ds-mh .title{font-size:13.5px;font-weight:700;font-family:monospace;display:flex;align-items:center;gap:8px}
+.ds-mb{flex:1;overflow-y:auto}
+
+/* ── TABLE ROWS ── */
+.tr-head{display:grid;grid-template-columns:26px 1fr 90px 160px 70px 70px;align-items:center;gap:12px;padding:10px 18px;background:var(--sur2);border-bottom:1px solid var(--bdr);font-size:10.5px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em}
+.tr{display:grid;grid-template-columns:26px 1fr 90px 160px 70px 70px;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--bdr);transition:background .12s}
+.tr:last-child{border-bottom:none}
+.tr:hover{background:color-mix(in srgb,var(--sur2) 60%,transparent)}
+.tr-xbtn{width:24px;height:24px;border-radius:5px;border:1px solid var(--bdr);background:transparent;color:var(--tx2);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0}
+.tr-xbtn:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tr-name{font-size:12.5px;font-weight:600;font-family:monospace}
+.tr-rows{font-size:12px;color:var(--tx2)}
+.map-tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:4px;cursor:pointer;transition:opacity .14s;white-space:nowrap;display:inline-block}
+.map-tag:hover{opacity:.75}
+.mt-TRAFFIC{background:color-mix(in srgb,#3b82f6 14%,transparent);color:#60a5fa;border:1px solid color-mix(in srgb,#3b82f6 25%,transparent)}
+.mt-SEO{background:color-mix(in srgb,#a78bfa 14%,transparent);color:#c4b5fd;border:1px solid color-mix(in srgb,#a78bfa 25%,transparent)}
+.mt-UX{background:color-mix(in srgb,#f97316 14%,transparent);color:#fb923c;border:1px solid color-mix(in srgb,#f97316 25%,transparent)}
+.mt-CONTENT{background:color-mix(in srgb,#22c55e 14%,transparent);color:#4ade80;border:1px solid color-mix(in srgb,#22c55e 25%,transparent)}
+.mt-TECHNICAL{background:color-mix(in srgb,#ef4444 14%,transparent);color:#f87171;border:1px solid color-mix(in srgb,#ef4444 25%,transparent)}
+.mt-NONE{background:var(--sur2);color:var(--tx3);border:1px solid var(--bdr)}
+.schema-row{background:var(--sur2);border-top:1px solid var(--bdr);padding:12px 18px 12px 56px;display:none}
+.schema-row.open{display:block}
+.col-chips{display:flex;flex-wrap:wrap;gap:5px}
+.col-chip{font-size:10.5px;padding:2px 8px;border-radius:4px;background:var(--sur3);border:1px solid var(--bdr2);color:var(--tx2);font-family:monospace;display:flex;align-items:center;gap:4px}
+.col-chip .ct{color:var(--pur);font-size:10px}
+
+/* ── ADD TABLE STRIP ── */
+.add-tbl-strip{padding:14px 18px;border-top:1px solid var(--bdr);background:var(--sur2);display:none}
+.add-tbl-strip h4{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.add-tbl-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.add-tbl-row .field label{display:block;font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.add-tbl-row .field input,.add-tbl-row .field select{width:100%;padding:7px 10px;background:var(--sur);border:1px solid var(--bdr);border-radius:7px;color:var(--tx);font-family:monospace;font-size:12.5px;outline:none;transition:border-color .15s}
+.add-tbl-row .field input:focus,.add-tbl-row .field select:focus{border-color:var(--ac)}
+.auto-preview{font-size:12px;color:var(--tx2);margin-top:8px;display:flex;align-items:center;gap:8px}
+
+/* ── MAPPING GRID ── */
+.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1200px){.map-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.map-grid{grid-template-columns:repeat(2,1fr)}}
+.map-col{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.mc-bar{height:3px}
+.mc-head{padding:12px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px}
+.mc-ico{font-size:16px}
+.mc-name{font-size:12.5px;font-weight:700}
+.mc-cnt{margin-left:auto;font-size:11px;color:var(--tx2);background:var(--sur2);padding:1px 7px;border-radius:20px;border:1px solid var(--bdr)}
+.mc-body{padding:10px;min-height:80px;display:flex;flex-direction:column;gap:6px}
+.mc-tcard{background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:8px 10px}
+.mc-tcard .mtn{font-size:12px;font-weight:600;font-family:monospace;margin-bottom:2px}
+.mc-tcard .mds{font-size:10.5px;color:var(--tx2)}
+.mc-tcard .mac{display:flex;gap:4px;margin-top:6px}
+.mc-tcard .mac button{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid var(--bdr);color:var(--tx2);background:transparent;cursor:pointer;font-family:inherit;transition:all .14s}
+.mc-tcard .mac button:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.mc-empty{font-size:12px;color:var(--tx3);text-align:center;padding:12px 0}
+.mc-drop-area{margin:0 10px 10px;padding:10px;border:1px dashed var(--bdr);border-radius:7px;text-align:center;font-size:11.5px;color:var(--tx3);cursor:pointer;transition:all .15s}
+.mc-drop-area:hover{border-color:var(--ac);color:var(--ac)}
+.mc-assign-sel{width:100%;padding:6px 8px;background:var(--sur);border:1px solid var(--bdr);border-radius:6px;color:var(--tx);font-family:inherit;font-size:12px;margin-bottom:6px;outline:none}
+.mc-assign-sel:focus{border-color:var(--ac)}
+
+/* ── AUTOMAP BANNER ── */
+.am-banner{background:color-mix(in srgb,var(--ac) 7%,transparent);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.am-banner .at{font-size:13px;color:var(--ac2);font-weight:500}
+.am-banner .as{font-size:11.5px;color:var(--tx2);margin-top:3px}
+.unmapped-box{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px}
+.um-chip{display:inline-flex;flex-direction:column;gap:6px;background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:10px 12px;font-size:12px}
+.um-chip .un{font-weight:600;font-family:monospace}
+.um-chip .ud{font-size:10.5px;color:var(--tx2)}
+.um-chip select{padding:4px 7px;background:var(--sur);border:1px solid var(--bdr);border-radius:5px;color:var(--tx);font-family:inherit;font-size:11.5px;outline:none}
+.um-chip select:focus{border-color:var(--ac)}
+
+/* ── ACCESS TABLE ── */
+.acc-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.acc-head{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.acc-head h3{font-size:13px;font-weight:700}
+table.atbl{width:100%;border-collapse:collapse;font-size:13px}
+table.atbl thead th{background:var(--sur2);padding:10px 14px;text-align:left;font-size:10.5px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr);white-space:nowrap}
+table.atbl tbody tr{border-bottom:1px solid var(--bdr);transition:background .12s}
+table.atbl tbody tr:last-child{border-bottom:none}
+table.atbl tbody tr:hover{background:var(--sur2)}
+table.atbl td{padding:11px 14px;vertical-align:middle}
+.emp-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.role-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.rp-admin{background:color-mix(in srgb,#ef4444 13%,transparent);color:#f87171;border:1px solid color-mix(in srgb,#ef4444 25%,transparent)}
+.rp-analyst{background:color-mix(in srgb,#3b82f6 13%,transparent);color:#60a5fa;border:1px solid color-mix(in srgb,#3b82f6 25%,transparent)}
+.rp-dm{background:color-mix(in srgb,#22c55e 13%,transparent);color:#4ade80;border:1px solid color-mix(in srgb,#22c55e 25%,transparent)}
+.rp-dev{background:color-mix(in srgb,#a78bfa 13%,transparent);color:#c4b5fd;border:1px solid color-mix(in srgb,#a78bfa 25%,transparent)}
+.rp-ux{background:color-mix(in srgb,#f97316 13%,transparent);color:#fb923c;border:1px solid color-mix(in srgb,#f97316 25%,transparent)}
+.toggle{position:relative;width:38px;height:21px;flex-shrink:0;display:inline-block}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.ttr{position:absolute;inset:0;background:var(--bdr2);border-radius:20px;cursor:pointer;transition:background .18s}
+.toggle input:checked+.ttr{background:var(--ac)}
+.ttr::after{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle input:checked+.ttr::after{transform:translateX(17px)}
+.role-sel{padding:5px 8px;border-radius:6px;border:1px solid var(--bdr);background:var(--sur2);color:var(--tx);font-family:inherit;font-size:11.5px;outline:none;transition:border-color .15s}
+.role-sel:focus{border-color:var(--ac)}
+.role-sel:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── MODAL ── */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s}
+.mbg.open{opacity:1;pointer-events:all}
+.modal{background:var(--sur);border:1px solid var(--bdr2);border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(.96);transition:transform .22s;box-shadow:0 28px 80px rgba(0,0,0,.6)}
+.mbg.open .modal{transform:scale(1)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--bdr)}
+.mh h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.mclose{background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx2);font-size:15px;transition:all .14s}
+.mclose:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.mb{padding:24px}
+.mf{padding:16px 24px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:flex-end;gap:10px}
+
+/* WIZARD */
+.wiz-steps{display:flex;margin-bottom:24px;position:relative}
+.wiz-steps::before{content:'';position:absolute;top:13px;left:0;right:0;height:1px;background:var(--bdr);z-index:0}
+.ws{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
+.ws-n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;border:2px solid var(--bdr);background:var(--sur);color:var(--tx2);transition:all .2s}
+.ws-l{font-size:10.5px;font-weight:600;color:var(--tx2);text-align:center;line-height:1.3}
+.ws.done .ws-n{border-color:var(--green);background:color-mix(in srgb,#22c55e 14%,transparent);color:var(--green)}
+.ws.active .ws-n{border-color:var(--ac);background:var(--ac);color:#fff}
+.ws.active .ws-l{color:var(--ac)}
+.wp{display:none}.wp.on{display:block;animation:fadeUp .25s ease both}
+
+/* FORM */
+.fr{margin-bottom:14px}
+.fr label{display:block;font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.fr input,.fr select,.fr textarea{width:100%;padding:9px 12px;background:var(--sur2);border:1px solid var(--bdr2);border-radius:8px;color:var(--tx);font-family:inherit;font-size:13px;outline:none;transition:border-color .15s}
+.fr input:focus,.fr select:focus,.fr textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent)}
+.fr textarea{resize:vertical;min-height:72px}
+.fr .hint{font-size:11.5px;color:var(--tx2);margin-top:4px}
+.fr-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inp-pfx{display:flex;border:1px solid var(--bdr2);border-radius:8px;overflow:hidden;transition:border-color .15s}
+.inp-pfx:focus-within{border-color:var(--ac)}
+.inp-pfx .pfx{padding:9px 12px;font-size:12.5px;color:var(--tx2);border-right:1px solid var(--bdr2);white-space:nowrap;background:var(--sur3);font-family:monospace}
+.inp-pfx input{border:none;border-radius:0;background:var(--sur2);padding:9px 12px;flex:1;color:var(--tx);font-family:monospace;font-size:13px;outline:none}
+.area-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.area-opt{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bdr);border-radius:7px;cursor:pointer;transition:all .14s}
+.area-opt:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 5%,transparent)}
+.area-opt input[type=checkbox]{width:14px;height:14px;accent-color:var(--ac)}
+.area-opt span{font-size:12.5px;font-weight:500}
+.preview-box{background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:12px 14px;margin-top:10px}
+.preview-box .pb-ttl{font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.pb-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:4px}
+.pb-row:last-child{margin-bottom:0}
+.pb-tbl{font-family:monospace;font-weight:600;flex:1}
+.pb-arr{color:var(--tx3)}
+
+/* ACCESS GRANT ROW */
+.emp-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;margin-bottom:6px}
+.emp-row .en{font-size:13px;font-weight:600;flex:1}
+.emp-row .er{font-size:11px;color:var(--tx2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:800;transform:translateY(80px);opacity:0;transition:all .3s;max-width:340px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.info{border-left:3px solid var(--ac)}
+.toast.warn{border-left:3px solid var(--yel)}
+.toast.error{border-left:3px solid var(--red)}
+
+.empty-s{text-align:center;padding:36px 20px;color:var(--tx2);font-size:13px}
+.empty-s .ei{font-size:30px;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="brand" href="dashboard-admin.html">Coinpedia AI</a>
+  <div class="nav-links">
+    <a href="dashboard-admin.html">📊 Dashboard</a>
+    <a href="Employees-Ultimez.html">👥 Employees</a>
+    <a href="companies.html">🏢 Companies</a>
+    <a href="admin.html">📈 QD Reports</a>
+    <a href="qd-tools.html">🛠 QD Tools</a>
+    <a href="growth.html">📊 Growth</a>
+    <a href="growth-admin.html" class="active">⚙ Growth Admin</a>
+  </div>
+  <div class="proj-switcher" id="pswitch">
+    <div class="psw-btn" id="pswBtn" onclick="toggleDrop()">
+      <span class="pd" id="pswDot"></span>
+      <span class="pn" id="pswName">—</span>
+      <span class="arr">▼</span>
+    </div>
+    <div class="psw-drop" id="pswDrop">
+      <div class="psw-dh">Switch Project</div>
+      <div id="pswList"></div>
+      <a class="psw-new" href="growth.html" style="text-decoration:none;border-top:1px solid var(--bdr);display:flex;align-items:center;gap:8px">↗ Open Growth Dashboard</a>
+      <div class="psw-new" onclick="openModal();closeDrop()">＋ Create New Project</div>
+    </div>
+  </div>
+  <button class="theme-btn" id="themeBtn">🌙</button>
+</nav>
+
+<!-- ── APP SHELL ── -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">Navigation</div>
+    <a class="sb-link on" id="sl-projects" onclick="showPane('projects',this)">
+      <span class="sl-icon">📁</span> All Projects <span class="sl-cnt" id="sc-proj">0</span>
+    </a>
+    <a class="sb-link" id="sl-datasets" onclick="showPane('datasets',this)">
+      <span class="sl-icon">🗄</span> Datasets &amp; Tables <span class="sl-cnt" id="sc-ds">—</span>
+    </a>
+    <a class="sb-link" id="sl-mapping" onclick="showPane('mapping',this)">
+      <span class="sl-icon">🗺</span> Area Mapping <span class="sl-cnt" id="sc-map">—</span>
+    </a>
+    <a class="sb-link" id="sl-access" onclick="showPane('access',this)">
+      <span class="sl-icon">🔐</span> Access Control <span class="sl-cnt" id="sc-acc">—</span>
+    </a>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Active Project</div>
+    <div class="sb-proj-list" id="sbProjList"></div>
+    <div class="sb-divider"></div>
+    <a class="sb-link" href="growth.html" style="background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac2);font-weight:600;margin:8px 8px 4px;border:1px solid color-mix(in srgb,var(--ac) 20%,transparent);border-radius:8px">
+      <span class="sl-icon">↗</span> Open Growth Dashboard
+    </a>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── PANE: PROJECTS ── -->
+    <div class="pane on" id="pane-projects">
+      <div class="sec-head">
+        <div><h1>Projects</h1><div class="sub">Create and manage growth intelligence projects</div></div>
+        <button class="btn btn-ac" onclick="openModal()">＋ New Project</button>
+      </div>
+      <div class="proj-grid" id="projGrid"></div>
+    </div>
+
+    <!-- ── PANE: DATASETS ── -->
+    <div class="pane" id="pane-datasets">
+      <div class="sec-head">
+        <div>
+          <h1>Datasets &amp; Tables</h1>
+          <div class="sub" id="dsCtxSub">Active project: —</div>
+        </div>
+        <button class="btn btn-ac btn-sm" onclick="runAutoMap()"><span id="amIcon">⚡</span> Auto-Map All</button>
+      </div>
+      <div class="ds-layout">
+        <div class="ds-sidebar">
+          <div class="ds-sh"><span>Datasets</span><button class="btn btn-ghost btn-sm" onclick="toggleDsAdd()" id="dsAddBtn">＋ Add</button></div>
+          <div class="ds-list" id="dsList"></div>
+          <div class="ds-add" id="dsAddForm" style="display:none">
+            <input id="dsNameIn" placeholder="Dataset ID  e.g. cp_wp_bigquery" style="font-family:monospace" />
+            <select id="dsRegIn">
+              <option value="us-central1">us-central1</option>
+              <option value="asia-south1">asia-south1</option>
+              <option value="us-east1">us-east1</option>
+              <option value="eu-west1">eu-west1</option>
+            </select>
+            <button class="btn btn-ac" style="width:100%;justify-content:center" onclick="addDataset()">Add Dataset</button>
+          </div>
+        </div>
+        <div class="ds-main">
+          <div class="ds-mh">
+            <span class="title" id="dsMTitle">📦 Select a dataset</span>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-ghost btn-sm" id="addTblBtn" onclick="toggleTblAdd()" style="display:none">＋ Add Table</button>
+              <button class="btn btn-red btn-sm" id="delDsBtn" onclick="deleteDataset()" style="display:none">🗑 Dataset</button>
+            </div>
+          </div>
+          <div class="ds-mb" id="dsBody">
+            <div class="empty-s"><span class="ei">🗃</span>Pick a dataset from the left</div>
+          </div>
+          <div class="add-tbl-strip" id="addTblStrip">
+            <h4>Add Table</h4>
+            <div class="add-tbl-row">
+              <div class="field">
+                <label>Table ID</label>
+                <input id="tblIdIn" placeholder="matomo_log_visit" style="font-family:monospace" oninput="liveDetect()" />
+              </div>
+              <div class="field">
+                <label>Map to Area</label>
+                <select id="tblAreaIn">
+                  <option value="">Auto-detect</option>
+                  <option value="TRAFFIC">📈 Traffic</option>
+                  <option value="SEO">🔍 SEO</option>
+                  <option value="UX">🖱 UX</option>
+                  <option value="CONTENT">📝 Content</option>
+                  <option value="TECHNICAL">⚙ Technical</option>
+                </select>
+              </div>
+              <button class="btn btn-ac" onclick="addTable()">Add</button>
+            </div>
+            <div class="auto-preview" id="liveDetectPrev"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANE: MAPPING ── -->
+    <div class="pane" id="pane-mapping">
+      <div class="sec-head">
+        <div><h1>Area Mapping</h1><div class="sub">Assign BigQuery tables to the 5 discovery areas</div></div>
+        <button class="btn btn-ac" onclick="runAutoMap()"><span id="amIcon2">⚡</span> Run Auto-Map</button>
+      </div>
+      <div class="am-banner">
+        <div>
+          <div class="at">⚡ Auto-Map uses keyword detection to assign tables instantly</div>
+          <div class="as">visit/session/bounce → Traffic · gsc/keyword/ahrefs → SEO · clarity/rage/scroll → UX · post/article → Content · alert/404/vital → Technical</div>
+        </div>
+      </div>
+      <div class="sec-lbl">Mapped — per Area</div>
+      <div class="map-grid" id="mapGrid"></div>
+      <div style="margin-top:20px">
+        <div class="sec-lbl">Unmapped Tables</div>
+        <div class="unmapped-box" id="unmappedBox"></div>
+      </div>
+    </div>
+
+    <!-- ── PANE: ACCESS ── -->
+    <div class="pane" id="pane-access">
+      <div class="sec-head">
+        <div>
+          <h1>Access Control</h1>
+          <div class="sub">Manage which employees can access and switch to each project</div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="grantAll()">Grant All Access</button>
+      </div>
+      <div class="acc-wrap">
+        <div class="acc-head">
+          <h3>👥 Employees — <span id="accProjLbl" style="color:var(--ac2)"></span></h3>
+          <div style="font-size:12px;color:var(--tx2)" id="accStats"></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="atbl">
+            <thead><tr>
+              <th>Employee</th><th>Team Role</th><th>Access</th>
+              <th>Project Role</th><th>Can Switch</th><th>Last Active</th>
+            </tr></thead>
+            <tbody id="accBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- ── CREATE PROJECT MODAL ── -->
+<div class="mbg" id="modal" onclick="handleMBg(event)">
+  <div class="modal">
+    <div class="mh">
+      <h2>Create New Project</h2>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="wiz-steps">
+        <div class="ws active" id="ws1"><div class="ws-n">1</div><div class="ws-l">Basics</div></div>
+        <div class="ws" id="ws2"><div class="ws-n">2</div><div class="ws-l">Dataset</div></div>
+        <div class="ws" id="ws3"><div class="ws-n">3</div><div class="ws-l">Access</div></div>
+      </div>
+      <!-- Step 1 -->
+      <div class="wp on" id="wp1">
+        <div class="fr"><label>Project Name</label><input id="np-name" placeholder="e.g. Coinpedia Crypto 2025" /></div>
+        <div class="fr"><label>GCP Project ID</label><div class="inp-pfx"><span class="pfx">gcp://</span><input id="np-gcp" placeholder="for-ga4-bitquery-new" /></div></div>
+        <div class="fr-2 fr">
+          <div><label>Region</label><select id="np-region"><option value="us-central1">us-central1</option><option value="asia-south1">asia-south1</option><option value="us-east1">us-east1</option><option value="eu-west1">eu-west1</option></select></div>
+          <div><label>Timezone</label><select id="np-tz"><option value="Asia/Kolkata">Asia/Kolkata (IST)</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option></select></div>
+        </div>
+        <div class="fr"><label>Description</label><textarea id="np-desc" placeholder="Short description…"></textarea></div>
+        <div class="fr">
+          <label>Discovery Areas</label>
+          <div class="area-grid">
+            <label class="area-opt"><input type="checkbox" value="TRAFFIC" checked><span>📈 Traffic</span></label>
+            <label class="area-opt"><input type="checkbox" value="SEO" checked><span>🔍 SEO</span></label>
+            <label class="area-opt"><input type="checkbox" value="UX" checked><span>🖱 UX</span></label>
+            <label class="area-opt"><input type="checkbox" value="CONTENT" checked><span>📝 Content</span></label>
+            <label class="area-opt"><input type="checkbox" value="TECHNICAL" checked><span>⚙ Technical</span></label>
+          </div>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="wp" id="wp2">
+        <div style="background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid color-mix(in srgb,var(--ac) 20%,transparent);border-radius:8px;padding:11px 14px;margin-bottom:16px;font-size:13px;color:var(--ac2)">Add your first dataset. More can be added later in Datasets &amp; Tables.</div>
+        <div class="fr"><label>Dataset ID</label><input id="np-ds" placeholder="cp_wp_bigquery" style="font-family:monospace" /></div>
+        <div class="fr"><label>Initial Tables <span style="font-weight:400;color:var(--tx2)">(comma-separated)</span></label><input id="np-tbls" placeholder="matomo_log_visit, matomo_log_action, gsc_keywords" style="font-family:monospace" oninput="previewMap()" /></div>
+        <div id="np-prev"></div>
+        <div class="fr" style="margin-top:8px"><button class="btn btn-ac btn-sm" onclick="previewMap()">⚡ Preview Auto-Map</button></div>
+      </div>
+      <!-- Step 3 -->
+      <div class="wp" id="wp3">
+        <div style="font-size:13px;color:var(--tx2);margin-bottom:14px">Select employees who can access and switch to this project.</div>
+        <div id="np-emps"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" id="mBack" onclick="wizBack()" style="display:none">← Back</button>
+      <span style="flex:1;font-size:12px;color:var(--tx2)" id="mStep">Step 1 of 3</span>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-ac" id="mNext" onclick="wizNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   CONSTANTS & SEED
+════════════════════════════════════════ */
+const STATE_KEY = 'qd_growth_state';
+
+const SEED = {
+  activeProjectId: 'proj-1',
+  currentUser: { id:'emp-1', name:'Qadir', role:'admin' },
+  projects: [
+    {
+      id:'proj-1', name:'Coinpedia Main', gcp:'for-ga4-bitquery-new',
+      region:'us-central1', tz:'Asia/Kolkata', color:'#3b82f6', status:'live',
+      desc:'Primary Coinpedia growth intelligence project',
+      areas:['TRAFFIC','SEO','UX','CONTENT','TECHNICAL'],
+      datasets:{
+        'cp_wp_bigquery':{ region:'us-central1', tables:[
+          {id:'matomo_log_visit',rows:'4.2M',area:'TRAFFIC',cols:['idvisit STRING','idvisitor STRING','visit_last_action_time TIMESTAMP','bounce_count INT64','visitCount INT64']},
+          {id:'matomo_log_action',rows:'18.4M',area:'TRAFFIC',cols:['idaction INT64','name STRING','type INT64','_PARTITIONTIME TIMESTAMP']},
+          {id:'matomo_log_link_visit_action',rows:'22.1M',area:'TRAFFIC',cols:['idlink_va INT64','idvisit INT64','idaction_url INT64','server_time TIMESTAMP']},
+          {id:'matomo_alert',rows:'240',area:'TECHNICAL',cols:['idalert INT64','name STRING','period STRING','metric STRING','threshold FLOAT64']},
+          {id:'matomo_alert_triggered',rows:'1.2K',area:'TECHNICAL',cols:['idalert INT64','period_date DATE','value FLOAT64','triggered_at TIMESTAMP']},
+        ]},
+        'qd_cp_app_events':{ region:'us-central1', tables:[
+          {id:'gsc_clicks_impressions',rows:'680K',area:'SEO',cols:['date DATE','page STRING','query STRING','clicks INT64','impressions INT64','ctr FLOAT64','position FLOAT64']},
+          {id:'gsc_top_pages',rows:'12K',area:'SEO',cols:['date DATE','page STRING','clicks INT64','impressions INT64']},
+          {id:'gsc_keywords',rows:'84K',area:'SEO',cols:['date DATE','query STRING','ctr FLOAT64','position FLOAT64']},
+          {id:'gsc_index_status',rows:'28K',area:'TECHNICAL',cols:['url STRING','coverage_state STRING','last_crawled DATE']},
+          {id:'gsc_crawl_errors',rows:'2.4K',area:'TECHNICAL',cols:['url STRING','error_type STRING','first_detected TIMESTAMP']},
+        ]},
+        'app_events_mongodb':{ region:'us-central1', tables:[
+          {id:'cp_wp_posts',rows:'74K',area:'CONTENT',cols:['data JSON','_id STRING','_PARTITIONTIME TIMESTAMP']},
+          {id:'cp_wp_postmeta',rows:'420K',area:'CONTENT',cols:['data JSON','_id STRING']},
+        ]},
+        'admin_config':{ region:'us-central1', tables:[
+          {id:'qd_growth_findings',rows:'0',area:'TRAFFIC',cols:['finding_id STRING','area STRING','severity STRING','discovered_at TIMESTAMP']},
+          {id:'qd_growth_tasks',rows:'0',area:'TRAFFIC',cols:['task_id STRING','finding_id STRING','status STRING','created_at TIMESTAMP']},
+        ]},
+      },
+      access:['emp-1','emp-2','emp-3','emp-4','emp-5','emp-6','emp-7','emp-8'],
+      projectRoles:{'emp-1':'admin','emp-2':'analyst','emp-3':'analyst','emp-4':'dm','emp-5':'dm','emp-6':'ux','emp-7':'dev','emp-8':'analyst'},
+      findings:{TRAFFIC:7,SEO:23,UX:10,CONTENT:18,TECHNICAL:12},
+      tasks:{OPEN:7,IN_PROGRESS:3,VERIFIED:4}
+    },
+    {
+      id:'proj-2', name:'Coinpedia Pro App', gcp:'coinpedia-pro-gcp',
+      region:'asia-south1', tz:'Asia/Kolkata', color:'#22c55e', status:'live',
+      desc:'Growth tracking for app.coinpedia.org',
+      areas:['TRAFFIC','SEO','CONTENT'],
+      datasets:{ 'pro_analytics':{ region:'asia-south1', tables:[
+        {id:'ga4_events',rows:'8.2M',area:'TRAFFIC',cols:['event_name STRING','user_pseudo_id STRING','event_timestamp INT64']},
+        {id:'gsc_pro_pages',rows:'44K',area:'SEO',cols:['date DATE','page STRING','clicks INT64']},
+      ]}},
+      access:['emp-1','emp-2','emp-3'],
+      projectRoles:{'emp-1':'admin','emp-2':'analyst','emp-3':'analyst'},
+      findings:{TRAFFIC:3,SEO:8,UX:0,CONTENT:5,TECHNICAL:2},
+      tasks:{OPEN:3,IN_PROGRESS:1,VERIFIED:2}
+    },
+    {
+      id:'proj-3', name:'QD NewsIntel Growth', gcp:'newsintel-gcp-prod',
+      region:'us-central1', tz:'UTC', color:'#f59e0b', status:'draft',
+      desc:'Growth for newsintel.abnapps.in',
+      areas:['TRAFFIC','CONTENT','TECHNICAL'],
+      datasets:{},
+      access:['emp-1'],
+      projectRoles:{'emp-1':'admin'},
+      findings:{TRAFFIC:0,SEO:0,UX:0,CONTENT:0,TECHNICAL:0},
+      tasks:{OPEN:0,IN_PROGRESS:0,VERIFIED:0}
+    }
+  ]
+};
+
+const EMPLOYEES = [
+  {id:'emp-1',name:'Qadir',role:'Admin',dept:'Ultimez',color:'#3b82f6',last:'5m ago'},
+  {id:'emp-2',name:'Arjun K',role:'Analyst',dept:'Ultimez',color:'#22c55e',last:'2h ago'},
+  {id:'emp-3',name:'Sneha R',role:'Analyst',dept:'Ultimez',color:'#a78bfa',last:'1d ago'},
+  {id:'emp-4',name:'Priya M',role:'Digital Marketing',dept:'Coinpedia',color:'#f97316',last:'3h ago'},
+  {id:'emp-5',name:'Rahul D',role:'Digital Marketing',dept:'Coinpedia',color:'#f59e0b',last:'4h ago'},
+  {id:'emp-6',name:'Sana K',role:'UX / UI',dept:'Ultimez',color:'#ec4899',last:'1h ago'},
+  {id:'emp-7',name:'Dev T',role:'Developer',dept:'Ultimez',color:'#06b6d4',last:'30m ago'},
+  {id:'emp-8',name:'Mina V',role:'Analyst',dept:'Coinpedia',color:'#84cc16',last:'2d ago'},
+];
+
+const AUTO_RULES = {
+  TRAFFIC:  ['visit','session','bounce','log_visit','log_action','pageview','ga4','event','behavior','traffic','matomo_log'],
+  SEO:      ['gsc','keyword','backlink','search','ahrefs','rank','impression','click','position','ctr','query','serp'],
+  UX:       ['clarity','rage','dead','scroll','heatmap','recording','quick_back','engagement'],
+  CONTENT:  ['post','article','wp_post','editorial','content','meta','blog','news','publish','cp_wp'],
+  TECHNICAL:['alert','error','crawl','index','vital','lcp','cls','fid','404','coverage','robot','sitemap','speed','triggered'],
+};
+
+const AREA_META = {
+  TRAFFIC:  {icon:'📈',color:'#3b82f6'},
+  SEO:      {icon:'🔍',color:'#a78bfa'},
+  UX:       {icon:'🖱',color:'#f97316'},
+  CONTENT:  {icon:'📝',color:'#22c55e'},
+  TECHNICAL:{icon:'⚙',color:'#ef4444'},
+};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let ST = JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || JSON.parse(JSON.stringify(SEED));
+let activeDsId = null;
+let wizStep = 1;
+let showDsAdd = false, showTblAdd = false;
+
+function save() { localStorage.setItem(STATE_KEY, JSON.stringify(ST)); }
+function getProj() { return ST.projects.find(p=>p.id===ST.activeProjectId) || ST.projects[0]; }
+
+/* ════════════════════════════════════════
+   THEME
+════════════════════════════════════════ */
+const tBtn = document.getElementById('themeBtn');
+const sv = localStorage.getItem('qd-theme') || 'dark';
+if (sv==='light') document.documentElement.classList.add('light');
+tBtn.textContent = sv==='light'?'🌙':'☀️';
+tBtn.onclick = () => {
+  const l = document.documentElement.classList.toggle('light');
+  localStorage.setItem('qd-theme', l?'light':'dark');
+  tBtn.textContent = l?'🌙':'☀️';
+};
+
+/* ════════════════════════════════════════
+   PROJECT SWITCHER
+════════════════════════════════════════ */
+function toggleDrop() {
+  document.getElementById('pswBtn').classList.toggle('open');
+  document.getElementById('pswDrop').classList.toggle('open');
+}
+function closeDrop() {
+  document.getElementById('pswBtn').classList.remove('open');
+  document.getElementById('pswDrop').classList.remove('open');
+}
+document.addEventListener('click', e => { if (!document.getElementById('pswitch').contains(e.target)) closeDrop(); });
+
+function renderSwitcher() {
+  const p = getProj();
+  document.getElementById('pswDot').style.background = p.color;
+  document.getElementById('pswName').textContent = p.name;
+  const user = ST.currentUser;
+  const list = document.getElementById('pswList');
+  const accessible = ST.projects.filter(proj =>
+    user.role === 'admin' || proj.access.includes(user.id)
+  );
+  list.innerHTML = accessible.map(proj => `
+    <div class="psw-di ${proj.id===ST.activeProjectId?'cur':''}" onclick="switchProj('${proj.id}')">
+      <span class="dc" style="background:${proj.color}"></span>
+      <span class="dn">${proj.name}</span>
+      <span class="dg">${proj.gcp}</span>
+      <a href="growth.html" onclick="event.stopPropagation();ST.activeProjectId='${proj.id}';save();" style="font-size:11px;font-weight:700;color:var(--ac2);text-decoration:none;padding:2px 7px;border-radius:4px;border:1px solid color-mix(in srgb,var(--ac) 25%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);white-space:nowrap;flex-shrink:0">↗</a>
+    </div>`).join('');
+}
+
+function switchProj(id) {
+  ST.activeProjectId = id;
+  activeDsId = null;
+  save(); renderAll(); closeDrop();
+  showToast(`Switched to ${getProj().name}`, 'info');
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR & PANES
+════════════════════════════════════════ */
+function showPane(name, el) {
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('on'));
+  document.getElementById('pane-'+name).classList.add('on');
+  if (el) el.classList.add('on');
+  else document.getElementById('sl-'+name).classList.add('on');
+  if (name==='datasets') renderDatasets();
+  if (name==='mapping') renderMapping();
+  if (name==='access') renderAccess();
+}
+
+/* ════════════════════════════════════════
+   RENDER ALL
+════════════════════════════════════════ */
+function renderAll() {
+  renderSwitcher();
+  renderSidebar();
+  renderProjects();
+  renderDatasets();
+  renderMapping();
+  renderAccess();
+  updateCounts();
+}
+
+function updateCounts() {
+  const p = getProj();
+  const dsCount = Object.keys(p.datasets).length;
+  let tblCount=0, mapped=0;
+  Object.values(p.datasets).forEach(ds=>{ tblCount+=ds.tables.length; ds.tables.forEach(t=>{if(t.area)mapped++;}); });
+  document.getElementById('sc-proj').textContent = ST.projects.length;
+  document.getElementById('sc-ds').textContent = `${dsCount}D / ${tblCount}T`;
+  document.getElementById('sc-map').textContent = `${mapped}/${tblCount}`;
+  document.getElementById('sc-acc').textContent = p.access.length;
+}
+
+function renderSidebar() {
+  const p = getProj();
+  document.getElementById('sbProjList').innerHTML = ST.projects.map(proj =>
+    `<div class="sb-proj-item ${proj.id===ST.activeProjectId?'cur':''}" onclick="switchProj('${proj.id}')">
+      <span class="spi-dot" style="background:${proj.color}"></span>
+      <span class="spi-name">${proj.name}</span>
+      ${proj.id===ST.activeProjectId?'<span class="spi-badge">Active</span>':''}
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════
+   PROJECTS PANE
+════════════════════════════════════════ */
+function renderProjects() {
+  const grid = document.getElementById('projGrid');
+  grid.innerHTML = ST.projects.map(p => {
+    const ds = Object.keys(p.datasets).length;
+    let tbl=0; Object.values(p.datasets).forEach(d=>tbl+=d.tables.length);
+    const totalF = Object.values(p.findings||{}).reduce((a,b)=>a+b,0);
+    const isCur = p.id===ST.activeProjectId;
+    return `
+    <div class="proj-card ${isCur?'cur':''}" onclick="switchProj('${p.id}')">
+      <div class="pc-bar" style="background:${p.color}"></div>
+      <div class="pc-top">
+        <div class="pc-ico">🏗</div>
+        <div class="pc-badges">
+          <span class="badge b-${p.status}">${p.status.toUpperCase()}</span>
+          ${isCur?'<span class="badge b-cur">ACTIVE</span>':''}
+        </div>
+      </div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-gcp">${p.gcp} · ${p.region}</div>
+      <div class="pc-metrics">
+        <div class="pc-m"><div class="mv">${ds}</div><div class="ml">Datasets</div></div>
+        <div class="pc-m"><div class="mv">${tbl}</div><div class="ml">Tables</div></div>
+        <div class="pc-m"><div class="mv">${p.access.length}</div><div class="ml">Employees</div></div>
+        <div class="pc-m"><div class="mv">${totalF}</div><div class="ml">Findings</div></div>
+      </div>
+      <div class="pc-acts">
+        ${!isCur?`<button class="btn btn-green btn-sm" onclick="event.stopPropagation();switchProj('${p.id}')">⚡ Switch</button>`:'<button class="btn btn-ghost btn-sm" disabled style="opacity:.4">✓ Active</button>'}
+        <a class="btn btn-ac btn-sm" href="growth.html" onclick="event.stopPropagation();switchProj('${p.id}')" style="text-decoration:none">↗ View</a>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();switchProj('${p.id}');showPane('datasets',document.getElementById('sl-datasets'))">🗄 Datasets</button>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();switchProj('${p.id}');showPane('access',document.getElementById('sl-access'))">🔐 Access</button>
+        ${p.id!=='proj-1'?`<button class="btn btn-red btn-sm" onclick="event.stopPropagation();delProject('${p.id}')">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('') +
+  `<div class="proj-card proj-card-new" onclick="openModal()">
+    <div class="pni">＋</div><div class="pnl">Create New Project</div>
+  </div>`;
+}
+
+function delProject(id) {
+  if (!confirm('Delete this project? Cannot be undone.')) return;
+  ST.projects = ST.projects.filter(p=>p.id!==id);
+  if (ST.activeProjectId===id) ST.activeProjectId = ST.projects[0].id;
+  save(); renderAll(); showToast('Project deleted','warn');
+}
+
+/* ════════════════════════════════════════
+   DATASETS PANE
+════════════════════════════════════════ */
+function renderDatasets() {
+  const p = getProj();
+  document.getElementById('dsCtxSub').textContent = `Active: ${p.name} · ${p.gcp}`;
+  const keys = Object.keys(p.datasets);
+  const list = document.getElementById('dsList');
+  list.innerHTML = keys.length ? keys.map(ds=>{
+    const cnt = p.datasets[ds].tables.length;
+    return `<div class="ds-it ${ds===activeDsId?'on':''}" onclick="selectDs('${ds}')">
+      <span class="din">📦 ${ds}</span><span class="dic">${cnt}</span>
+    </div>`;
+  }).join('') : '<div class="empty-s" style="padding:20px"><span class="ei">📦</span>No datasets</div>';
+  if (activeDsId && p.datasets[activeDsId]) renderDsBody(activeDsId);
+  else { document.getElementById('dsBody').innerHTML='<div class="empty-s"><span class="ei">🗃</span>Select a dataset</div>'; document.getElementById('dsMTitle').textContent='📦 Select a dataset'; document.getElementById('addTblBtn').style.display='none'; document.getElementById('delDsBtn').style.display='none'; }
+}
+
+function selectDs(id) {
+  activeDsId = id;
+  document.getElementById('addTblBtn').style.display='';
+  document.getElementById('delDsBtn').style.display='';
+  renderDatasets();
+}
+
+function renderDsBody(dsId) {
+  const p = getProj();
+  const ds = p.datasets[dsId];
+  document.getElementById('dsMTitle').innerHTML = `📦 ${dsId} <span style="font-size:11px;color:var(--tx2);font-family:sans-serif;font-weight:400">· ${ds.region}</span>`;
+  if (!ds.tables.length) { document.getElementById('dsBody').innerHTML='<div class="empty-s"><span class="ei">🗃</span>No tables — add one below</div>'; return; }
+  document.getElementById('dsBody').innerHTML =
+    `<div class="tr-head"><span></span><span>Table</span><span>Rows</span><span>Area</span><span></span><span></span></div>` +
+    ds.tables.map((t,i)=>{
+      const cols = (t.cols||['data JSON']).map(c=>{const[n,...ty]=c.split(' ');return`<span class="col-chip">${n}<span class="ct">${ty.join(' ')}</span></span>`;}).join('');
+      const area = t.area;
+      return `
+      <div class="tr">
+        <button class="tr-xbtn" onclick="toggleSchema('sc-${dsId}-${i}')">▸</button>
+        <span class="tr-name">📋 ${t.id}</span>
+        <span class="tr-rows">${t.rows||'—'}</span>
+        <span><span class="map-tag mt-${area||'NONE'}" onclick="cycleArea('${dsId}',${i})" title="Click to cycle">${area||'UNSET'}</span></span>
+        <button class="btn btn-green btn-sm" onclick="autoOne('${dsId}',${i})">⚡</button>
+        <button class="btn btn-red btn-sm" onclick="rmTable('${dsId}',${i})">🗑</button>
+      </div>
+      <div class="schema-row" id="sc-${dsId}-${i}">
+        <div style="font-size:10.5px;font-weight:700;color:var(--tx2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em">Columns</div>
+        <div class="col-chips">${cols}</div>
+      </div>`;
+    }).join('');
+}
+
+function toggleSchema(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('open');
+  const btn = el.previousElementSibling?.querySelector('.tr-xbtn');
+  if (btn) btn.textContent = el.classList.contains('open')?'▾':'▸';
+}
+
+const AREA_CYCLE = ['TRAFFIC','SEO','UX','CONTENT','TECHNICAL',null];
+function cycleArea(dsId,idx) {
+  const p=getProj(), t=p.datasets[dsId].tables[idx];
+  const ci = AREA_CYCLE.indexOf(t.area);
+  t.area = AREA_CYCLE[(ci+1)%AREA_CYCLE.length];
+  save(); renderDsBody(dsId); renderMapping(); updateCounts();
+}
+
+function autoOne(dsId,idx) {
+  const p=getProj(), t=p.datasets[dsId].tables[idx];
+  const a = detect(t.id,dsId);
+  if (a) { t.area=a; save(); renderDsBody(dsId); renderMapping(); updateCounts(); showToast(`${t.id} → ${a}`,'success'); }
+  else showToast(`Cannot auto-detect area for "${t.id}"`,'warn');
+}
+
+function rmTable(dsId,idx) {
+  const p=getProj();
+  const name = p.datasets[dsId].tables[idx].id;
+  if (!confirm(`Remove table "${name}"?`)) return;
+  p.datasets[dsId].tables.splice(idx,1);
+  save(); renderDsBody(dsId); renderMapping(); updateCounts(); showToast(`${name} removed`,'warn');
+}
+
+let dsAddOpen=false, tblAddOpen=false;
+function toggleDsAdd() { dsAddOpen=!dsAddOpen; document.getElementById('dsAddForm').style.display=dsAddOpen?'block':'none'; document.getElementById('dsAddBtn').textContent=dsAddOpen?'✕ Close':'＋ Add'; }
+function toggleTblAdd() { tblAddOpen=!tblAddOpen; document.getElementById('addTblStrip').style.display=tblAddOpen?'block':'none'; document.getElementById('addTblBtn').textContent=tblAddOpen?'✕ Close':'＋ Add Table'; }
+
+function addDataset() {
+  const id=document.getElementById('dsNameIn').value.trim().replace(/\s+/g,'_');
+  const region=document.getElementById('dsRegIn').value;
+  if (!id) { showToast('Enter a dataset ID','warn'); return; }
+  const p=getProj();
+  if (p.datasets[id]) { showToast('Dataset already exists','warn'); return; }
+  p.datasets[id]={region,tables:[]};
+  document.getElementById('dsNameIn').value='';
+  activeDsId=id;
+  save(); renderDatasets(); updateCounts(); showToast(`Dataset "${id}" added`,'success'); toggleDsAdd();
+}
+
+function deleteDataset() {
+  if (!activeDsId||!confirm(`Delete dataset "${activeDsId}" and all tables?`)) return;
+  const p=getProj();
+  delete p.datasets[activeDsId]; activeDsId=null;
+  save(); renderDatasets(); renderMapping(); updateCounts(); showToast('Dataset deleted','warn');
+}
+
+function addTable() {
+  const id=document.getElementById('tblIdIn').value.trim().replace(/\s+/g,'_');
+  const sel=document.getElementById('tblAreaIn').value;
+  if (!id||!activeDsId) { showToast('Enter a table ID','warn'); return; }
+  const p=getProj();
+  const area=sel||detect(id,activeDsId);
+  p.datasets[activeDsId].tables.push({id,rows:'—',area:area||null,cols:['data JSON']});
+  document.getElementById('tblIdIn').value=''; document.getElementById('tblAreaIn').value=''; document.getElementById('liveDetectPrev').innerHTML='';
+  save(); renderDsBody(activeDsId); renderMapping(); updateCounts(); showToast(`"${id}" added${area?' → '+area:' (unmapped)'}`,'success');
+}
+
+function liveDetect() {
+  const v=document.getElementById('tblIdIn').value.trim();
+  const a=v?detect(v,activeDsId||''):null;
+  document.getElementById('liveDetectPrev').innerHTML = a
+    ? `Auto-detect: <span class="map-tag mt-${a}" style="font-size:10.5px">${a}</span>`
+    : v?'<span style="color:var(--tx3)">No match found</span>':'';
+}
+
+/* ════════════════════════════════════════
+   AUTO-MAP ENGINE
+════════════════════════════════════════ */
+function detect(tbl, dsId) {
+  const text = (tbl+' '+dsId).toLowerCase();
+  for (const [area, kws] of Object.entries(AUTO_RULES)) {
+    if (kws.some(k=>text.includes(k))) return area;
+  }
+  return null;
+}
+
+function runAutoMap() {
+  const icons = ['amIcon','amIcon2'].map(id=>document.getElementById(id)).filter(Boolean);
+  icons.forEach(ic=>ic.style.animation='spin .7s linear infinite');
+  showToast('Running auto-map…','info');
+  setTimeout(()=>{
+    const p=getProj(); let mapped=0,skip=0;
+    Object.entries(p.datasets).forEach(([dsId,ds])=>{
+      ds.tables.forEach(t=>{
+        const a=detect(t.id,dsId);
+        if(a){t.area=a;mapped++;}else skip++;
+      });
+    });
+    save(); renderAll(); icons.forEach(ic=>ic.style.animation='');
+    showToast(`Auto-mapped ${mapped} table${mapped!==1?'s':''}${skip?' · '+skip+' undetected':''}`,mapped?'success':'warn');
+  },700);
+}
+
+/* ════════════════════════════════════════
+   MAPPING PANE
+════════════════════════════════════════ */
+function renderMapping() {
+  const p=getProj();
+  const byArea={TRAFFIC:[],SEO:[],UX:[],CONTENT:[],TECHNICAL:[],NONE:[]};
+  Object.entries(p.datasets).forEach(([dsId,ds])=>{
+    ds.tables.forEach(t=>{ (byArea[t.area]||byArea.NONE).push({...t,dsId}); });
+  });
+  document.getElementById('mapGrid').innerHTML = Object.entries(AREA_META).map(([area,m])=>{
+    const tbls=byArea[area];
+    return `<div class="map-col">
+      <div class="mc-bar" style="background:${m.color}"></div>
+      <div class="mc-head"><span class="mc-ico">${m.icon}</span><span class="mc-name">${area}</span><span class="mc-cnt">${tbls.length}</span></div>
+      <div class="mc-body">
+        ${tbls.length?tbls.map(t=>`
+          <div class="mc-tcard">
+            <div class="mtn">${t.id}</div>
+            <div class="mds">${t.dsId}</div>
+            <div class="mac">
+              <button onclick="reassign('${t.dsId}','${t.id}','${area}')">↗ Move</button>
+              <button onclick="unassign('${t.dsId}','${t.id}')">✕</button>
+            </div>
+          </div>`).join(''):'<div class="mc-empty">No tables mapped</div>'}
+      </div>
+    </div>`;
+  }).join('');
+  // Unmapped
+  const um=byArea.NONE;
+  const umBox=document.getElementById('unmappedBox');
+  if (!um.length) { umBox.innerHTML='<div class="empty-s"><span class="ei">✅</span>All tables are mapped</div>'; return; }
+  umBox.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">` +
+    um.map(t=>`<div class="um-chip">
+      <span class="un">${t.id}</span><span class="ud">${t.dsId}</span>
+      <select onchange="assign('${t.dsId}','${t.id}',this.value)"><option value="">Assign area…</option>
+        ${Object.keys(AREA_META).map(a=>`<option value="${a}">${AREA_META[a].icon} ${a}</option>`).join('')}
+      </select></div>`).join('')+'</div>';
+}
+
+function reassign(dsId,tId,cur) {
+  const a=prompt(`Reassign "${tId}":\nTRAFFIC / SEO / UX / CONTENT / TECHNICAL`,cur);
+  if (!a) return;
+  const u=a.toUpperCase().trim();
+  if (!AREA_META[u]) { showToast('Invalid area','warn'); return; }
+  setArea(dsId,tId,u);
+}
+function unassign(dsId,tId) { setArea(dsId,tId,null); }
+function assign(dsId,tId,a) { if(a) setArea(dsId,tId,a); }
+function setArea(dsId,tId,a) {
+  const p=getProj();
+  const t=p.datasets[dsId]?.tables.find(t=>t.id===tId);
+  if(t){t.area=a;save();renderMapping();renderDsBody(dsId);updateCounts();showToast(`${tId} → ${a||'UNSET'}`,'success');}
+}
+
+/* ════════════════════════════════════════
+   ACCESS PANE
+════════════════════════════════════════ */
+function renderAccess() {
+  const p=getProj();
+  document.getElementById('accProjLbl').textContent=p.name;
+  document.getElementById('accStats').textContent=`${p.access.length} of ${EMPLOYEES.length} employees have access`;
+  const RC={'Admin':'rp-admin','Analyst':'rp-analyst','Digital Marketing':'rp-dm','Developer':'rp-dev','UX / UI':'rp-ux'};
+  document.getElementById('accBody').innerHTML = EMPLOYEES.map(e=>{
+    const has=p.access.includes(e.id);
+    const pr=p.projectRoles?.[e.id]||'';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="emp-av" style="background:${e.color}">${e.name[0]}</div>
+        <div><div style="font-weight:600;font-size:13px">${e.name}</div><div style="font-size:11px;color:var(--tx2)">${e.dept}</div></div>
+      </div></td>
+      <td><span class="role-pill ${RC[e.role]||'rp-analyst'}">${e.role}</span></td>
+      <td><label class="toggle"><input type="checkbox" ${has?'checked':''} onchange="toggleAcc('${e.id}',this.checked)"><span class="ttr"></span></label></td>
+      <td><select class="role-sel" ${!has?'disabled':''} onchange="setRole('${e.id}',this.value)">
+        <option value="">No role</option>
+        <option value="admin" ${pr==='admin'?'selected':''}>Admin</option>
+        <option value="analyst" ${pr==='analyst'?'selected':''}>Analyst</option>
+        <option value="dm" ${pr==='dm'?'selected':''}>Digital Marketing</option>
+        <option value="ux" ${pr==='ux'?'selected':''}>UX / UI</option>
+        <option value="dev" ${pr==='dev'?'selected':''}>Developer</option>
+      </select></td>
+      <td><span style="font-size:12px;color:${has?'var(--green)':'var(--tx3)'}">${has?'✓ Yes':'—'}</span></td>
+      <td style="font-size:12px;color:var(--tx2)">${e.last}</td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleAcc(id,val) {
+  const p=getProj();
+  if(val&&!p.access.includes(id)) p.access.push(id);
+  else if(!val){p.access=p.access.filter(i=>i!==id);if(p.projectRoles)delete p.projectRoles[id];}
+  save();renderAccess();updateCounts();
+  showToast(val?`Access granted to ${EMPLOYEES.find(e=>e.id===id)?.name}`:`Access revoked`,val?'success':'warn');
+}
+
+function setRole(id,role) {
+  const p=getProj();
+  if(!p.projectRoles)p.projectRoles={};
+  p.projectRoles[id]=role; save();
+  showToast(`Role set: ${role||'none'}`,'info');
+}
+
+function grantAll() {
+  const p=getProj();
+  EMPLOYEES.forEach(e=>{if(!p.access.includes(e.id))p.access.push(e.id);});
+  save();renderAccess();updateCounts();showToast('All employees granted access','success');
+}
+
+/* ════════════════════════════════════════
+   CREATE PROJECT MODAL
+════════════════════════════════════════ */
+function openModal() { wizStep=1; syncWiz(); buildEmpList(); resetForm(); document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function handleMBg(e) { if(e.target.id==='modal') closeModal(); }
+
+function resetForm() {
+  ['np-name','np-gcp','np-desc','np-ds','np-tbls'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('np-prev').innerHTML='';
+  document.querySelectorAll('.area-opt input').forEach(cb=>cb.checked=true);
+}
+
+function syncWiz() {
+  for(let i=1;i<=3;i++){
+    document.getElementById('wp'+i).className='wp'+(i===wizStep?' on':'');
+    const s=document.getElementById('ws'+i);
+    s.className='ws'+(i<wizStep?' done':i===wizStep?' active':'');
+  }
+  document.getElementById('mBack').style.display=wizStep>1?'':'none';
+  document.getElementById('mNext').textContent=wizStep===3?'✓ Create Project':'Next →';
+  document.getElementById('mStep').textContent=`Step ${wizStep} of 3`;
+}
+
+function wizNext() {
+  if(wizStep===1){
+    if(!document.getElementById('np-name').value.trim()||!document.getElementById('np-gcp').value.trim()){showToast('Name and GCP ID required','warn');return;}
+    wizStep=2;
+  } else if(wizStep===2) {
+    wizStep=3;
+  } else {
+    createProject();
+    return;
+  }
+  syncWiz();
+}
+function wizBack(){if(wizStep>1){wizStep--;syncWiz();}}
+
+function buildEmpList() {
+  document.getElementById('np-emps').innerHTML = EMPLOYEES.map(e=>`
+    <div class="emp-row">
+      <div class="emp-av" style="background:${e.color};width:28px;height:28px;font-size:12px">${e.name[0]}</div>
+      <div class="en">${e.name}</div><span class="er">${e.role} · ${e.dept}</span>
+      <label class="toggle"><input type="checkbox" class="np-emp-cb" value="${e.id}" ${e.id==='emp-1'?'checked':''}><span class="ttr"></span></label>
+    </div>`).join('');
+}
+
+function previewMap() {
+  const tbls=document.getElementById('np-tbls').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const ds=document.getElementById('np-ds').value.trim();
+  if(!tbls.length){showToast('Add some table names first','warn');return;}
+  const rows=tbls.map(t=>{const a=detect(t,ds);return`<div class="pb-row"><span class="pb-tbl">${t}</span><span class="pb-arr">→</span><span class="map-tag mt-${a||'NONE'}" style="font-size:10.5px">${a||'UNSET'}</span></div>`;});
+  document.getElementById('np-prev').innerHTML=`<div class="preview-box"><div class="pb-ttl">Auto-Map Preview</div>${rows.join('')}</div>`;
+}
+
+function createProject() {
+  const name=document.getElementById('np-name').value.trim();
+  const gcp=document.getElementById('np-gcp').value.trim();
+  const region=document.getElementById('np-region').value;
+  const tz=document.getElementById('np-tz').value;
+  const desc=document.getElementById('np-desc').value.trim();
+  const areas=[...document.querySelectorAll('.area-opt input:checked')].map(c=>c.value);
+  const dsId=document.getElementById('np-ds').value.trim();
+  const tblNames=document.getElementById('np-tbls').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const empIds=[...document.querySelectorAll('.np-emp-cb:checked')].map(c=>c.value);
+  const COLORS=['#3b82f6','#22c55e','#f59e0b','#a78bfa','#f97316','#ef4444','#ec4899','#06b6d4'];
+  const proj={
+    id:'proj-'+Date.now(), name, gcp, region, tz, desc, areas,
+    color:COLORS[ST.projects.length%COLORS.length],
+    status:'live', datasets:{},
+    access:empIds,
+    projectRoles:{[empIds[0]||'emp-1']:'admin'},
+    findings:{TRAFFIC:0,SEO:0,UX:0,CONTENT:0,TECHNICAL:0},
+    tasks:{OPEN:0,IN_PROGRESS:0,VERIFIED:0}
+  };
+  if(dsId){
+    proj.datasets[dsId]={region,tables:tblNames.map(id=>({id,rows:'—',area:detect(id,dsId)||null,cols:['data JSON']}))};
+  }
+  ST.projects.push(proj);
+  ST.activeProjectId=proj.id;
+  activeDsId=null;
+  save();renderAll();closeModal();
+  showToast(`"${name}" created!`,'success');
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* BOOT */
+renderAll();
+setTimeout(()=>{
+  const p=getProj(); let any=false;
+  Object.entries(p.datasets).forEach(([ds,d])=>d.tables.forEach(t=>{if(!t.area)any=true;}));
+  if(any) runAutoMap();
+},100);
+</script>
+</body>
+</html>

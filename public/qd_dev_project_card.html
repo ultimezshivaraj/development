@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QD Dev — Coinpedia Admin API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f5f6f8;
+  --bg-card:#ffffff;
+  --bg-surface:#f0f2f5;
+  --bg-hover:#edf0f4;
+  --border:#e2e6ed;
+  --border-soft:#eaecf0;
+  --border-hover:#c8cdd6;
+  --text-primary:#111827;
+  --text-secondary:#4b5563;
+  --text-muted:#9ca3af;
+  --brand-a:#0003AA;
+  --brand-b:#6A0A5C;
+  --accent:#2563eb;
+  --accent-glow:#2563eb14;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --orange:#ea580c;
+  --orange-bg:#fff7ed;
+  --purple:#7c3aed;
+  --purple-bg:#f5f3ff;
+  --pink:#db2777;
+  --pink-bg:#fdf2f8;
+  --blue:#1d4ed8;
+  --blue-bg:#eff6ff;
+  --cyan:#0e7490;
+  --cyan-bg:#ecfeff;
+  --radius-sm:6px;
+  --radius:10px;
+  --radius-lg:14px;
+  --radius-xl:18px;
+  font-size:13px;
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text-primary);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ── Page layout ── */
+.page{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg-card);position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;background:linear-gradient(135deg,#0003AA,#6A0A5C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.01em}
+.topbar-sep{width:1px;height:18px;background:var(--border)}
+.topbar-proj{font-size:12px;color:var(--text-secondary)}
+.topbar-health{margin-left:auto;display:flex;align-items:center;gap:8px}
+.health-pill{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--amber-bg);color:var(--amber);border:.5px solid var(--amber)38}
+.health-label{font-size:11px;color:var(--text-muted)}
+.crit-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);border:.5px solid var(--red)30}
+
+.content{flex:1;padding:24px;max-width:1100px;margin:0 auto;width:100%}
+
+/* ── Project header ── */
+.proj-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px;padding:20px 22px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xl);position:relative;overflow:hidden}
+.proj-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0003AA,#6A0A5C,#4f7fff)}
+.proj-icon{width:52px;height:52px;border-radius:var(--radius-lg);background:linear-gradient(135deg,#0003AA22,#6A0A5C22);border:1px solid #6A0A5C30;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.proj-info{flex:1}
+.proj-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:4px;letter-spacing:-.02em}
+.proj-sub{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px}
+.proj-tags{display:flex;flex-wrap:wrap;gap:5px}
+.ptag{font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;border:.5px solid;white-space:nowrap}
+.proj-meta{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pm-row{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pm-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+.score-ring{position:relative;width:58px;height:58px}
+.score-ring svg{position:absolute;top:0;left:0}
+.score-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--amber)}
+
+/* ── Tab bar ── */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+.tab-bar::-webkit-scrollbar{display:none}
+.tb{padding:10px 18px;border:none;background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:var(--text-muted);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif}
+.tb.on{color:var(--text-primary);border-bottom-color:var(--accent)}
+.tb:hover:not(.on){color:var(--text-secondary)}
+.panel{display:none}.panel.on{display:block}
+
+/* ── Section headers ── */
+.sh{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px;margin-top:16px;display:flex;align-items:center;gap:8px}
+.sh:first-child{margin-top:0}
+.sh-line{flex:1;height:.5px;background:var(--border)}
+
+/* ── Cards ── */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+.card-title{font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:10px;letter-spacing:-.01em}
+.row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:.5px solid var(--border-soft);font-size:12px;color:var(--text-secondary)}
+.row:last-child{border-bottom:none}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px;background:var(--text-muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+
+/* ── Mono ── */
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg-surface);padding:1px 6px;border-radius:4px;color:var(--text-primary)}
+
+/* ── Stat cards ── */
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--bg-surface);border-radius:var(--radius);padding:12px 14px;flex:1;min-width:70px;text-align:center;border:.5px solid var(--border-soft)}
+.stat-n{font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:-.02em}
+.stat-l{font-size:10px;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Chat ── */
+.chat-wrap{background:var(--bg-surface);border-radius:var(--radius-lg);padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border-soft)}
+.msg-ai{display:flex;gap:10px;align-items:flex-start}
+.msg-usr{display:flex;gap:10px;align-items:flex-start;flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;letter-spacing:-.02em}
+.bubble{padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.6;max-width:86%}
+.b-ai{background:var(--bg-surface);border:.5px solid var(--border);color:var(--text-secondary)}
+.b-usr{background:#dbeafe;border:.5px solid #bfdbfe;color:#1e40af}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-size:11px;padding:5px 11px;border-radius:20px;background:var(--bg-card);border:.5px solid var(--border);color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+/* ── Folder tree ── */
+.folder-tree{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;color:var(--text-secondary);background:var(--bg-surface);border-radius:var(--radius);padding:12px 14px;border:1px solid var(--border-soft)}
+.tree-comment{color:var(--text-muted)}
+
+/* ── API table ── */
+.api-tbl{width:100%;border-collapse:collapse;font-size:11px;background:var(--bg-card);border-radius:var(--radius-lg);overflow:hidden}
+.api-tbl thead th{text-align:left;padding:8px 12px;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);background:var(--bg-surface);border-bottom:.5px solid var(--border)}
+.api-tbl tbody td{padding:8px 12px;border-bottom:.5px solid var(--border-soft);color:var(--text-secondary)}
+.api-tbl tbody tr:last-child td{border-bottom:none}
+.api-tbl tbody tr:hover td{background:var(--bg-surface)}
+.method{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px}
+.m-get{background:#dcfce7;color:#15803d}
+.m-post{background:#fef3c7;color:#b45309}
+.m-del{background:#fee2e2;color:#b91c1c}
+
+/* ── Role pills ── */
+.rpill{padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer;font-weight:500;transition:all .15s;font-family:'DM Sans',sans-serif}
+.rpill:hover{border-color:var(--border-hover)}
+.level-bar{background:var(--bg-surface);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:14px;display:flex;gap:14px;align-items:center;border:.5px solid var(--border-soft)}
+.level-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.level-info{flex:1}
+.level-name{font-size:13px;font-weight:600;color:var(--text-primary);font-family:'Syne',sans-serif}
+.level-sub{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.prog-outer{height:4px;background:var(--border);border-radius:4px;margin-top:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.xp-pill{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 11px;border-radius:10px;white-space:nowrap;text-align:center}
+.lvl-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:5px;text-align:center;margin-top:5px;display:block}
+
+/* ── Knowledge tasks ── */
+.ktask{background:var(--bg-card);border:.5px solid var(--border);border-left:3px solid transparent;border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:11px 14px;margin-bottom:6px;display:flex;gap:10px;cursor:pointer;transition:all .15s;user-select:none}
+.ktask:hover{background:var(--bg-hover)}
+.ktask.done{opacity:.4}
+.ktask.done .kt-title{text-decoration:line-through}
+.tcb{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-hover);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;font-size:10px;transition:all .15s;color:var(--green)}
+.kt-title{font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.kt-desc{font-size:11px;color:var(--text-secondary);line-height:1.5;margin-bottom:5px}
+.kt-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kt-type{font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px}
+.kt-xp{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);background:var(--bg-surface);padding:1px 6px;border-radius:3px}
+.kt-diff{font-size:10px;color:var(--text-muted)}
+.hint{background:var(--bg-surface);border-left:2px solid var(--border-hover);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:6px 10px;font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.5}
+
+/* ── Tasks tab ── */
+.task-item{background:var(--bg-card);border:.5px solid var(--border);border-left:3px solid transparent;border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:11px 14px;margin-bottom:6px;display:flex;gap:10px;align-items:center;transition:all .15s}
+.task-item.running{border-left-color:var(--accent);background:#eff6ff}
+.task-item.done{opacity:.4}
+.task-item.done .t-title{text-decoration:line-through}
+.t-title{flex:1;font-size:12px;font-weight:500;color:var(--text-primary)}
+.t-timer{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);min-width:44px;text-align:right}
+.btn-start{font-size:11px;padding:5px 12px;border-radius:7px;background:linear-gradient(135deg,var(--amber),var(--red));color:#fff;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+.btn-stop{font-size:11px;padding:5px 10px;border-radius:7px;background:var(--bg-surface);color:var(--text-secondary);border:.5px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;margin-right:5px}
+.btn-done{font-size:11px;padding:5px 10px;border-radius:7px;background:var(--green-bg);color:var(--green);border:.5px solid var(--green)30;cursor:pointer;font-family:'DM Sans',sans-serif}
+.sev-badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:5px;flex-shrink:0}
+.t-who{font-size:11px;color:var(--text-muted);margin-right:6px}
+.wl-tbl{width:100%;border-collapse:collapse;font-size:11px;background:var(--bg-card);border-radius:var(--radius-lg);overflow:hidden}
+.wl-tbl th{text-align:left;padding:8px 12px;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);background:var(--bg-surface);border-bottom:.5px solid var(--border)}
+.wl-tbl td{padding:8px 12px;border-bottom:.5px solid var(--border-soft);color:var(--text-secondary)}
+.wl-tbl tr:last-child td{border-bottom:none}
+
+/* ── Tag pills ── */
+.tag{display:inline-flex;align-items:center;font-size:11px;padding:3px 9px;border-radius:20px;margin:2px 2px 0 0}
+
+/* ── Role card headers ── */
+.role-card{background:var(--bg-card);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:0}
+.role-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.role-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#00000018;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#00000030}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .proj-header{flex-direction:column}
+  .proj-meta{align-items:flex-start;flex-direction:row;gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="topbar-logo">QD Dev</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-proj">Coinpedia Admin API</span>
+  <div class="topbar-health">
+    <span class="health-label">Health</span>
+    <span class="health-pill">62 / 100</span>
+    <span class="crit-badge">4 Critical</span>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <!-- PROJECT HEADER -->
+  <div class="proj-header">
+    <div class="proj-icon">🏗</div>
+    <div class="proj-info">
+      <div class="proj-name">Coinpedia Admin API</div>
+      <div class="proj-sub">Internal admin suite — Employee monitoring, SQL reporting, client project tracking · Next.js 15 + BigQuery + Vercel</div>
+      <div class="proj-tags">
+        <span class="ptag" style="color:#4f7fff;border-color:#4f7fff30;background:#4f7fff10">Next.js 15</span>
+        <span class="ptag" style="color:#4f7fff;border-color:#4f7fff30;background:#4f7fff10">TypeScript</span>
+        <span class="ptag" style="color:var(--amber);border-color:var(--amber-bg);background:var(--amber-bg)">BigQuery</span>
+        <span class="ptag" style="color:var(--amber);border-color:var(--amber-bg);background:var(--amber-bg)">Upstash Redis</span>
+        <span class="ptag" style="color:var(--green);border-color:var(--green-bg);background:var(--green-bg)">Tailwind</span>
+        <span class="ptag" style="color:var(--purple);border-color:var(--purple-bg);background:var(--purple-bg)">JWT (jose)</span>
+        <span class="ptag" style="color:var(--purple);border-color:var(--purple-bg);background:var(--purple-bg)">Vercel</span>
+        <span class="ptag" style="color:var(--red);border-color:var(--red-bg);background:var(--red-bg)">MD5 ⚠</span>
+      </div>
+    </div>
+    <div class="proj-meta">
+      <div style="text-align:center">
+        <div class="pm-label" style="margin-bottom:8px">Health Score</div>
+        <div class="score-ring">
+          <svg width="58" height="58" viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="24" fill="none" stroke="#ffffff0a" stroke-width="5"/>
+            <circle cx="29" cy="29" r="24" fill="none" stroke="#f59e0b" stroke-width="5"
+              stroke-dasharray="150.8" stroke-dashoffset="57.3"
+              stroke-linecap="round" transform="rotate(-90 29 29)"/>
+          </svg>
+          <div class="score-num">62</div>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:11px;color:var(--text-muted);margin-top:4px">
+        <div style="color:var(--text-secondary);margin-bottom:3px">Analysed today</div>
+        <div>247 files · 18.4k loc</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar" id="tab-bar">
+    <button class="tb on" onclick="showTab(0)">🤖 QD Dev AI</button>
+    <button class="tb" onclick="showTab(1)">📋 Project Overview</button>
+    <button class="tb" onclick="showTab(2)">🗄 Code &amp; Database</button>
+    <button class="tb" onclick="showTab(3)">🎓 QD Knowledge</button>
+    <button class="tb" onclick="showTab(4)">✅ Tasks</button>
+  </div>
+
+  <!-- ─── TAB 0: QD Dev AI ─── -->
+  <div class="panel on" id="panel-0">
+    <div class="sh">Live AI chat — knows everything about this project <div class="sh-line"></div></div>
+    <div class="chat-wrap" style="margin-bottom:16px">
+      <div class="msg-ai">
+        <div class="av" style="background:#1e3a8a28;color:#3b82f6">AI</div>
+        <div class="bubble b-ai">Loaded <span class="mono">Coinpedia Admin API</span> — Health <b style="color:var(--amber)">62/100</b> · 4 Critical issues · 247 files · 18,400 lines of code. What do you want to know?</div>
+      </div>
+      <div class="msg-usr">
+        <div class="av" style="background:#78350f28;color:#d97706">Q</div>
+        <div class="bubble b-usr">What are the biggest risks right now?</div>
+      </div>
+      <div class="msg-ai">
+        <div class="av" style="background:#1e3a8a28;color:#3b82f6">AI</div>
+        <div class="bubble b-ai">Top 3 right now: <b style="color:var(--text-primary)">1.</b> MD5 password hashing — trivially crackable with rainbow tables. <b style="color:var(--text-primary)">2.</b> No input validation on the employee filter — SQL injection risk with direct MariaDB exposure. <b style="color:var(--text-primary)">3.</b> <span class="mono">ADMIN_API_KEY</span> stored in localStorage — one XSS payload away from full compromise. All three fixable in a single sprint.</div>
+      </div>
+      <div class="msg-usr">
+        <div class="av" style="background:#78350f28;color:#d97706">Q</div>
+        <div class="bubble b-usr">What's the fastest path to 80+ health score?</div>
+      </div>
+      <div class="msg-ai">
+        <div class="av" style="background:#1e3a8a28;color:#3b82f6">AI</div>
+        <div class="bubble b-ai">Fix the 4 Criticals first — that alone moves you from <b style="color:var(--red)">62</b> to <b style="color:var(--amber)">74</b>. Then: add rate limiting to <span class="mono">/api/auth/*</span> (+4), move secrets to env vars (+4), add LIMIT clauses to unbounded BigQuery queries (+3). That gets you to <b style="color:var(--green)">~85</b> in one focused sprint.</div>
+      </div>
+      <div class="chip-row">
+        <span class="chip">Explain the auth flow</span>
+        <span class="chip">Show DB schema</span>
+        <span class="chip">How to improve health score?</span>
+        <span class="chip">List all API routes</span>
+        <span class="chip">What would a CTO flag first?</span>
+        <span class="chip">Generate Postman collection</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">What the AI knows about this project</div>
+        <div class="row"><div class="dot"></div><span>Full schema JSON — every table, column, type, relationship</span></div>
+        <div class="row"><div class="dot"></div><span>Tech stack, team, environment variables, deployment config</span></div>
+        <div class="row"><div class="dot"></div><span>All security issues with severity, CVE references, and exact fix</span></div>
+        <div class="row"><div class="dot"></div><span>Health score breakdown + what each issue costs</span></div>
+        <div class="row"><div class="dot"></div><span>File count, line count, folder structure, entry points</span></div>
+        <div class="row"><div class="dot"></div><span>Code patterns found — auth, DB access, caching, error handling</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Best questions per role</div>
+        <div class="row"><div class="dot" style="background:var(--blue)"></div><span><b style="color:var(--text-primary)">PM:</b> "What would break this project in production?"</span></div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span><b style="color:var(--text-primary)">Dev:</b> "Show me the exact SQL injection payload for this route"</span></div>
+        <div class="row"><div class="dot" style="background:var(--pink)"></div><span><b style="color:var(--text-primary)">UX:</b> "List every screen and who can access it"</span></div>
+        <div class="row"><div class="dot" style="background:var(--green)"></div><span><b style="color:var(--text-primary)">QA:</b> "Give me a Postman test collection for unprotected routes"</span></div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span><b style="color:var(--text-primary)">Security:</b> "Run a full OWASP Top 10 checklist against this project"</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 1: Project Overview ─── -->
+  <div class="panel" id="panel-1">
+    <div class="sh">At a glance <div class="sh-line"></div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n" style="color:var(--amber)">62</div><div class="stat-l">Health Score</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--red)">4</div><div class="stat-l">Critical Issues</div></div>
+      <div class="stat"><div class="stat-n">247</div><div class="stat-l">Files Analysed</div></div>
+      <div class="stat"><div class="stat-n">18.4k</div><div class="stat-l">Lines of Code</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Team Members</div></div>
+    </div>
+
+    <div class="sh">Plain English summary <div class="sh-line"></div></div>
+    <div class="card">
+      <div class="card-title">What this project does</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.75">An internal admin dashboard for the Coinpedia / Ultimez team. It manages <b style="color:var(--text-primary)">employee monitoring</b> (via Teramind synced to BigQuery), <b style="color:var(--text-primary)">SQL-based reporting</b>, <b style="color:var(--text-primary)">client project tracking</b>, and internal developer tooling. Three user types — Admin, Employee, and Client — each see a separate scoped portal with JWT-authenticated access. All persistent data lives in Google BigQuery, with Upstash Redis for report caching (2–12h TTL).</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Tech stack detected</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">
+          <span class="tag" style="background:var(--blue-bg);color:var(--blue);border:.5px solid var(--blue)22">Next.js 15</span>
+          <span class="tag" style="background:var(--blue-bg);color:var(--blue);border:.5px solid var(--blue)22">TypeScript</span>
+          <span class="tag" style="background:var(--amber-bg);color:var(--amber);border:.5px solid var(--amber)22">BigQuery</span>
+          <span class="tag" style="background:var(--amber-bg);color:var(--amber);border:.5px solid var(--amber)22">Upstash Redis</span>
+          <span class="tag" style="background:var(--green-bg);color:var(--green);border:.5px solid var(--green)22">Tailwind CSS</span>
+          <span class="tag" style="background:var(--purple-bg);color:var(--purple);border:.5px solid var(--purple)22">JWT (jose)</span>
+          <span class="tag" style="background:var(--red-bg);color:var(--red);border:.5px solid var(--red)22">bcrypt</span>
+          <span class="tag" style="background:var(--purple-bg);color:var(--purple);border:.5px solid var(--purple)22">Vercel</span>
+          <span class="tag" style="background:var(--red-bg);color:var(--red);border:.5px solid var(--red)22">MD5 ⚠</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">External services / integrations</div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span>Google BigQuery — all data storage and analytics queries</span></div>
+        <div class="row"><div class="dot" style="background:var(--accent)"></div><span>Upstash Redis — report result caching (2–12h TTL)</span></div>
+        <div class="row"><div class="dot" style="background:var(--red)"></div><span>Teramind — employee monitoring synced to BigQuery</span></div>
+        <div class="row"><div class="dot"></div><span>Google Fonts — DM Sans + JetBrains Mono</span></div>
+        <div class="row"><div class="dot"></div><span>Vercel — deployment + serverless functions</span></div>
+      </div>
+    </div>
+
+    <div class="sh">User roles and their access <div class="sh-line"></div></div>
+    <div class="grid3">
+      <div style="background:var(--bg-card);border:.5px solid var(--border);border-top:2px solid var(--amber);border-radius:var(--radius-lg);padding:14px 16px">
+        <div class="role-top">
+          <div class="role-avatar" style="background:var(--amber-bg);color:var(--amber)">👑</div>
+          <div style="font-size:13px;font-weight:600;color:var(--amber)">Admin</div>
+        </div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span>/admin/* — full access</span></div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span>Sees all employees' data</span></div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span>Runs SQL reports</span></div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span><b style="color:var(--green)">bcrypt</b> password auth ✓</span></div>
+      </div>
+      <div style="background:var(--bg-card);border:.5px solid var(--border);border-top:2px solid var(--purple);border-radius:var(--radius-lg);padding:14px 16px">
+        <div class="role-top">
+          <div class="role-avatar" style="background:var(--purple-bg);color:var(--purple)">👤</div>
+          <div style="font-size:13px;font-weight:600;color:var(--purple)">Employee</div>
+        </div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span>/employee/* — own data only</span></div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span>Work hours, productivity</span></div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span>Security alerts for self</span></div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span><b style="color:var(--red)">MD5</b> password auth ⚠</span></div>
+      </div>
+      <div style="background:var(--bg-card);border:.5px solid var(--border);border-top:2px solid var(--cyan);border-radius:var(--radius-lg);padding:14px 16px">
+        <div class="role-top">
+          <div class="role-avatar" style="background:var(--cyan-bg);color:var(--cyan)">🏢</div>
+          <div style="font-size:13px;font-weight:600;color:var(--cyan)">Client</div>
+        </div>
+        <div class="row"><div class="dot" style="background:var(--cyan)"></div><span>/client/* — own projects</span></div>
+        <div class="row"><div class="dot" style="background:var(--cyan)"></div><span>Projects + tasks + notifications</span></div>
+        <div class="row"><div class="dot" style="background:var(--cyan)"></div><span>Read-only portal</span></div>
+        <div class="row"><div class="dot" style="background:var(--cyan)"></div><span><b style="color:var(--red)">MD5</b> password auth ⚠</span></div>
+      </div>
+    </div>
+
+    <div class="sh">Risk summary <div class="sh-line"></div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n" style="color:var(--red)">4</div><div class="stat-l">Critical</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--orange)">7</div><div class="stat-l">High</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--amber)">12</div><div class="stat-l">Medium</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--green)">5</div><div class="stat-l">Low</div></div>
+      <div class="stat"><div class="stat-n">28</div><div class="stat-l">Total Issues</div></div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 2: Code & Database ─── -->
+  <div class="panel" id="panel-2">
+    <div class="sh">Folder structure <div class="sh-line"></div></div>
+    <div class="folder-tree">
+      <div>src/</div>
+      <div>├── app/admin/*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-comment"># Admin panel pages</span></div>
+      <div>├── app/employee/*&nbsp;&nbsp;<span class="tree-comment"># Employee portal pages</span></div>
+      <div>├── app/client/*&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-comment"># Client portal pages</span></div>
+      <div>├── app/api/admin/*&nbsp;<span class="tree-comment"># Admin API routes</span></div>
+      <div>├── app/api/auth/*&nbsp;&nbsp;<span class="tree-comment"># Login / logout for all 3 portals</span></div>
+      <div>├── components/admin/*&nbsp;&nbsp;<span class="tree-comment"># Admin UI components</span></div>
+      <div>├── components/shared/*&nbsp;<span class="tree-comment"># PageShell, LoginForm, TabBar…</span></div>
+      <div>└── lib/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-comment"># bigquery.ts · redis.ts · session.ts</span></div>
+    </div>
+
+    <div class="sh" style="margin-top:16px">Key API routes <div class="sh-line"></div></div>
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:12px">
+      <table class="api-tbl">
+        <thead><tr>
+          <th>Method</th><th>Route</th><th>Auth</th><th>What it does</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><span class="method m-post">POST</span></td><td><span class="mono">/api/auth/admin</span></td><td style="color:var(--text-muted)">—</td><td>bcrypt login → JWT cookie</td></tr>
+          <tr><td><span class="method m-get">GET</span></td><td><span class="mono">/api/admin/employees</span></td><td><span style="color:var(--amber);font-size:10px">Admin</span></td><td>Employee list + Teramind data</td></tr>
+          <tr><td><span class="method m-get">GET</span></td><td><span class="mono">/api/reports</span></td><td><span style="color:var(--purple);font-size:10px">Employee</span></td><td>List saved SQL reports</td></tr>
+          <tr><td><span class="method m-post">POST</span></td><td><span class="mono">/api/admin/run-report</span></td><td><span style="color:var(--amber);font-size:10px">Admin</span></td><td>Execute raw SQL → BigQuery</td></tr>
+          <tr><td><span class="method m-get">GET</span></td><td><span class="mono">/api/employee/me</span></td><td><span style="color:var(--purple);font-size:10px">Employee</span></td><td>Own profile + work hours</td></tr>
+          <tr><td><span class="method m-get">GET</span></td><td><span class="mono">/api/client/projects</span></td><td><span style="color:var(--cyan);font-size:10px">Client</span></td><td>Client's projects + task list</td></tr>
+          <tr><td><span class="method m-del">DEL</span></td><td><span class="mono">/api/admin/employee/:id</span></td><td><span style="color:var(--amber);font-size:10px">Admin</span></td><td>Soft-delete employee record</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Database tables — BigQuery</div>
+        <div class="row"><div class="dot"></div><span><span class="mono">newultimez_team_tbl_employees</span> — all staff</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">newultimez_team_tbl_admin</span> — admin accounts</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">newultimez_team_tbl_clients</span> — client accounts</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">employees_work_reports</span> — Teramind data</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">_dashboard_reports</span> — saved SQL reports</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">qd_dev_projects.projects</span> — QD Dev data</span></div>
+        <div class="row"><div class="dot"></div><span><span class="mono">qd_dev_projects.work_log</span> — task time logs</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Key execution flows</div>
+        <div class="row"><div class="dot" style="background:var(--accent)"></div><span><b style="color:var(--text-primary)">Login:</b> Form → API → BigQuery check → JWT cookie → redirect</span></div>
+        <div class="row"><div class="dot" style="background:var(--amber)"></div><span><b style="color:var(--text-primary)">Run report:</b> Click → Redis cache check → if miss, BigQuery → cache → render rows</span></div>
+        <div class="row"><div class="dot" style="background:var(--purple)"></div><span><b style="color:var(--text-primary)">QD Dev analyse:</b> Upload ZIP → extract → build prompt → stream Claude → save to BigQuery</span></div>
+        <div class="row"><div class="dot" style="background:var(--green)"></div><span><b style="color:var(--text-primary)">Employee dashboard:</b> 6 parallel BigQuery queries via Promise.allSettled on load</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 3: QD Knowledge ─── -->
+  <div class="panel" id="panel-3">
+    <div class="sh">Select your role <div class="sh-line"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px" id="role-pills">
+      <button class="rpill" id="rpill-pm" onclick="showRole('pm')" style="border-color:var(--blue);background:var(--blue);color:#fff">📊 PM</button>
+      <button class="rpill" id="rpill-dev" onclick="showRole('dev')">💻 Developer</button>
+      <button class="rpill" id="rpill-ux" onclick="showRole('ux')">🎨 UX Designer</button>
+      <button class="rpill" id="rpill-qa" onclick="showRole('qa')">🧪 QA Engineer</button>
+    </div>
+    <div id="role-panels"></div>
+  </div>
+
+  <!-- ─── TAB 4: Tasks ─── -->
+  <div class="panel" id="panel-4">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n" id="ts-total">6</div><div class="stat-l">Total</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--accent)" id="ts-running">0</div><div class="stat-l">In Progress</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--green)" id="ts-done">0</div><div class="stat-l">Complete</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--amber)" id="ts-time">00:00</div><div class="stat-l">Time Logged</div></div>
+      <div class="stat"><div class="stat-n" style="color:var(--red)">4</div><div class="stat-l">Critical Open</div></div>
+    </div>
+    <div id="task-list"></div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /page -->
+
+<script>
+// ── Tab switching ──
+function showTab(i){
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+  document.querySelectorAll('#tab-bar .tb').forEach((b,j)=>b.classList.toggle('on',j===i));
+}
+
+// ── Role data ──
+const ROLES={
+  pm:{icon:'📊',label:'Project Manager',color:'var(--blue)',colorRaw:'#3b82f6',bg:'var(--blue-bg)',sections:[
+    {title:'Analyse the project',tasks:[
+      {id:'pm1',title:'Read Overview tab — write a 3-sentence summary in plain English',desc:'What does this project do, who uses it, what tech does it run on? Share in team chat.',type:'Analyse',xp:10,diff:'⭐ Easy'},
+      {id:'pm2',title:'Count Critical + High issues — explain business impact of top 2',desc:'Why would a CFO care about these? Think revenue, data, reputation.',type:'Analyse',xp:15,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Take action',tasks:[
+      {id:'pm3',title:'Build a priority matrix — rank all open tasks by Impact × Effort',desc:'Which 3 go into this sprint? Assign to team members in Tasks tab.',type:'Action',xp:25,diff:'⭐⭐⭐ Hard'},
+      {id:'pm4',title:'Write a 1-page project brief from the analysis',desc:'Goal · health status · top 3 risks · team assignments · next milestone. Becomes the team\'s source of truth.',type:'Action',xp:20,diff:'⭐⭐⭐ Hard'},
+    ]},
+    {title:'Training — learn while working',tasks:[
+      {id:'pm5',title:'Ask AI: "What moves this project from 62 to 85+ health score?"',desc:'Learn what a health score measures and the 3 biggest levers. Summarise for the team.',type:'Training',xp:20,diff:'⭐ Easy',hint:'Follow-up: "If we fixed only Critical issues this sprint, what would the new health score be?"'},
+      {id:'pm6',title:'Learn: Why does MD5 password hashing matter to a business?',desc:'This project uses MD5. Ask AI to explain the business risk — not the technical detail — if passwords are cracked.',type:'Training',xp:20,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Bring an idea',tasks:[
+      {id:'pm7',title:'Propose ONE process change that prevents these issues from recurring',desc:'After reading the full analysis — what one change in how the team works would stop the top 3 issues from happening again?',type:'Idea',xp:30,diff:'🔥 Open',hint:'Best ideas get added to the next sprint. No wrong answers.'},
+    ]},
+  ]},
+  dev:{icon:'💻',label:'Developer',color:'var(--amber)',colorRaw:'#d97706',bg:'var(--amber-bg)',sections:[
+    {title:'Analyse',tasks:[
+      {id:'dv1',title:'Trace the full request lifecycle of the busiest API route',desc:'From Code tab — follow one endpoint from request to response. Middleware → DB query → response shape. Write it out.',type:'Analyse',xp:10,diff:'⭐⭐ Medium'},
+      {id:'dv2',title:'Find all queries with no LIMIT clause — list them',desc:'Ask AI: "Which routes query BigQuery with no row limit?" These are your biggest performance risks.',type:'Analyse',xp:15,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Action',tasks:[
+      {id:'dv3',title:'Fix the top Critical issue — commit it with the QD Dev fix',desc:'From Issues tab → Copy Fix → apply → test locally → commit "fix: [title] from QD Dev audit". Log time in Tasks.',type:'Action',xp:30,diff:'⭐⭐⭐ Hard'},
+      {id:'dv4',title:'Write a unit test for the riskiest function in the codebase',desc:'Ask AI: "Which function has the highest risk and no test coverage?" Write the test. Log time.',type:'Action',xp:20,diff:'⭐⭐⭐ Hard'},
+    ]},
+    {title:'Training',tasks:[
+      {id:'dv5',title:'Learn: Why is MD5 dangerous? Write the bcrypt migration plan for this project',desc:'Ask AI: "How do I migrate from MD5 to bcrypt in this codebase safely, without logging users out?" Write the plan.',type:'Training',xp:20,diff:'⭐⭐ Medium',hint:'Ask: "Show me the exact SQL and Node.js to do this migration with zero downtime"'},
+    ]},
+    {title:'Build',tasks:[
+      {id:'dv6',title:'Propose + prototype one architecture improvement',desc:'What would you refactor first? Build a proof-of-concept or write a technical proposal with before/after code.',type:'Build',xp:40,diff:'🔥 Challenge',hint:'The best proposals get fast-tracked. Show your thinking.'},
+    ]},
+  ]},
+  ux:{icon:'🎨',label:'UX Designer',color:'var(--pink)',colorRaw:'#ec4899',bg:'var(--pink-bg)',sections:[
+    {title:'Analyse',tasks:[
+      {id:'ux1',title:'Build a screen inventory — list every page with purpose + who can see it',desc:'From Overview tab. For each screen: what is the user doing, which role can access it, what data appears?',type:'Analyse',xp:10,diff:'⭐ Easy'},
+      {id:'ux2',title:'Map the most important user journey as a step-by-step flow',desc:'Ask AI: "Describe the step-by-step journey of an admin from login to running a report." Draw or write the flow.',type:'Analyse',xp:15,diff:'⭐⭐ Medium'},
+      {id:'ux3',title:'Find all missing error states and empty states',desc:'Ask AI: "Which screens have no empty state or error handling?" These are your UX debt. List them.',type:'Analyse',xp:15,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Training',tasks:[
+      {id:'ux4',title:'Learn: How does auth architecture constrain UX decisions?',desc:'Ask AI: "For each user role, list exactly which screens and actions they can and cannot access." Build the permission matrix.',type:'Training',xp:20,diff:'⭐ Easy',hint:'What you can design is limited by what the backend allows. Understanding auth = knowing your design space.'},
+    ]},
+    {title:'Action + Idea',tasks:[
+      {id:'ux5',title:'Design the empty state for the most-visited screen',desc:'Pick the screen most likely to load with no data. Design what it should show. Present to the team.',type:'Action',xp:25,diff:'⭐⭐ Medium'},
+      {id:'ux6',title:'Redesign the worst UX moment in this project',desc:'What would confuse or frustrate a real user most? Show the before (from the code) and your redesigned after.',type:'Build',xp:35,diff:'🔥 Challenge',hint:'Great redesigns get built. This is your chance to ship something users feel.'},
+    ]},
+  ]},
+  qa:{icon:'🧪',label:'QA Engineer',color:'var(--green)',colorRaw:'#22c55e',bg:'var(--green-bg)',sections:[
+    {title:'Analyse',tasks:[
+      {id:'qa1',title:'Turn every security issue into a test case',desc:'For each issue in Issues tab: What to test · What input to try · What safe output looks like. This is your test plan.',type:'Analyse',xp:10,diff:'⭐ Easy'},
+      {id:'qa2',title:'List all API routes with no auth guard',desc:'From Code tab. Mark every route: auth required or no auth. Unguarded routes are your priority attack surface.',type:'Analyse',xp:15,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Action',tasks:[
+      {id:'qa3',title:'Write + run a test that reproduces the top Critical vulnerability',desc:'Show the bug exists → apply the fix → re-run → show it passes. Log your time in Tasks tab.',type:'Action',xp:25,diff:'⭐⭐⭐ Hard'},
+      {id:'qa4',title:'Build a regression test checklist for this specific project',desc:'10 things to test every time code ships to this project. Based on what you found.',type:'Action',xp:20,diff:'⭐⭐ Medium'},
+    ]},
+    {title:'Training',tasks:[
+      {id:'qa5',title:'Learn: What is SQL injection? Test it on this project\'s vulnerable routes',desc:'Ask AI: "Show me the exact test inputs for each SQL injection risk in this project." Practice locally.',type:'Training',xp:20,diff:'⭐⭐ Medium',hint:'Ask: "Write me a Postman collection to test all unprotected routes in this project"'},
+    ]},
+    {title:'Build',tasks:[
+      {id:'qa6',title:'Build a complete test suite for one full feature',desc:'Happy path · edge cases · auth bypass attempts · invalid inputs · empty states.',type:'Build',xp:40,diff:'🔥 Challenge · 4–8 hrs',hint:'A complete test suite for one feature becomes the standard for the whole codebase.'},
+    ]},
+  ]},
+};
+const LEVELS=[['Scout',0],['Explorer',50],['Analyst',120],['Expert',220],['Master',350]];
+const TYPE_COLORS={Analyse:'#3b82f6',Action:'#d97706',Training:'#a78bfa',Build:'#ef4444',Idea:'#22c55e'};
+const roleState={pm:{xp:0,done:0},dev:{xp:0,done:0},ux:{xp:0,done:0},qa:{xp:0,done:0}};
+const taskDone={};
+let currentRole='pm';
+
+function getLevel(xp){let l=LEVELS[0];for(const v of LEVELS)if(xp>=v[1])l=v;return l;}
+function getNext(xp){return LEVELS.find(l=>xp<l[1])||null;}
+
+function showRole(r){
+  currentRole=r;
+  Object.keys(ROLES).forEach(k=>{
+    const pill=document.getElementById('rpill-'+k);
+    pill.style.background=k===r?ROLES[k].colorRaw:'transparent';
+    pill.style.borderColor=k===r?ROLES[k].colorRaw:'var(--border)';
+    pill.style.color=k===r?'#fff':'var(--text-secondary)';
+  });
+  renderRolePanel();
+}
+
+function renderRolePanel(){
+  const panel=document.getElementById('role-panels');
+  const rd=ROLES[currentRole];
+  const rs=roleState[currentRole];
+  const total=rd.sections.reduce((a,s)=>a+s.tasks.length,0);
+  const pct=Math.round(rs.done/total*100);
+  const lv=getLevel(rs.xp);
+  const nx=getNext(rs.xp);
+  let html='';
+  html+=`<div class="level-bar">
+    <div class="level-av" style="background:${rd.colorRaw}18;color:${rd.colorRaw}">${rd.icon}</div>
+    <div class="level-info">
+      <div class="level-name">${rd.label}</div>
+      <div class="level-sub">${rs.done} / ${total} complete · ${rs.xp} XP</div>
+      <div class="prog-outer"><div class="prog-fill" style="width:${pct}%;background:${rd.colorRaw}"></div></div>
+    </div>
+    <div>
+      <div class="xp-pill" style="background:${rd.colorRaw}18;color:${rd.colorRaw}">${rs.xp} XP</div>
+      <span class="lvl-badge" style="background:${rd.colorRaw}18;color:${rd.colorRaw}">${lv[0]}${nx?' → '+nx[0]:' ✦'}</span>
+    </div>
+  </div>`;
+  rd.sections.forEach(sec=>{
+    html+=`<div class="sh">${sec.title} <div class="sh-line"></div></div>`;
+    sec.tasks.forEach(task=>{
+      const done=taskDone[task.id];
+      const tc=TYPE_COLORS[task.type]||'#888';
+      html+=`<div class="ktask${done?' done':''}" onclick="tickTask('${task.id}',${task.xp})" style="border-left-color:${done?'var(--green)':rd.colorRaw}">
+        <div class="tcb" style="${done?'background:var(--green-bg);border-color:var(--green);color:var(--green)':''}">${done?'✓':''}</div>
+        <div style="flex:1">
+          <div class="kt-title">${task.title}</div>
+          <div class="kt-desc">${task.desc}</div>
+          <div class="kt-meta">
+            <span class="kt-type" style="background:${tc}15;color:${tc}">${task.type}</span>
+            <span class="kt-xp">+${task.xp} XP</span>
+            <span class="kt-diff">${task.diff}</span>
+          </div>
+          ${task.hint?`<div class="hint">💡 ${task.hint}</div>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  panel.innerHTML=html;
+}
+
+function tickTask(id,xp){
+  const was=taskDone[id];
+  taskDone[id]=!was;
+  const r=currentRole;
+  roleState[r].xp=Math.max(0,roleState[r].xp+(was?-xp:xp));
+  roleState[r].done+=was?-1:1;
+  renderRolePanel();
+}
+
+// ── Tasks tab ──
+const SEC_TASKS=[
+  {id:'s1',title:'MD5 password hashing — employee + client auth',sev:'Critical',sevColor:'var(--red)'},
+  {id:'s2',title:'SQL injection in employee filter — no input sanitisation',sev:'Critical',sevColor:'var(--red)'},
+  {id:'s3',title:'API key stored in localStorage — XSS exposure',sev:'High',sevColor:'var(--orange)'},
+  {id:'s4',title:'No rate limiting on auth endpoints — brute force risk',sev:'Medium',sevColor:'var(--amber)'},
+];
+const GEN_TASKS=[
+  {id:'g1',title:'Code review complete pass — annotate flagged files',sev:'General',sevColor:'var(--green)'},
+  {id:'g2',title:'Dependency audit — check for outdated packages',sev:'General',sevColor:'var(--green)'},
+];
+const taskElapsed={};
+const taskRunning={};
+const tasksDone={};
+let taskTimerInterval=null;
+
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function totalLoggedSecs(){return Object.entries(taskElapsed).reduce((a,[,v])=>a+(v||0),0);}
+
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  const running=Object.values(taskRunning).filter(Boolean).length;
+  const done=Object.values(tasksDone).filter(Boolean).length;
+  document.getElementById('ts-running').textContent=running;
+  document.getElementById('ts-done').textContent=done;
+  document.getElementById('ts-time').textContent=fmt(totalLoggedSecs());
+  let html='<div class="sh">Security issues — from analysis <div class="sh-line"></div></div>';
+  [...SEC_TASKS,...GEN_TASKS].forEach((t,i)=>{
+    if(i===SEC_TASKS.length)html+='<div class="sh" style="margin-top:12px">Generic dev tasks <div class="sh-line"></div></div>';
+    const isR=taskRunning[t.id],isD=tasksDone[t.id];
+    const el=taskElapsed[t.id]||0;
+    html+=`<div class="task-item${isR?' running':''}${isD?' done':''}" id="row-${t.id}">
+      <span class="sev-badge" style="background:${t.sevColor}18;color:${t.sevColor}">${t.sev}</span>
+      <span class="t-title">${t.title}</span>`;
+    if(isR)html+=`<span class="t-timer" id="tel-${t.id}">${fmt(el)}</span>`;
+    if(!isD&&!isR)html+=`<span class="t-who">Unassigned</span><button class="btn-start" onclick="startTask('${t.id}')">▶ Start</button>`;
+    if(!isD&&isR)html+=`<button class="btn-stop" onclick="stopTask('${t.id}')">⏸ Stop</button><button class="btn-done" onclick="doneTask('${t.id}')">✓ Done</button>`;
+    if(isD)html+=`<span style="font-size:11px;color:var(--green)">✓ Done</span>`;
+    html+='</div>';
+  });
+  html+=`<div class="sh" style="margin-top:16px">Work log <div class="sh-line"></div></div>
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+  <table class="wl-tbl">
+    <thead><tr><th>Task</th><th>Who</th><th>Action</th><th>Duration</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>SQL injection fix</td><td>Qadir K.</td><td><span style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--blue-bg);color:var(--blue)">start</span></td><td style="font-family:'JetBrains Mono',monospace">—</td><td style="color:var(--text-muted)">2 min ago</td></tr>
+      <tr><td>Code review pass</td><td>Team</td><td><span style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--green-bg);color:var(--green)">complete</span></td><td style="font-family:'JetBrains Mono',monospace">48m</td><td style="color:var(--text-muted)">1h ago</td></tr>
+    </tbody>
+  </table></div>`;
+  list.innerHTML=html;
+}
+
+function startTask(id){taskRunning[id]=true;renderTasks();}
+function stopTask(id){taskRunning[id]=false;renderTasks();}
+function doneTask(id){taskRunning[id]=false;tasksDone[id]=true;renderTasks();}
+
+// Timer tick
+taskTimerInterval=setInterval(()=>{
+  let anyRunning=false;
+  Object.keys(taskRunning).forEach(id=>{
+    if(taskRunning[id]){
+      taskElapsed[id]=(taskElapsed[id]||0)+1;
+      anyRunning=true;
+      const el=document.getElementById('tel-'+id);
+      if(el)el.textContent=fmt(taskElapsed[id]);
+      document.getElementById('ts-time').textContent=fmt(totalLoggedSecs());
+    }
+  });
+},1000);
+
+// Init
+showRole('pm');
+renderTasks();
+</script>
+</body>
+</html>

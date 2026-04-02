@@ -1,0 +1,583 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.pb-root { display: flex; height: 640px; background: var(--color-background-tertiary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; font-size: 13px; font-family: var(--font-sans); }
+.pb-left { width: 196px; min-width: 196px; background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; }
+.pb-center { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.pb-right { width: 256px; min-width: 256px; background: var(--color-background-primary); border-left: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; }
+.panel-header { padding: 11px 13px 9px; border-bottom: 0.5px solid var(--color-border-tertiary); flex-shrink: 0; }
+.panel-header h3 { font-size: 10px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+.panel-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+.steps-bar { display: flex; align-items: center; padding: 9px 14px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); gap: 3px; flex-shrink: 0; overflow-x: auto; }
+.step-btn { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; transition: all 0.15s; font-family: var(--font-sans); }
+.step-btn.active { background: #0052CC; border-color: #0052CC; color: #fff; }
+.step-btn.done { background: var(--color-background-success); border-color: transparent; color: var(--color-text-success); }
+.step-num { width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; background: rgba(0,0,0,0.1); }
+.step-btn.active .step-num { background: rgba(255,255,255,0.25); color:#fff; }
+.step-connector { width: 12px; height: 0.5px; background: var(--color-border-tertiary); flex-shrink: 0; }
+.center-content { flex: 1; overflow-y: auto; padding: 14px; }
+.field-group { margin-bottom: 12px; }
+.field-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 4px; display: block; }
+.field-input { width: 100%; padding: 6px 9px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 12px; outline: none; font-family: var(--font-sans); transition: border-color 0.15s; }
+.field-input:focus { border-color: #0052CC; box-shadow: 0 0 0 2px rgba(0,82,204,0.1); }
+.field-textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+.field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; padding-right: 26px; cursor: pointer; }
+.comp-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 7px 9px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 7px; }
+.comp-card:hover { border-color: #0052CC; background: var(--color-background-secondary); }
+.comp-card.added { border-color: #0052CC; background: #e6f1fb; }
+.comp-icon { width: 26px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; font-weight: 600; }
+.comp-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); }
+.comp-desc { font-size: 10px; color: var(--color-text-secondary); }
+.comp-add-btn { width: 18px; height: 18px; border-radius: 50%; border: 0.5px solid var(--color-border-secondary); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--color-text-secondary); line-height: 1; transition: all 0.15s; flex-shrink: 0; }
+.comp-add-btn.added { background: #0052CC; border-color: #0052CC; color: #fff; font-size: 10px; }
+.menu-item-row { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 5px; cursor: pointer; }
+.menu-item-row:hover { background: var(--color-background-secondary); }
+.menu-item-row.selected { background: #e6f1fb; }
+.sub-items { padding-left: 18px; }
+.sub-item-row { display: flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: 4px; cursor: pointer; }
+.sub-item-row:hover { background: var(--color-background-secondary); }
+.sub-item-row.selected { background: #e6f1fb; }
+.query-editor { font-family: var(--font-mono); font-size: 11px; line-height: 1.6; background: #0d1117; color: #e6edf3; border-radius: var(--border-radius-md); padding: 10px; border: 0.5px solid #30363d; width: 100%; resize: vertical; min-height: 140px; outline: none; }
+.query-editor:focus { border-color: #0052CC; }
+.action-bar { padding: 9px 14px; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+.btn { padding: 5px 14px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); transition: all 0.15s; font-family: var(--font-sans); }
+.btn:hover { background: var(--color-background-secondary); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: #0052CC; border-color: #0052CC; color: #fff; }
+.btn-primary:hover { background: #0040a0; }
+.btn-danger-sm { padding: 2px 7px; font-size: 10px; border-radius: 4px; border: 0.5px solid var(--color-border-danger, #f09595); background: var(--color-background-danger); color: var(--color-text-danger); cursor: pointer; font-family: var(--font-sans); }
+.section-title { font-size: 11px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.comp-block { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; overflow: hidden; }
+.comp-block-header { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.comp-block-body { padding: 10px; }
+.comp-prop { margin-bottom: 7px; }
+.comp-prop label { font-size: 10px; color: var(--color-text-secondary); display: block; margin-bottom: 3px; }
+.comp-prop input, .comp-prop select { width: 100%; padding: 5px 7px; font-size: 11px; border: 0.5px solid var(--color-border-secondary); border-radius: 5px; background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); outline: none; }
+.comp-prop input:focus, .comp-prop select:focus { border-color: #0052CC; }
+.hint-box { background: var(--color-background-info); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 7px 9px; margin-bottom: 10px; font-size: 11px; color: var(--color-text-info); line-height: 1.4; }
+.query-snippet { padding: 2px 7px; font-size: 10px; border-radius: 10px; border: 0.5px solid var(--color-border-secondary); cursor: pointer; color: var(--color-text-secondary); background: transparent; font-family: var(--font-mono); }
+.query-snippet:hover { background: var(--color-background-secondary); }
+.schema-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; font-size: 10px; border-radius: 4px; background: var(--color-background-secondary); color: var(--color-text-secondary); margin: 2px; font-family: var(--font-mono); cursor: pointer; border: 0.5px solid var(--color-border-tertiary); }
+.schema-chip:hover { border-color: #0052CC; color: #0052CC; }
+.tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+.tag-blue { background: #e6f1fb; color: #0052CC; }
+.tag-green { background: var(--color-background-success); color: var(--color-text-success); }
+.tag-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+.preview-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-secondary); padding: 9px 12px 7px; border-bottom: 0.5px solid var(--color-border-tertiary); flex-shrink: 0; }
+.save-success { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; }
+.success-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--color-background-success); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; }
+.saved-route { font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); color: var(--color-text-primary); margin-top: 6px; }
+
+/* Table builder specific */
+.col-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: 5px; margin-bottom: 5px; background: var(--color-background-primary); }
+.col-drag { color: var(--color-text-secondary); font-size: 12px; cursor: grab; flex-shrink: 0; }
+.col-row input, .col-row select { font-size: 11px; padding: 3px 6px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); outline: none; }
+.col-row input:focus, .col-row select:focus { border-color: #0052CC; }
+.col-label-inp { flex: 1.2; min-width: 0; }
+.col-key-inp { flex: 1.2; min-width: 0; font-family: var(--font-mono); font-size: 10px; }
+.col-type-sel { flex: 1; min-width: 0; }
+.col-del { width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--color-background-danger); color: var(--color-text-danger); cursor: pointer; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.add-col-btn { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; font-size: 11px; color: var(--color-text-secondary); background: transparent; font-family: var(--font-sans); width: 100%; justify-content: center; transition: all 0.15s; margin-top: 4px; }
+.add-col-btn:hover { border-color: #0052CC; color: #0052CC; background: #e6f1fb; }
+.col-header-row { display: flex; align-items: center; gap: 6px; padding: 0 8px 5px; }
+.col-header-row span { font-size: 10px; color: var(--color-text-secondary); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; }
+.toggle-row label { font-size: 11px; color: var(--color-text-primary); }
+.toggle { position: relative; width: 32px; height: 18px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: var(--color-border-secondary); border-radius: 18px; cursor: pointer; transition: 0.2s; }
+.slider:before { content: ''; position: absolute; width: 13px; height: 13px; left: 2.5px; top: 2.5px; background: #fff; border-radius: 50%; transition: 0.2s; }
+.toggle input:checked + .slider { background: #0052CC; }
+.toggle input:checked + .slider:before { transform: translateX(14px); }
+.feature-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.feature-chip { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 10px; border: 0.5px solid var(--color-border-secondary); font-size: 10px; cursor: pointer; color: var(--color-text-secondary); background: transparent; font-family: var(--font-sans); transition: all 0.15s; }
+.feature-chip.on { background: #0052CC; border-color: #0052CC; color: #fff; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.expand-arrow { font-size: 10px; color: var(--color-text-secondary); cursor: pointer; padding: 2px; margin-left: auto; }
+
+/* Preview table */
+.prev-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.prev-table th { background: var(--color-background-secondary); padding: 5px 7px; text-align: left; font-size: 9px; font-weight: 500; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-secondary); white-space: nowrap; }
+.prev-table th.sortable { cursor: pointer; }
+.prev-table th.sortable:after { content: ' ↕'; color: var(--color-text-secondary); }
+.prev-table td { padding: 5px 7px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); white-space: nowrap; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.prev-table tr:last-child td { border-bottom: none; }
+.status-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 8px; font-size: 9px; font-weight: 500; }
+.badge-active { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-inactive { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-pending { background: var(--color-background-info); color: var(--color-text-info); }
+.action-dots { color: var(--color-text-secondary); cursor: pointer; font-size: 14px; }
+.prev-toolbar { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+.prev-search-bar { flex: 1; display: flex; align-items: center; gap: 4px; padding: 4px 7px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; font-size: 10px; color: var(--color-text-secondary); }
+.prev-filter-btn { padding: 3px 7px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; font-size: 10px; color: var(--color-text-secondary); white-space: nowrap; }
+.prev-heading { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+.prev-desc { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 7px; line-height: 1.4; }
+.prev-breadcrumb { display: flex; align-items: center; gap: 3px; font-size: 9px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.prev-breadcrumb a { color: #0052CC; }
+.prev-stat { border: 0.5px solid var(--color-border-tertiary); border-radius: 5px; padding: 6px 8px; margin-bottom: 7px; }
+.prev-stat-title { font-size: 10px; font-weight: 500; color: #0052CC; margin-bottom: 4px; }
+.prev-stat-row { display: flex; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 4px; }
+.prev-stat-cell { flex: 1; text-align: center; border-right: 0.5px solid var(--color-border-tertiary); padding: 0 4px; }
+.prev-stat-cell:last-child { border-right: none; }
+.prev-stat-n { font-size: 11px; font-weight: 500; color: var(--color-text-primary); }
+.prev-stat-l { font-size: 9px; color: var(--color-text-secondary); }
+.prev-pagination { display: flex; gap: 2px; margin-top: 7px; }
+.prev-page-btn { width: 18px; height: 18px; border: 0.5px solid var(--color-border-secondary); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--color-text-secondary); }
+.prev-page-btn.act { background: #0052CC; color: #fff; border-color: #0052CC; }
+.table-wrap { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); overflow: hidden; }
+</style>
+
+<div class="pb-root" id="app">
+  <div class="pb-left">
+    <div class="panel-header"><h3>Components</h3></div>
+    <div class="panel-scroll" id="comp-palette"></div>
+  </div>
+  <div class="pb-center">
+    <div class="steps-bar" id="steps-bar"></div>
+    <div class="center-content" id="center-content"></div>
+    <div class="action-bar" id="action-bar"></div>
+  </div>
+  <div class="pb-right">
+    <div class="preview-label">Live Preview</div>
+    <div class="panel-scroll" id="preview-panel"></div>
+  </div>
+</div>
+
+<script>
+const COMPONENTS = [
+  { id:'heading',    name:'Heading',       desc:'Page/section title',   icon:'H',  bg:'#e6f1fb', fg:'#0052CC' },
+  { id:'breadcrumbs',name:'BreadCrumbs',   desc:'Navigation path',      icon:'›',  bg:'#eaf3de', fg:'#3B6D11' },
+  { id:'search',     name:'SearchComp',    desc:'Search input',         icon:'⌕',  bg:'#faeeda', fg:'#854F0B' },
+  { id:'dropdown',   name:'DropdownFilter',desc:'Filter dropdown',      icon:'▾',  bg:'#fbeaf0', fg:'#993556' },
+  { id:'overview',   name:'OverviewCount', desc:'Stats & counts',       icon:'#',  bg:'#eeedfe', fg:'#534AB7' },
+  { id:'table',      name:'DataTable',     desc:'Sortable data grid',   icon:'⊞',  bg:'#e1f5ee', fg:'#0F6E56' },
+  { id:'pagination', name:'Pagination',    desc:'Page navigation',      icon:'⋯',  bg:'#faece7', fg:'#993C1D' },
+];
+
+const MENU_ITEMS = [
+  { label:'Dashboard', href:'/dashboard/' },
+  { label:'CTA', href:'/cta/' },
+  { label:'System Settings', children:['Manage Categories','Blocked Domains','Manage Sub Admin','Last Login IP','Email Performance'] },
+  { label:'Subscriber & Notifications', children:['Overview','Subscribers List','Email Newsletter Templates','Scheduled Email Reports','Email Sent Report'] },
+  { label:'Professionals', children:['Overview','Manual Retrievals','Manage Professionals','Claim Requests'] },
+  { label:'Analytics', children:['Traffic Overview','User Behavior','Conversion Funnel','Revenue Reports'] },
+  { label:'Content Management', children:['Articles','Categories','Tags','Media Library'] },
+];
+
+const QUERY_SNIPPETS = ['SELECT *','WHERE DATE(created_at) =','LIMIT 100','ORDER BY','GROUP BY','COUNT(*) as total','LEFT JOIN','IS NOT NULL'];
+
+const DEFAULT_QUERY = `SELECT
+  u.id,
+  u.full_name,
+  u.email,
+  u.status,
+  u.created_at,
+  COUNT(p.id) AS total_projects
+FROM \`project.dataset.users\` u
+LEFT JOIN \`project.dataset.projects\` p
+  ON u.id = p.user_id
+WHERE u.status = 'active'
+GROUP BY u.id, u.full_name, u.email, u.status, u.created_at
+ORDER BY u.created_at DESC
+LIMIT 100`;
+
+const COL_TYPES = ['text','number','date','status','link','actions','image'];
+
+const DEFAULT_COLUMNS = [
+  { id:1, label:'Full Name',   key:'full_name',     type:'text',    sortable:true,  visible:true  },
+  { id:2, label:'Email',       key:'email',          type:'text',    sortable:false, visible:true  },
+  { id:3, label:'Status',      key:'status',         type:'status',  sortable:true,  visible:true  },
+  { id:4, label:'Projects',    key:'total_projects', type:'number',  sortable:true,  visible:true  },
+  { id:5, label:'Created At',  key:'created_at',     type:'date',    sortable:true,  visible:true  },
+  { id:6, label:'Actions',     key:'_actions',       type:'actions', sortable:false, visible:true  },
+];
+
+let colIdCounter = 10;
+
+let state = {
+  step: 1,
+  pageTitle: '',
+  pageDescription: '',
+  selectedMenu: null,
+  selectedSubMenu: [],
+  expandedMenus: {},
+  addedComponents: [],
+  compProps: {},
+  query: DEFAULT_QUERY,
+  saved: false,
+};
+
+function getDefaultProps(id) {
+  const m = { heading:{ title:state.pageTitle||'Page Title', tag:'h1' }, breadcrumbs:{ firstPath:state.selectedMenu||'Section', secondPath:'' }, search:{ placeholder:'Search...' }, dropdown:{ placeholder:'Filter by Status', options:'Active,Inactive,Pending' }, overview:{ cardTitle:'Overview', subCounts:'Total,Active,Inactive' }, table:{ columns: DEFAULT_COLUMNS.map(c=>({...c})), showSearch:true, showFilter:true, showExport:true, showCheckbox:true, rowsPerPage:10, striped:true, bordered:false, dense:false, stickyHeader:true, emptyMsg:'No records found.' }, pagination:{ perPage:20 } };
+  return m[id] || {};
+}
+
+function toggleComp(id) {
+  const idx = state.addedComponents.indexOf(id);
+  if (idx >= 0) { state.addedComponents.splice(idx,1); delete state.compProps[id]; }
+  else { state.addedComponents.push(id); state.compProps[id] = getDefaultProps(id); }
+  render();
+}
+
+function removeComp(id) { state.addedComponents = state.addedComponents.filter(x=>x!==id); delete state.compProps[id]; render(); }
+
+function updateProp(id, key, val) { state.compProps[id][key]=val; renderPreview(); }
+
+function updateTableProp(key, val) { if(state.compProps.table) { state.compProps.table[key]=val; renderPreview(); } }
+
+function toggleFeature(key) { if(state.compProps.table) { state.compProps.table[key]=!state.compProps.table[key]; render(); } }
+
+function addColumn() {
+  if (!state.compProps.table) return;
+  colIdCounter++;
+  state.compProps.table.columns.push({ id:colIdCounter, label:'New Column', key:'field_'+colIdCounter, type:'text', sortable:true, visible:true });
+  render();
+}
+
+function removeColumn(colId) {
+  if (!state.compProps.table) return;
+  state.compProps.table.columns = state.compProps.table.columns.filter(c=>c.id!==colId);
+  render();
+}
+
+function updateColumn(colId, key, val) {
+  if (!state.compProps.table) return;
+  const col = state.compProps.table.columns.find(c=>c.id===colId);
+  if (col) { col[key]=val; renderPreview(); }
+}
+
+function toggleColSort(colId) {
+  if (!state.compProps.table) return;
+  const col = state.compProps.table.columns.find(c=>c.id===colId);
+  if (col) { col.sortable=!col.sortable; render(); }
+}
+
+function toggleColVisible(colId) {
+  if (!state.compProps.table) return;
+  const col = state.compProps.table.columns.find(c=>c.id===colId);
+  if (col) { col.visible=!col.visible; renderPreview(); }
+}
+
+function insertSnippet(s) {
+  const ta = document.getElementById('query-ta');
+  if(!ta) return;
+  const pos = ta.selectionStart;
+  ta.value = ta.value.substring(0,pos)+s+' '+ta.value.substring(pos);
+  state.query = ta.value;
+  ta.focus();
+}
+
+function selectMenu(label) { state.selectedMenu=label; state.selectedSubMenu=[]; render(); }
+function toggleSubMenu(label) { const i=state.selectedSubMenu.indexOf(label); if(i>=0) state.selectedSubMenu.splice(i,1); else state.selectedSubMenu=[label]; render(); }
+function toggleMenuExpand(label) { state.expandedMenus[label]=!state.expandedMenus[label]; render(); }
+function goToStep(n) { state.step=n; render(); }
+function nextStep() { if(state.step<5) { state.step++; render(); } }
+function prevStep() { if(state.step>1) { state.step--; render(); } }
+
+function getMenuRoute() {
+  if (!state.selectedMenu) return '';
+  const m = MENU_ITEMS.find(x=>x.label===state.selectedMenu);
+  let base = m?.href || '/'+state.selectedMenu.toLowerCase().replace(/\s+/g,'-')+'/';
+  if (state.selectedSubMenu.length>0) base += state.selectedSubMenu[0].toLowerCase().replace(/\s+/g,'-')+'/';
+  return base;
+}
+
+function isStepDone(n) {
+  if(n===1) return state.pageTitle.trim().length>0;
+  if(n===2) return state.selectedMenu!==null;
+  if(n===3) return state.addedComponents.length>0;
+  if(n===4) return state.query.trim().length>10;
+  return false;
+}
+
+function saveAll() { state.saved=true; state.step=5; render(); }
+function resetAll() { state={step:1,pageTitle:'',pageDescription:'',selectedMenu:null,selectedSubMenu:[],expandedMenus:{},addedComponents:[],compProps:{},query:DEFAULT_QUERY,saved:false}; render(); }
+
+// ---- RENDER ----
+function renderPalette() {
+  document.getElementById('comp-palette').innerHTML = COMPONENTS.map(c => {
+    const a = state.addedComponents.includes(c.id);
+    return `<div class="comp-card ${a?'added':''}" onclick="toggleComp('${c.id}')">
+      <div class="comp-icon" style="background:${c.bg};color:${c.fg}">${c.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="comp-name">${c.name}</div>
+        <div class="comp-desc">${c.desc}</div>
+      </div>
+      <button class="comp-add-btn ${a?'added':''}">${a?'✓':'+'}</button>
+    </div>`;
+  }).join('');
+}
+
+function renderSteps() {
+  const steps = [{n:1,l:'Page Info'},{n:2,l:'Menu'},{n:3,l:'Build'},{n:4,l:'Query'},{n:5,l:'Save'}];
+  document.getElementById('steps-bar').innerHTML = steps.map((s,i) => {
+    const cls = s.n===state.step?'active':(isStepDone(s.n)?'done':'');
+    return `${i>0?'<div class="step-connector"></div>':''}
+    <button class="step-btn ${cls}" onclick="goToStep(${s.n})">
+      <span class="step-num">${cls==='done'?'✓':s.n}</span>${s.l}
+    </button>`;
+  }).join('');
+}
+
+function renderCenter() {
+  const el = document.getElementById('center-content');
+  const ab = document.getElementById('action-bar');
+
+  // STEP 1
+  if (state.step===1) {
+    el.innerHTML=`
+      <div class="section-title">Page information</div>
+      <div class="field-group">
+        <label class="field-label">Page title <span style="color:#e24b4a">*</span></label>
+        <input class="field-input" placeholder="e.g. Professionals Overview" value="${state.pageTitle}" oninput="state.pageTitle=this.value;renderPreview()"/>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:3px">Appears as H1 heading on the page</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Page description</label>
+        <textarea class="field-input field-textarea" placeholder="Describe what this page shows..." oninput="state.pageDescription=this.value;renderPreview()">${state.pageDescription}</textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Route preview</label>
+        <div class="field-input" style="background:var(--color-background-secondary);color:var(--color-text-secondary);font-family:var(--font-mono);font-size:11px">${getMenuRoute()||'/dashboard/...'}</div>
+      </div>`;
+    ab.innerHTML=`<span style="font-size:11px;color:var(--color-text-secondary)">${state.pageTitle?'<span style="color:var(--color-text-success)">✓ Title set</span>':'Add a title to continue'}</span>
+      <div style="display:flex;gap:6px"><button class="btn" disabled>← Back</button><button class="btn btn-primary" onclick="nextStep()" ${!state.pageTitle.trim()?'disabled':''}>Next: Menu →</button></div>`;
+  }
+
+  // STEP 2
+  else if (state.step===2) {
+    const rows = MENU_ITEMS.map(m => {
+      const sel = state.selectedMenu===m.label;
+      const exp = state.expandedMenus[m.label];
+      let h = `<div class="menu-item-row ${sel?'selected':''}" onclick="selectMenu('${m.label}')">
+        <input type="radio" name="menu" ${sel?'checked':''} onclick="event.stopPropagation();selectMenu('${m.label}')"/>
+        <span style="font-size:12px">${m.label}</span>
+        ${m.children?`<span class="expand-arrow" onclick="event.stopPropagation();toggleMenuExpand('${m.label}')">${exp?'▴':'▾'}</span>`:''}
+      </div>`;
+      if (m.children && exp) h+=`<div class="sub-items">${m.children.map(c=>{const s2=state.selectedSubMenu.includes(c);return`<div class="sub-item-row ${s2?'selected':''}" onclick="toggleSubMenu('${c}')"><input type="checkbox" ${s2?'checked':''} onclick="event.stopPropagation();toggleSubMenu('${c}')"/><span style="font-size:11px;color:var(--color-text-secondary)">${c}</span></div>`;}).join('')}</div>`;
+      return `<div style="margin-bottom:3px">${h}</div>`;
+    }).join('');
+    el.innerHTML=`<div class="section-title">Menu placement</div>
+      <div class="hint-box">Select where this page lives in the sidebar navigation. Click ▾ to expand a menu and pick a sub-item.</div>
+      ${rows}
+      ${state.selectedMenu?`<div style="margin-top:10px;padding:7px 9px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px">Route: <span style="font-family:var(--font-mono);color:#0052CC">${getMenuRoute()}</span></div>`:''}`;
+    ab.innerHTML=`<span style="font-size:11px;color:var(--color-text-secondary)">${state.selectedMenu?`<span style="color:var(--color-text-success)">✓</span> ${state.selectedMenu}${state.selectedSubMenu.length?' › '+state.selectedSubMenu[0]:''}`:'Select a menu item'}</span>
+      <div style="display:flex;gap:6px"><button class="btn" onclick="prevStep()">← Back</button><button class="btn btn-primary" onclick="nextStep()" ${!state.selectedMenu?'disabled':''}>Next: Build →</button></div>`;
+  }
+
+  // STEP 3 — component config
+  else if (state.step===3) {
+    if (state.addedComponents.length===0) {
+      el.innerHTML=`<div class="section-title">Configure components</div>
+        <div style="text-align:center;padding:32px 16px;color:var(--color-text-secondary);font-size:11px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md)">← Click components in the left panel to add them</div>`;
+    } else {
+      el.innerHTML = `<div class="section-title">Configure components — ${state.addedComponents.length} added</div>` +
+        state.addedComponents.map(id => {
+          const c = COMPONENTS.find(x=>x.id===id);
+          const p = state.compProps[id]||{};
+          let body = '';
+
+          if (id==='heading') body=`
+            <div class="two-col">
+              <div class="comp-prop"><label>Title</label><input value="${p.title||''}" oninput="updateProp('heading','title',this.value)"/></div>
+              <div class="comp-prop"><label>Tag</label><select onchange="updateProp('heading','tag',this.value)"><option ${p.tag==='h1'?'selected':''}>h1</option><option ${p.tag==='h2'?'selected':''}>h2</option><option ${p.tag==='h3'?'selected':''}>h3</option></select></div>
+            </div>`;
+
+          if (id==='breadcrumbs') body=`
+            <div class="two-col">
+              <div class="comp-prop"><label>First path</label><input value="${p.firstPath||''}" oninput="updateProp('breadcrumbs','firstPath',this.value)"/></div>
+              <div class="comp-prop"><label>Second path</label><input value="${p.secondPath||''}" oninput="updateProp('breadcrumbs','secondPath',this.value)"/></div>
+            </div>`;
+
+          if (id==='search') body=`<div class="comp-prop"><label>Placeholder text</label><input value="${p.placeholder||''}" oninput="updateProp('search','placeholder',this.value)"/></div>`;
+
+          if (id==='dropdown') body=`
+            <div class="two-col">
+              <div class="comp-prop"><label>Placeholder</label><input value="${p.placeholder||''}" oninput="updateProp('dropdown','placeholder',this.value)"/></div>
+              <div class="comp-prop"><label>Options (comma sep.)</label><input value="${p.options||''}" oninput="updateProp('dropdown','options',this.value)"/></div>
+            </div>`;
+
+          if (id==='overview') body=`
+            <div class="two-col">
+              <div class="comp-prop"><label>Card title</label><input value="${p.cardTitle||''}" oninput="updateProp('overview','cardTitle',this.value)"/></div>
+              <div class="comp-prop"><label>Sub-counts (comma sep.)</label><input value="${p.subCounts||''}" oninput="updateProp('overview','subCounts',this.value)"/></div>
+            </div>`;
+
+          if (id==='pagination') body=`
+            <div class="comp-prop" style="max-width:160px"><label>Rows per page</label><input type="number" value="${p.perPage||20}" oninput="updateProp('pagination','perPage',parseInt(this.value))"/></div>`;
+
+          if (id==='table') {
+            const cols = p.columns||[];
+            const features = [
+              ['showSearch','Search bar'],['showFilter','Filter'],['showExport','Export CSV'],
+              ['showCheckbox','Checkboxes'],['striped','Striped rows'],['stickyHeader','Sticky header'],['dense','Dense mode'],
+            ];
+            body=`
+              <div style="margin-bottom:10px">
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:5px;font-weight:500">Table features</div>
+                <div class="feature-row">${features.map(([k,l])=>`<button class="feature-chip ${p[k]?'on':''}" onclick="toggleFeature('${k}')">${p[k]?'✓ ':''} ${l}</button>`).join('')}</div>
+              </div>
+              <div class="two-col" style="margin-bottom:10px">
+                <div class="comp-prop"><label>Rows per page</label><input type="number" value="${p.rowsPerPage||10}" oninput="updateTableProp('rowsPerPage',parseInt(this.value))"/></div>
+                <div class="comp-prop"><label>Empty message</label><input value="${p.emptyMsg||'No records found.'}" oninput="updateTableProp('emptyMsg',this.value)"/></div>
+              </div>
+              <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500">Columns <span style="font-weight:400;color:var(--color-text-secondary)">(${cols.length} defined)</span></div>
+              <div class="col-header-row">
+                <span style="flex:1.2">Label</span>
+                <span style="flex:1.2">Field key</span>
+                <span style="flex:1">Type</span>
+                <span style="width:40px;text-align:center">Sort</span>
+                <span style="width:28px"></span>
+              </div>
+              ${cols.map(col=>`
+                <div class="col-row">
+                  <span class="col-drag">⠿</span>
+                  <input class="col-label-inp" value="${col.label}" oninput="updateColumn(${col.id},'label',this.value)"/>
+                  <input class="col-key-inp" value="${col.key}" oninput="updateColumn(${col.id},'key',this.value)" placeholder="field_key"/>
+                  <select class="col-type-sel" onchange="updateColumn(${col.id},'type',this.value)">
+                    ${COL_TYPES.map(t=>`<option value="${t}" ${col.type===t?'selected':''}>${t}</option>`).join('')}
+                  </select>
+                  <button onclick="toggleColSort(${col.id})" style="width:40px;font-size:10px;border:0.5px solid var(--color-border-secondary);border-radius:4px;cursor:pointer;padding:3px 4px;background:${col.sortable?'#0052CC':'transparent'};color:${col.sortable?'#fff':'var(--color-text-secondary)'};font-family:var(--font-sans)">↕${col.sortable?'✓':''}</button>
+                  <button class="col-del" onclick="removeColumn(${col.id})">×</button>
+                </div>`).join('')}
+              <button class="add-col-btn" onclick="addColumn()">+ Add column</button>`;
+          }
+
+          return `<div class="comp-block">
+            <div class="comp-block-header">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div class="comp-icon" style="width:22px;height:22px;font-size:11px;background:${c.bg};color:${c.fg}">${c.icon}</div>
+                <span style="font-size:12px;font-weight:500">${c.name}</span>
+              </div>
+              <button class="btn-danger-sm" onclick="removeComp('${id}')">Remove</button>
+            </div>
+            <div class="comp-block-body">${body}</div>
+          </div>`;
+        }).join('');
+    }
+    ab.innerHTML=`<span style="font-size:11px;color:var(--color-text-secondary)">${state.addedComponents.length} component${state.addedComponents.length!==1?'s':''} configured</span>
+      <div style="display:flex;gap:6px"><button class="btn" onclick="prevStep()">← Back</button><button class="btn btn-primary" onclick="nextStep()">Next: Query →</button></div>`;
+  }
+
+  // STEP 4
+  else if (state.step===4) {
+    el.innerHTML=`<div class="section-title">BigQuery data source</div>
+      <div class="hint-box">Write the SQL that powers this page. Column names should match the field keys defined in your table.</div>
+      <div style="margin-bottom:7px">
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:5px">Schemas</div>
+        <div>${['users','projects','events','professionals','categories','subscriptions'].map(t=>`<span class="schema-chip" onclick="insertSnippet('\`project.dataset.${t}\`')">⊡ ${t}</span>`).join('')}</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px">${QUERY_SNIPPETS.map(s=>`<button class="query-snippet" onclick="insertSnippet('${s}')">${s}</button>`).join('')}</div>
+      <textarea class="query-editor" id="query-ta" oninput="state.query=this.value" spellcheck="false">${state.query}</textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px">
+        <span class="tag tag-amber">BigQuery Standard SQL</span>
+        <span style="font-size:10px;color:var(--color-text-secondary)">~1,240 rows estimated</span>
+      </div>`;
+    ab.innerHTML=`<span class="tag tag-green">✓ Query ready</span>
+      <div style="display:flex;gap:6px"><button class="btn" onclick="prevStep()">← Back</button><button class="btn btn-primary" onclick="nextStep()">Review & Save →</button></div>`;
+  }
+
+  // STEP 5
+  else if (state.step===5) {
+    if (state.saved) {
+      const tableComp = state.addedComponents.includes('table') ? state.compProps.table : null;
+      el.innerHTML=`<div class="save-success">
+        <div class="success-icon">✓</div>
+        <div style="font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:5px">Page published!</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Live and visible to employees in the menu.</div>
+        <div class="saved-route">${getMenuRoute()||'/dashboard/new-page/'}</div>
+        <div style="margin-top:14px;width:100%;text-align:left">
+          ${[[`Title`,state.pageTitle||'—'],[`Menu`,`${state.selectedMenu||'—'}${state.selectedSubMenu.length?' › '+state.selectedSubMenu[0]:''}`],[`Components`,state.addedComponents.map(id=>COMPONENTS.find(c=>c.id===id)?.name).join(', ')||'None'],[`Table columns`,tableComp?tableComp.columns.length+' columns':'—'],[`Data`,`BigQuery`]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">${k}</span><span style="font-weight:500">${v}</span></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:14px"><button class="btn" onclick="resetAll()">+ Create another</button><button class="btn btn-primary">View live →</button></div>
+      </div>`;
+      ab.innerHTML='';
+    } else {
+      const rows = [
+        ['Page title',state.pageTitle||'—',state.pageTitle?'green':'amber'],
+        ['Menu',`${state.selectedMenu||'Not set'}${state.selectedSubMenu.length?' › '+state.selectedSubMenu[0]:''}`,state.selectedMenu?'green':'amber'],
+        ['Components',state.addedComponents.length>0?state.addedComponents.map(id=>COMPONENTS.find(c=>c.id===id)?.name).join(', '):'None',state.addedComponents.length>0?'green':'amber'],
+        ['BigQuery query',state.query.trim().length>10?`Configured (${state.query.split('\n').length} lines)`:'Not set',state.query.trim().length>10?'green':'amber'],
+        ['Route',getMenuRoute()||'/dashboard/...','blue'],
+      ];
+      el.innerHTML=`<div class="section-title">Review & publish</div>
+        ${rows.map(([k,v,t])=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:10px"><span style="font-size:12px;color:var(--color-text-secondary)">${k}</span><span class="tag tag-${t}" style="font-size:11px">${v}</span></div>`).join('')}
+        <div style="margin-top:12px;padding:9px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px;color:var(--color-text-secondary);line-height:1.5">This page will be generated as a TypeScript file, committed to your GitHub repo, and made available in the employee portal immediately.</div>`;
+      ab.innerHTML=`<span style="font-size:11px;color:var(--color-text-secondary)">Ready to publish</span>
+        <div style="display:flex;gap:6px"><button class="btn" onclick="prevStep()">← Back</button><button class="btn btn-primary" onclick="saveAll()">🚀 Publish</button></div>`;
+    }
+  }
+}
+
+function renderPreview() {
+  const el = document.getElementById('preview-panel');
+  const has = id => state.addedComponents.includes(id);
+  const p = state.compProps;
+  let h = '<div style="padding:10px">';
+
+  if (has('breadcrumbs')) {
+    const bp = p.breadcrumbs||{};
+    h+=`<div class="prev-breadcrumb"><a href="#">Dashboard</a><span>›</span><a href="#">${bp.firstPath||state.selectedMenu||'Section'}</a>${bp.secondPath?`<span>›</span><span>${bp.secondPath}</span>`:''}</div>`;
+  }
+
+  if (has('heading')) h+=`<div class="prev-heading">${(p.heading||{}).title||state.pageTitle||'Page Title'}</div>`;
+  if (state.pageDescription) h+=`<div class="prev-desc">${state.pageDescription.substring(0,70)}${state.pageDescription.length>70?'...':''}</div>`;
+
+  if (has('overview')) {
+    const op = p.overview||{};
+    const counts = (op.subCounts||'Total,Active,Inactive').split(',').map(s=>s.trim()).filter(Boolean);
+    h+=`<div class="prev-stat"><div class="prev-stat-title">248 ${op.cardTitle||'Overview'}</div>
+      <div class="prev-stat-row">${counts.map((c,i)=>`<div class="prev-stat-cell"><div class="prev-stat-n">${[248,186,62,14][i]||'—'}</div><div class="prev-stat-l">${c}</div></div>`).join('')}</div></div>`;
+  }
+
+  if (has('table')) {
+    const tp = p.table||{};
+    const cols = (tp.columns||[]).filter(c=>c.visible);
+    const MOCK = [
+      {full_name:'Arjun Sharma',email:'arjun@acme.co',status:'active',total_projects:4,created_at:'2025-11-12',_actions:''},
+      {full_name:'Priya Nair',email:'priya@tech.io',status:'inactive',total_projects:2,created_at:'2025-09-03',_actions:''},
+      {full_name:'Rahul Verma',email:'rahul@dev.in',status:'pending',total_projects:7,created_at:'2026-01-18',_actions:''},
+    ];
+    const BADGE = {active:'badge-active',inactive:'badge-inactive',pending:'badge-pending'};
+    h+=`<div>`;
+    if (tp.showSearch||tp.showFilter) {
+      h+=`<div class="prev-toolbar">`;
+      if (tp.showSearch) h+=`<div class="prev-search-bar"><span>⌕</span><span style="opacity:0.5">${(p.search||{}).placeholder||'Search...'}</span></div>`;
+      if (tp.showFilter) h+=`<div class="prev-filter-btn">▾ Filter</div>`;
+      if (tp.showExport) h+=`<div class="prev-filter-btn">↓ Export</div>`;
+      h+=`</div>`;
+    }
+    h+=`<div class="table-wrap"><table class="prev-table"><thead><tr>`;
+    if (tp.showCheckbox) h+=`<th><input type="checkbox" style="width:10px;height:10px"/></th>`;
+    cols.forEach(col=>{ h+=`<th ${col.sortable?'class="sortable"':''}>${col.label}</th>`; });
+    h+=`</tr></thead><tbody>`;
+    MOCK.forEach((row,ri)=>{
+      h+=`<tr style="${tp.striped&&ri%2===1?'background:var(--color-background-secondary)':''}">`;
+      if (tp.showCheckbox) h+=`<td><input type="checkbox" style="width:10px;height:10px"/></td>`;
+      cols.forEach(col=>{
+        const val = row[col.key]??'—';
+        if (col.type==='status') h+=`<td><span class="status-badge ${BADGE[val]||'badge-inactive'}">${val}</span></td>`;
+        else if (col.type==='actions') h+=`<td><span class="action-dots">⋯</span></td>`;
+        else if (col.type==='link') h+=`<td><a href="#" style="color:#0052CC;font-size:10px">${val}</a></td>`;
+        else h+=`<td>${val}</td>`;
+      });
+      h+=`</tr>`;
+    });
+    h+=`</tbody></table></div></div>`;
+  }
+
+  if (has('pagination')) {
+    h+=`<div class="prev-pagination">${[1,2,3,'…',12].map((n,i)=>`<div class="prev-page-btn ${i===0?'act':''}">${n}</div>`).join('')}</div>`;
+  }
+
+  if (state.addedComponents.length===0) {
+    h+=`<div style="text-align:center;padding:28px 12px;color:var(--color-text-secondary);font-size:11px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md)">Add components to preview</div>`;
+  }
+
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function render() { renderPalette(); renderSteps(); renderCenter(); renderPreview(); }
+render();
+</script>

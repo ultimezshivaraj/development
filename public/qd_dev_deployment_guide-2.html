@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QD Dev — Deployment Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; scroll-behavior: smooth; }
+
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  --bg:         #07090e;
+  --bg2:        #0e1117;
+  --bg3:        #141720;
+  --bg4:        #1a1f2e;
+  --bg5:        #212640;
+  --border:     rgba(255,255,255,.06);
+  --border2:    rgba(255,255,255,.10);
+  --border3:    rgba(255,255,255,.16);
+
+  --text:       #e8eaf0;
+  --text2:      #8b92a5;
+  --text3:      #4e5568;
+  --text4:      #2e3347;
+
+  --gold:       #f59e0b;
+  --gold-dim:   rgba(245,158,11,.12);
+  --gold-mid:   rgba(245,158,11,.22);
+  --red:        #ef4444;
+  --red-dim:    rgba(239,68,68,.10);
+  --red-mid:    rgba(239,68,68,.20);
+  --green:      #22c55e;
+  --green-dim:  rgba(34,197,94,.10);
+  --green-mid:  rgba(34,197,94,.20);
+  --blue:       #3b82f6;
+  --blue-dim:   rgba(59,130,246,.10);
+  --blue-mid:   rgba(59,130,246,.20);
+  --orange:     #f97316;
+  --orange-dim: rgba(249,115,22,.10);
+  --orange-mid: rgba(249,115,22,.20);
+  --purple:     #a855f7;
+
+  --grad:       linear-gradient(135deg, #f59e0b, #ef4444);
+
+  --font:       'DM Sans', system-ui, sans-serif;
+  --head:       'Syne', sans-serif;
+  --mono:       'JetBrains Mono', monospace;
+
+  --r-sm:       6px;
+  --r-md:       10px;
+  --r-lg:       14px;
+  --r-xl:       18px;
+}
+
+/* ── Base ────────────────────────────────────────────────────── */
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 6px; }
+
+/* ── Header ──────────────────────────────────────────────────── */
+.site-header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--grad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: var(--head);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+}
+.logo-text span {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header-sep { flex: 1; }
+.header-badge {
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-mid);
+  color: var(--gold);
+  font-weight: 500;
+}
+.header-url {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+  background: var(--bg4);
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+.outer {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* ── Hero ────────────────────────────────────────────────────── */
+.hero {
+  margin-bottom: 40px;
+}
+.hero-eyebrow {
+  font-size: 11px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--gold);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--gold);
+  display: inline-block;
+}
+.hero h1 {
+  font-family: var(--head);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.hero h1 span {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-desc {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.65;
+  max-width: 560px;
+  margin-bottom: 24px;
+}
+
+/* ── Stat strip ──────────────────────────────────────────────── */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad);
+  opacity: .5;
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+.stat-lbl {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+/* ── Progress ────────────────────────────────────────────────── */
+.progress-wrap {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  margin-bottom: 36px;
+}
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.progress-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.progress-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text3);
+}
+.progress-bar {
+  height: 5px;
+  background: var(--bg5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--grad);
+  border-radius: 3px;
+  transition: width .35s ease;
+  width: 0%;
+}
+
+/* ── Phase ───────────────────────────────────────────────────── */
+.phase {
+  margin-bottom: 32px;
+}
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.phase-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+.phase-num-blue   { background: var(--blue-dim);   border: 1px solid var(--blue-mid);   color: var(--blue); }
+.phase-num-orange { background: var(--orange-dim);  border: 1px solid var(--orange-mid);  color: var(--orange); }
+.phase-num-gray   { background: var(--bg4);         border: 1px solid var(--border2);     color: var(--text2); }
+.phase-num-green  { background: var(--green-dim);   border: 1px solid var(--green-mid);   color: var(--green); }
+.phase-num-check  { background: var(--bg4);         border: 1px solid var(--border2);     color: var(--text2); font-size: 14px; }
+
+.phase-info { flex: 1; }
+.phase-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--head);
+}
+.phase-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── Steps ───────────────────────────────────────────────────── */
+.step {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.step:hover { border-color: var(--border2); }
+.step.open-step { border-color: var(--border2); }
+
+.step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.step-head:hover { background: var(--bg3); }
+
+.step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--mono);
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--text2);
+}
+.step-num-green {
+  background: var(--green-dim);
+  border-color: var(--green-mid);
+  color: var(--green);
+}
+
+.step-info { flex: 1; }
+.step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.step-hint {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-family: var(--mono);
+}
+
+.step-arrow {
+  font-size: 16px;
+  color: var(--text3);
+  transition: transform .2s;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.step-arrow.open { transform: rotate(90deg); }
+
+/* ── Step body ───────────────────────────────────────────────── */
+.step-body {
+  display: none;
+  padding: 4px 16px 18px 50px;
+  border-top: 1px solid var(--border);
+}
+.step-body.open { display: block; }
+
+/* ── Code blocks ─────────────────────────────────────────────── */
+.code-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text3);
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+  margin: 6px 0;
+}
+.code-block .add { color: #86efac; }
+.code-block .rem { color: #fca5a5; }
+.code-block .cmt { color: var(--text3); font-style: italic; }
+
+/* ── Alert boxes ─────────────────────────────────────────────── */
+.note {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.65;
+  margin-top: 8px;
+}
+.note code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg4);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+.alert {
+  border-radius: var(--r-md);
+  padding: 10px 13px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.alert-icon { flex-shrink: 0; font-size: 13px; }
+.alert-ok     { background: var(--green-dim);  border: 1px solid var(--green-mid);  color: #86efac; }
+.alert-warn   { background: var(--orange-dim); border: 1px solid var(--orange-mid); color: #fed7aa; }
+.alert-info   { background: var(--blue-dim);   border: 1px solid var(--blue-mid);   color: #93c5fd; }
+
+/* ── File path inline ────────────────────────────────────────── */
+.fp {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg4);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+
+/* ── Checklist ───────────────────────────────────────────────── */
+.checklist {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: background .12s;
+}
+.check-row:last-child { border-bottom: none; }
+.check-row:hover { background: var(--bg3); }
+
+.check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  background: var(--bg4);
+}
+.check-box.done {
+  background: var(--green-dim);
+  border-color: var(--green);
+}
+.check-box svg {
+  display: none;
+}
+.check-box.done svg { display: block; }
+
+.check-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all .15s;
+}
+.check-label.done {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+.check-phase {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg4);
+  color: var(--text3);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* ── Section divider ─────────────────────────────────────────── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 36px 0 20px;
+}
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-label {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+/* ── Footer ──────────────────────────────────────────────────── */
+.footer {
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer-left {
+  font-size: 12px;
+  color: var(--text3);
+}
+.footer-right {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text3);
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+  .hero h1 { font-size: 26px; }
+  .site-header { padding: 0 16px; }
+  .outer { padding: 28px 16px 60px; }
+  .step-body { padding-left: 16px; }
+  .header-url { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-mark">QD</div>
+    <div class="logo-text">QD <span>Dev</span></div>
+  </div>
+  <span class="header-sep"></span>
+  <span class="header-badge">Deployment Guide v1.0</span>
+  <span class="header-url">qd.ultimez.com/admin/projects</span>
+</header>
+
+<div class="outer">
+
+  <!-- ── Hero ────────────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-eyebrow">Ultimez Technology · Internal Tool</div>
+    <h1>Making QD Dev Live<br><span>in the Running Application</span></h1>
+    <p class="hero-desc">
+      Step-by-step guide for the developer to integrate QD Dev into the
+      existing <code style="font-family:var(--mono);font-size:13px;background:var(--bg4);padding:1px 6px;border-radius:4px">new-qd-dashboard</code> repo
+      and deploy it at <code style="font-family:var(--mono);font-size:13px;background:var(--bg4);padding:1px 6px;border-radius:4px">qd.ultimez.com/admin/projects</code>.
+      No existing code breaks. Zero downtime.
+    </p>
+  </div>
+
+  <!-- ── Stats ───────────────────────────────────────────────────── -->
+  <div class="stat-strip">
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--orange)">4</div>
+      <div class="stat-lbl">Files to edit</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--blue)">18</div>
+      <div class="stat-lbl">Files to add</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--gold)">2</div>
+      <div class="stat-lbl">BigQuery tables</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--green)">1</div>
+      <div class="stat-lbl">New env var</div>
+    </div>
+  </div>
+
+  <!-- ── Progress ─────────────────────────────────────────────────── -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-title">Deployment Progress</span>
+      <span class="progress-count" id="prog-label">0 / 14 completed</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- PHASE 1 — BigQuery                                            -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-blue">1</div>
+      <div class="phase-info">
+        <div class="phase-title">BigQuery — Create 2 Tables</div>
+        <div class="phase-sub">Do this first. Open BigQuery console → for-ga4-bitquery-new → QDDev_Project dataset (already created)</div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step" id="s1">
+      <div class="step-head" onclick="tog('s1')">
+        <div class="step-num">1</div>
+        <div class="step-info">
+          <div class="step-title">Create the <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">projects</code> table</div>
+          <div class="step-hint">BigQuery console → SQL editor → paste → Run</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Copy and run this SQL exactly:</div>
+        <div class="code-block">CREATE TABLE IF NOT EXISTS `for-ga4-bitquery-new.QDDev_Project.projects` (
+  project_id      STRING    NOT NULL,
+  project_name    STRING    NOT NULL,
+  description     STRING,
+  created_by      STRING,
+  created_at      TIMESTAMP NOT NULL,
+  updated_at      TIMESTAMP NOT NULL,
+  status          STRING    NOT NULL,
+  health_score    INT64,
+  file_count      INT64,
+  tech_stack      STRING,
+  security_issues STRING,
+  report_html     STRING,
+  error_message   STRING
+);</div>
+        <div class="alert alert-ok">
+          <span class="alert-icon">✓</span>
+          After running: "projects" appears under QDDev_Project in the left panel.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="s2">
+      <div class="step-head" onclick="tog('s2')">
+        <div class="step-num">2</div>
+        <div class="step-info">
+          <div class="step-title">Create the <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">work_log</code> table</div>
+          <div class="step-hint">Run as a separate query — do not combine with step 1</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Copy and run this SQL exactly:</div>
+        <div class="code-block">CREATE TABLE IF NOT EXISTS `for-ga4-bitquery-new.QDDev_Project.work_log` (
+  log_id           STRING    NOT NULL,
+  project_id       STRING    NOT NULL,
+  task_title       STRING    NOT NULL,
+  started_at       TIMESTAMP NOT NULL,
+  stopped_at       TIMESTAMP,
+  duration_seconds INT64,
+  status           STRING    NOT NULL,
+  notes            STRING,
+  created_by       STRING
+);</div>
+        <div class="alert alert-ok">
+          <span class="alert-icon">✓</span>
+          After running: "work_log" appears under QDDev_Project alongside "projects".
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- PHASE 2 — Vercel Env                                          -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-orange">2</div>
+      <div class="phase-info">
+        <div class="phase-title">Vercel — Add 1 Environment Variable</div>
+        <div class="phase-sub">Vercel dashboard → your project → Settings → Environment Variables</div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="s3">
+      <div class="step-head" onclick="tog('s3')">
+        <div class="step-num">3</div>
+        <div class="step-info">
+          <div class="step-title">Add <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">ANTHROPIC_API_KEY</code></div>
+          <div class="step-hint">Get from console.anthropic.com → API Keys → Create new key</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Variable name:</div>
+        <div class="code-block">ANTHROPIC_API_KEY</div>
+        <div class="code-label">Variable value (your actual key):</div>
+        <div class="code-block">sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+        <div class="note">Set for: <strong style="color:var(--text)">Production + Preview + Development</strong>. Check all three environment checkboxes before saving.</div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          Never commit this key to GitHub. Only set it in the Vercel dashboard. It is already available server-side — no client exposure.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- PHASE 3 — Edit 4 existing files                               -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-gray">3</div>
+      <div class="phase-info">
+        <div class="phase-title">Edit 4 Existing Files</div>
+        <div class="phase-sub">Open the repo in VS Code. All 4 edits are purely additive — nothing existing breaks.</div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="s4">
+      <div class="step-head" onclick="tog('s4')">
+        <div class="step-num">4</div>
+        <div class="step-info">
+          <div class="step-title">package.json — add 3 npm packages</div>
+          <div class="step-hint">package.json · root of repo</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="note">Open <span class="fp">package.json</span>. Add these 3 lines inside the <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">"dependencies"</code> block:</p>
+        <div class="code-block"><span class="add">+   "@anthropic-ai/sdk": "^0.39.0",</span>
+<span class="add">+   "jszip": "^3.10.1",</span>
+<span class="add">+   "uuid": "^11.0.0",</span></div>
+        <p class="note" style="margin-top:10px">Add this 1 line inside the <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">"devDependencies"</code> block:</p>
+        <div class="code-block"><span class="add">+   "@types/uuid": "^10.0.0",</span></div>
+        <div class="code-label">Then run in terminal:</div>
+        <div class="code-block">npm install</div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          These 3 packages are: Anthropic Claude SDK (AI calls), JSZip (ZIP extraction), UUID (generating unique project IDs).
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step" id="s5">
+      <div class="step-head" onclick="tog('s5')">
+        <div class="step-num">5</div>
+        <div class="step-info">
+          <div class="step-title">vercel.json — add 2 function timeouts</div>
+          <div class="step-hint">vercel.json · root of repo · inside the "functions" block</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="note">Open <span class="fp">vercel.json</span>. Find the existing <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">"functions"</code> block and add the 2 highlighted lines:</p>
+        <div class="code-block">"functions": {
+  "src/app/api/reports/route.ts":          { "maxDuration": 30 },
+  "src/app/api/run-report/route.ts":       { "maxDuration": 30 },
+  "src/app/api/sync/teramind/route.ts":    { "maxDuration": 300 },
+<span class="add">+  "src/app/api/admin/projects/[id]/analyse/route.ts": { "maxDuration": 300 },</span>
+<span class="add">+  "src/app/api/admin/projects/[id]/chat/route.ts":    { "maxDuration": 120 }</span>
+},</div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          The analyse route needs 300 seconds — Claude AI takes 1–4 minutes on large codebases. Without this, Vercel kills the request at 10 seconds and the analysis fails silently.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step" id="s6">
+      <div class="step-head" onclick="tog('s6')">
+        <div class="step-num">6</div>
+        <div class="step-info">
+          <div class="step-title">next.config.ts — allow large ZIP uploads</div>
+          <div class="step-hint">next.config.ts · root of repo · currently an empty config</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="note">Open <span class="fp">next.config.ts</span>. Replace the entire file content with:</p>
+        <div class="code-block">import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+<span class="add">+  experimental: {</span>
+<span class="add">+    serverActions: { bodySizeLimit: '50mb' },</span>
+<span class="add">+  },</span>
+}
+
+export default nextConfig</div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          Without this, Next.js rejects ZIP files over 4 MB with a 413 error. Codebase ZIPs can easily be 10–50 MB.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step" id="s7">
+      <div class="step-head" onclick="tog('s7')">
+        <div class="step-num">7</div>
+        <div class="step-info">
+          <div class="step-title">EmployeeMonitoringPage.tsx — change 1 word in the nav</div>
+          <div class="step-hint">src/components/admin/employees/EmployeeMonitoringPage.tsx · line ~31</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="note">Open <span class="fp">src/components/admin/employees/EmployeeMonitoringPage.tsx</span></p>
+        <p class="note" style="margin-top:6px">Find line ~31 inside the <code style="font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px">ADMIN_NAV</code> array. Change only the key value:</p>
+        <div class="code-block"><span class="rem">-  { type: 'link', key: 'qd-dev',    icon: '⌥', label: 'QD Dev' },</span>
+<span class="add">+  { type: 'link', key: 'projects', icon: '⌥', label: 'QD Dev' },</span></div>
+        <div class="alert alert-ok">
+          <span class="alert-icon">✓</span>
+          That is the only change in this file. The existing <code style="font-family:var(--mono);font-size:11px">handleNav(key)</code> function already does <code style="font-family:var(--mono);font-size:11px">router.push('/admin/' + key)</code>, so changing the key to <code style="font-family:var(--mono);font-size:11px">'projects'</code> automatically makes the sidebar link route to <code style="font-family:var(--mono);font-size:11px">/admin/projects</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- PHASE 4 — Add 18 new files                                    -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-blue">4</div>
+      <div class="phase-info">
+        <div class="phase-title">Add 18 New Files from the Patch Zip</div>
+        <div class="phase-sub">Extract qd-dev-patch.zip → copy the src/ folder into your repo. All files go into new subfolders — nothing is overwritten.</div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step" id="s8">
+      <div class="step-head" onclick="tog('s8')">
+        <div class="step-num">8</div>
+        <div class="step-info">
+          <div class="step-title">src/lib/qd-dev/ — 4 new backend lib files</div>
+          <div class="step-hint">Create new folder. Copy all 4 files from the patch zip.</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-block">src/lib/qd-dev/
+├── types.ts      <span class="cmt">← all TypeScript interfaces (Project, WorkLog, SecurityIssue…)</span>
+├── bq.ts         <span class="cmt">← BigQuery CRUD — reuses existing getBigQuery()</span>
+├── analysis.ts   <span class="cmt">← ZIP extractor + Claude prompt builder + meta parser</span>
+└── utils.ts      <span class="cmt">← fmtDate, fmtDuration, healthColor, severityColor</span></div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          <span><code style="font-family:var(--mono);font-size:11px">bq.ts</code> imports <code style="font-family:var(--mono);font-size:11px">getBigQuery()</code> from your existing <code style="font-family:var(--mono);font-size:11px">@/lib/bigquery</code> — no new BigQuery client needed.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step" id="s9">
+      <div class="step-head" onclick="tog('s9')">
+        <div class="step-num">9</div>
+        <div class="step-info">
+          <div class="step-title">src/styles/qd-dev.css — QD Dev stylesheet</div>
+          <div class="step-hint">Create src/styles/ folder if it does not already exist</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-block">src/styles/
+└── qd-dev.css    <span class="cmt">← all component styles with qd- prefix</span></div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          Every class starts with <code style="font-family:var(--mono);font-size:11px">qd-</code> so there is zero collision with existing Tailwind classes or app styles. It uses <code style="font-family:var(--mono);font-size:11px">var(--bg)</code>, <code style="font-family:var(--mono);font-size:11px">var(--border)</code> etc. from your existing <code style="font-family:var(--mono);font-size:11px">globals.css</code> — the dark/light theme toggle works in QD Dev automatically.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="step" id="s10">
+      <div class="step-head" onclick="tog('s10')">
+        <div class="step-num">10</div>
+        <div class="step-info">
+          <div class="step-title">src/app/api/admin/projects/ — 5 new API routes</div>
+          <div class="step-hint">Create the full folder structure and copy all route.ts files</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-block">src/app/api/admin/projects/
+├── route.ts                         <span class="cmt">← GET list + POST create project</span>
+└── [id]/
+    ├── route.ts                     <span class="cmt">← GET single project by ID</span>
+    ├── analyse/
+    │   └── route.ts                 <span class="cmt">← POST — SSE stream, maxDuration 300s</span>
+    ├── chat/
+    │   └── route.ts                 <span class="cmt">← POST — streaming AI chat, maxDuration 120s</span>
+    └── tasks/
+        └── route.ts                 <span class="cmt">← GET + POST (action: start / stop)</span></div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          All 5 routes import <code style="font-family:var(--mono);font-size:11px">verifyAdminRequest</code> from <code style="font-family:var(--mono);font-size:11px">@/lib/adminAuth</code> — the same auth used by all existing admin routes.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="step" id="s11">
+      <div class="step-head" onclick="tog('s11')">
+        <div class="step-num">11</div>
+        <div class="step-info">
+          <div class="step-title">src/app/admin/projects/ — 3 new page files</div>
+          <div class="step-hint">Create the folder and copy all 3 files</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-block">src/app/admin/projects/
+├── layout.tsx         <span class="cmt">← imports qd-dev.css once for the whole route tree</span>
+├── page.tsx           <span class="cmt">← projects listing at /admin/projects</span>
+└── [id]/
+    └── page.tsx       <span class="cmt">← 5-tab report viewer at /admin/projects/:id</span></div>
+        <p class="note"><span class="fp">layout.tsx</span> is only 5 lines — it just imports the CSS. The existing admin layout and ThemeProvider wrap it automatically so the sidebar and topbar appear.</p>
+        <p class="note" style="margin-top:6px">Both <span class="fp">page.tsx</span> files call <code style="font-family:var(--mono);font-size:11px">getSession('admin')</code> and redirect to <code style="font-family:var(--mono);font-size:11px">/admin/login</code> if the user is not authenticated.</p>
+      </div>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="step" id="s12">
+      <div class="step-head" onclick="tog('s12')">
+        <div class="step-num">12</div>
+        <div class="step-info">
+          <div class="step-title">src/components/qd-dev/ — 6 new UI components</div>
+          <div class="step-hint">Create the full folder structure and copy all 6 component files</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-block">src/components/qd-dev/
+├── ProjectCard.tsx          <span class="cmt">← card with health ring, status badge, tech stack chips</span>
+├── NewProjectModal.tsx      <span class="cmt">← 4-step wizard: form → ZIP upload → analysing → done</span>
+└── report/
+    ├── ChatTab.tsx          <span class="cmt">← live streaming AI chat with markdown rendering</span>
+    ├── AIContentTab.tsx     <span class="cmt">← renders Claude HTML report sections + Copy Fix buttons</span>
+    ├── KnowledgeTab.tsx     <span class="cmt">← PM/Dev/UX/QA gamification, 28 tasks, XP, 5 levels</span>
+    └── TasksTab.tsx         <span class="cmt">← security issues + work log with live timers</span></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- PHASE 5 — Push & Deploy                                       -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-green">5</div>
+      <div class="phase-info">
+        <div class="phase-title">Push to GitHub & Deploy</div>
+        <div class="phase-sub">Commit all changes. Vercel auto-deploys on every push to main.</div>
+      </div>
+    </div>
+
+    <!-- Step 13 -->
+    <div class="step" id="s13">
+      <div class="step-head" onclick="tog('s13')">
+        <div class="step-num step-num-green">→</div>
+        <div class="step-info">
+          <div class="step-title">Commit all changes and push to GitHub</div>
+          <div class="step-hint">Vercel picks it up automatically and starts the build</div>
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Run in your project terminal:</div>
+        <div class="code-block">git add .
+git commit -m "feat: add QD Dev — codebase intelligence at /admin/projects"
+git push origin main</div>
+        <p class="note">Watch the Vercel build log for any TypeScript errors. The build usually takes 60–90 seconds.</p>
+        <div class="code-label">Once deployed, open:</div>
+        <div class="code-block">https://qd.ultimez.com/admin/projects</div>
+        <div class="alert alert-ok">
+          <span class="alert-icon">✓</span>
+          Login as admin → click "QD Dev" in the sidebar → the projects listing page should load. Create your first project, upload a codebase ZIP, and the analysis will run.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- CHECKLIST                                                      -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-label">Final checklist</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num phase-num-check">✓</div>
+      <div class="phase-info">
+        <div class="phase-title">Tick Off As You Complete Each Step</div>
+        <div class="phase-sub">Click any row to mark it done. Progress bar updates automatically.</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label">BigQuery: <code style="font-family:var(--mono);font-size:11px">QDDev_Project.projects</code> table created</div>
+        <span class="check-phase">Phase 1</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label">BigQuery: <code style="font-family:var(--mono);font-size:11px">QDDev_Project.work_log</code> table created</div>
+        <span class="check-phase">Phase 1</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label">Vercel: <code style="font-family:var(--mono);font-size:11px">ANTHROPIC_API_KEY</code> added to environment variables</div>
+        <span class="check-phase">Phase 2</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">package.json</code>: 3 packages added + <code style="font-family:var(--mono);font-size:11px">npm install</code> run</div>
+        <span class="check-phase">Phase 3</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">vercel.json</code>: 2 maxDuration entries added (300s + 120s)</div>
+        <span class="check-phase">Phase 3</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">next.config.ts</code>: bodySizeLimit 50mb added</div>
+        <span class="check-phase">Phase 3</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">EmployeeMonitoringPage.tsx</code>: nav key changed from <code style="font-family:var(--mono);font-size:11px">'qd-dev'</code> to <code style="font-family:var(--mono);font-size:11px">'projects'</code></div>
+        <span class="check-phase">Phase 3</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">src/lib/qd-dev/</code> folder created with 4 files</div>
+        <span class="check-phase">Phase 4</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">src/styles/qd-dev.css</code> added</div>
+        <span class="check-phase">Phase 4</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">src/app/api/admin/projects/</code> — 5 route files added</div>
+        <span class="check-phase">Phase 4</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">src/app/admin/projects/</code> — layout.tsx + 2 page.tsx files added</div>
+        <span class="check-phase">Phase 4</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label"><code style="font-family:var(--mono);font-size:11px">src/components/qd-dev/</code> — 6 component files added</div>
+        <span class="check-phase">Phase 4</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label">Pushed to GitHub — Vercel build passed with no TypeScript errors</div>
+        <span class="check-phase">Phase 5</span>
+      </div>
+      <div class="check-row" onclick="chk(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label">Tested: qd.ultimez.com/admin/projects loads and QD Dev sidebar link works</div>
+        <span class="check-phase">Done</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── Footer ──────────────────────────────────────────────────── -->
+  <div class="footer">
+    <div class="footer-left">Ultimez Technology · QD Dev Integration Guide · 2026</div>
+    <div class="footer-right">ultimez-interview/new-qd-dashboard</div>
+  </div>
+
+</div>
+
+<script>
+function tog(id) {
+  const step  = document.getElementById(id)
+  const body  = step.querySelector('.step-body')
+  const arrow = step.querySelector('.step-arrow')
+  const isOpen = body.classList.contains('open')
+  body.classList.toggle('open', !isOpen)
+  arrow.classList.toggle('open', !isOpen)
+  step.classList.toggle('open-step', !isOpen)
+}
+
+function chk(row) {
+  const box  = row.querySelector('.check-box')
+  const lbl  = row.querySelector('.check-label')
+  const done = box.classList.contains('done')
+  box.classList.toggle('done', !done)
+  lbl.classList.toggle('done', !done)
+  updateProgress()
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('.check-row').length
+  const done  = document.querySelectorAll('.check-box.done').length
+  const pct   = Math.round(done / total * 100)
+  document.getElementById('prog-fill').style.width  = pct + '%'
+  document.getElementById('prog-label').textContent = done + ' / ' + total + ' completed'
+}
+</script>
+
+</body>
+</html>

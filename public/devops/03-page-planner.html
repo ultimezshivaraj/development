@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Page Planner — QD Expecting Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --qd-blue:#0003AA;--qd-purple:#6A0A5C;--qd-cyan:#00C2ED;
+  --bg:#F8F9FC;--bg2:#fff;--bg3:#F1F3F8;
+  --border:#E2E5EE;--border2:#C8CCDB;
+  --text:#1A1D2E;--muted:#6B7189;--dim:#9CA3B8;
+  --high:#C0142B;--high-bg:#FEF0F2;
+  --med:#A0560A;--med-bg:#FFF4E8;
+  --low:#5C6B8A;--low-bg:#F0F2F8;
+  --new-bg:#EDFAF4;--new-c:#0F7B4F;--new-border:#A8E8CB;
+  --ext-bg:#EEF4FF;--ext-c:#1D6EE8;--ext-border:#C2D5FF;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:6px;--r2:10px;--r3:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* NAV */
+.topnav{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:stretch;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:10px 24px 10px 0;margin-right:24px;border-right:1px solid var(--border);text-decoration:none}
+.nav-brand img{height:26px}
+.nav-brand-sep{font-size:13px;color:var(--dim)}
+.nav-links{display:flex;align-items:stretch;gap:0;flex:1;overflow-x:auto}
+.nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--qd-blue);border-bottom-color:var(--qd-blue)}
+.nav-num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:var(--bg3);color:var(--dim);flex-shrink:0}
+.nav-link.active .nav-num{background:var(--qd-blue);color:#fff}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#F0F2FF 0%,#FBF0FF 50%,#F0FAFF 100%);border-bottom:1px solid var(--border);padding:36px 32px 28px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--qd-cyan);background:#fff;padding:3px 10px;border-radius:100px;border:1px solid #C5EEFA;margin-bottom:12px}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+.hero h1 span{background:linear-gradient(90deg,var(--qd-blue),var(--qd-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:13px;color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:16px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badge{display:flex;align-items:center;gap:5px;padding:5px 11px;background:#fff;border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%}
+
+/* SHELL */
+.shell{max-width:1080px;margin:0 auto;padding:28px 32px 64px}
+
+/* SUMMARY ROW */
+.sum-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.sum-card{background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;text-align:center}
+.sum-num{font-size:26px;font-weight:700;font-family:var(--mono);letter-spacing:-.03em}
+.sum-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-family:var(--mono);margin-top:3px}
+
+/* LEGEND */
+.leg-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px;font-size:12px;color:var(--muted)}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block}
+.ph{background:var(--high)}.pm{background:var(--med)}.pl{background:var(--low)}
+.tag{font-size:10px;padding:2px 8px;border-radius:8px;display:inline-block;font-family:var(--mono)}
+.tag-new{background:var(--new-bg);color:var(--new-c);border:1px solid var(--new-border)}
+.tag-ext{background:var(--ext-bg);color:var(--ext-c);border:1px solid var(--ext-border)}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.fb{font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:100px;border:1px solid var(--border2);background:#fff;color:var(--muted);cursor:pointer;transition:all .15s}
+.fb:hover{border-color:var(--qd-blue);color:var(--qd-blue)}
+.fb.on{background:var(--qd-blue);border-color:var(--qd-blue);color:#fff;font-weight:500}
+
+/* MODULES */
+.mod{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;animation:fadeUp .3s ease both}
+.mod:nth-child(1){animation-delay:.00s}.mod:nth-child(2){animation-delay:.06s}
+.mod:nth-child(3){animation-delay:.12s}.mod:nth-child(4){animation-delay:.18s}
+.mod:nth-child(5){animation-delay:.24s}.mod:nth-child(6){animation-delay:.30s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.mod-hdr{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#fff;border-bottom:1px solid var(--border)}
+.mod-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.mod-title{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.mod-count{font-size:11px;font-family:var(--mono);color:var(--dim);background:var(--bg3);padding:2px 8px;border-radius:100px}
+
+/* PAGES GRID */
+.pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border)}
+.page-card{background:#fff;padding:12px 14px;cursor:pointer;transition:background .12s}
+.page-card:hover{background:#F5F6FF}
+.page-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.pnum{font-family:var(--mono);font-size:10px;color:var(--dim);min-width:20px}
+.pname{font-size:12px;font-weight:600;color:var(--text)}
+.ppath{font-family:var(--mono);font-size:10px;color:var(--qd-blue);margin-bottom:5px;word-break:break-all}
+.pdesc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:6px}
+.page-footer{display:flex;align-items:center;gap:5px}
+.pdot-pri{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* HIGH/MED/LOW card left borders */
+.page-card[data-pri="high"]{border-left:2px solid var(--high)}
+.page-card[data-pri="med"] {border-left:2px solid var(--med)}
+.page-card[data-pri="low"] {border-left:2px solid var(--low)}
+
+.empty{text-align:center;padding:40px;color:var(--dim);font-family:var(--mono);font-size:12px;border:1px dashed var(--border);border-radius:var(--r2)}
+footer{border-top:1px solid var(--border);padding-top:20px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+footer span{font-size:11px;font-family:var(--mono);color:var(--dim)}
+.footer-nav{display:flex;gap:12px}
+.footer-nav a{font-size:11px;color:var(--muted);text-decoration:none}.footer-nav a:hover{color:var(--qd-blue)}
+@media(max-width:640px){.topnav{padding:0 16px}.shell{padding:20px 16px 48px}.hero{padding:24px 16px 20px}.sum-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="01-api-endpoints.html"><img src="https://c-sable-two.vercel.app/QDGold.png" alt="QD"><span class="nav-brand-sep">/ Teramind</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="01-api-endpoints.html"><span class="nav-num">1</span>API Endpoints</a>
+    <a class="nav-link" href="02-fields-reference.html"><span class="nav-num">2</span>Fields Reference</a>
+    <a class="nav-link active" href="03-page-planner.html"><span class="nav-num">3</span>Page Planner</a>
+    <a class="nav-link" href="04-setup-guide.html"><span class="nav-num">4</span>Setup Guide</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">QD Expecting Data · Doc 3 of 4</div>
+  <h1>Teramind <span>Page Planner</span></h1>
+  <p class="hero-desc">26 new pages and tab extensions the development team needs to build in the QD Dashboard once Teramind data is flowing into BigQuery. Prioritised by business impact — build high-priority pages first, medium next.</p>
+  <div class="hero-badges">
+    <span class="hero-badge"><span class="dot" style="background:var(--high)"></span>8 high priority pages</span>
+    <span class="hero-badge"><span class="dot" style="background:var(--med)"></span>12 medium priority</span>
+    <span class="hero-badge"><span class="dot" style="background:var(--low)"></span>6 nice to have</span>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- Summary -->
+  <div class="sum-row">
+    <div class="sum-card"><div class="sum-num" style="color:var(--qd-blue)" id="tot">0</div><div class="sum-label">Total pages</div></div>
+    <div class="sum-card"><div class="sum-num" style="color:var(--high)" id="high">0</div><div class="sum-label">Build first</div></div>
+    <div class="sum-card"><div class="sum-num" style="color:var(--med)" id="med">0</div><div class="sum-label">Build next</div></div>
+    <div class="sum-card"><div class="sum-num" style="color:var(--low)" id="low">0</div><div class="sum-label">Nice to have</div></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="leg-row">
+    <span class="pdot ph"></span> High priority &nbsp;
+    <span class="pdot pm"></span> Medium &nbsp;
+    <span class="pdot pl"></span> Low &nbsp;&nbsp;
+    <span class="tag tag-new">new page</span> = standalone URL &nbsp;
+    <span class="tag tag-ext">extends</span> = tab on existing page
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <button class="fb on" data-f="all">All modules</button>
+    <button class="fb" data-f="admin">Admin only</button>
+    <button class="fb" data-f="employee">Employee self-service</button>
+    <button class="fb" data-f="security">Security</button>
+    <button class="fb" data-f="high">High priority</button>
+  </div>
+
+  <div id="mods"></div>
+
+  <footer>
+    <span>26 pages across 6 modules · QD Dashboard · Teramind BigQuery</span>
+    <div class="footer-nav">
+      <a href="01-api-endpoints.html">← API Endpoints</a>
+      <a href="02-fields-reference.html">← Fields Reference</a>
+      <a href="04-setup-guide.html">Setup Guide →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const modules=[
+  {id:'admin',title:'Admin — employee monitoring (extends existing)',color:'#378ADD',pages:[
+    {n:1,name:'Teramind sync status',path:'/admin/teramind/sync',desc:'Last sync time, row counts per table, watermark cursors, error log, manual trigger',pri:'high',type:'new'},
+    {n:2,name:'Live productivity board',path:'/admin/employees → Today tab',desc:'Real-time Teramind activity_pct, work_time, active/idle for all staff',pri:'high',type:'ext'},
+    {n:3,name:'30-day productivity trends',path:'/admin/employees → Trends tab',desc:'Per-employee bar charts with activity bands (Green/Yellow/Red)',pri:'high',type:'ext'},
+    {n:4,name:'Department productivity heatmap',path:'/admin/employees → Departments tab',desc:'Teramind avg scores per dept alongside headcount',pri:'high',type:'ext'},
+    {n:5,name:'Computer inventory',path:'/admin/teramind/computers',desc:'All monitored endpoints — OS, IP, agent version, last ping, monitoring status',pri:'med',type:'new'},
+    {n:6,name:'App & web usage report',path:'/admin/teramind/app-usage',desc:'Top apps/sites by employee & dept, productive vs unproductive classification',pri:'high',type:'new'},
+  ]},
+  {id:'security',title:'Security & compliance reports',color:'#D85A30',pages:[
+    {n:7,name:'Behavior alerts centre',path:'/admin/teramind/alerts',desc:'All rule violations — rule name, severity, action taken, risk score, matched triggers',pri:'high',type:'new'},
+    {n:8,name:'Risk score leaderboard',path:'/admin/teramind/risk',desc:'Employees ranked by 30-day cumulative risk score, alert frequency, trend',pri:'high',type:'new'},
+    {n:9,name:'File events tracker',path:'/admin/teramind/files',desc:'All file operations — access, write, delete, copy, USB, cloud — with MD5+SHA256',pri:'med',type:'new'},
+    {n:10,name:'Web file transfers',path:'/admin/teramind/web-files',desc:'Upload/download events — URL, filename, size, direction, catch exfiltration',pri:'med',type:'new'},
+    {n:11,name:'Network connections',path:'/admin/teramind/network',desc:'Source/dest IP, ports, protocol, bytes — identify unusual outbound connections',pri:'low',type:'new'},
+    {n:12,name:'Audit trail',path:'/admin/teramind/audit',desc:'Every dashboard action — who changed what, when — full compliance log',pri:'med',type:'new'},
+  ]},
+  {id:'admin',title:'Communications monitoring',color:'#7F77DD',pages:[
+    {n:13,name:'Email activity report',path:'/admin/teramind/emails',desc:'Sent/received/draft counts, attachment tracking, volume trends',pri:'med',type:'new'},
+    {n:14,name:'Instant messages report',path:'/admin/teramind/messages',desc:'Slack/Teams/Skype/Zoom counts, direction, source/destination per platform',pri:'med',type:'new'},
+    {n:15,name:'Online meetings log',path:'/admin/teramind/meetings',desc:'Meeting app usage, duration, participant count per employee per day',pri:'low',type:'new'},
+    {n:16,name:'Search activity',path:'/admin/teramind/searches',desc:'What employees search on Google, Bing, YouTube, ChatGPT',pri:'low',type:'new'},
+  ]},
+  {id:'admin',title:'Activity detail reports',color:'#1D9E75',pages:[
+    {n:17,name:'Keystroke analytics',path:'/admin/teramind/keystrokes',desc:'Words typed, clipboard operations, special key usage — aggregate only',pri:'low',type:'new'},
+    {n:18,name:'Print job log',path:'/admin/teramind/printing',desc:'Who printed what, which printer, page count — detect sensitive printing',pri:'low',type:'new'},
+    {n:19,name:'Geolocation map',path:'/admin/teramind/geo',desc:'Employee login locations — country, city, lat/lng — detect anomalous logins',pri:'med',type:'new'},
+    {n:20,name:'Task time report',path:'/admin/teramind/tasks',desc:'Time tracked per task per employee from /tm-api/v1/tasks',pri:'med',type:'new'},
+  ]},
+  {id:'employee',title:'Employee self-service — new tabs',color:'#EF9F27',pages:[
+    {n:21,name:'Teramind activity tab',path:'/employee/dashboard → Activity',desc:'Own app/web usage, productive vs unproductive — replaces QD chips',pri:'high',type:'ext'},
+    {n:22,name:'Alerts & violations tab',path:'/employee/dashboard → Alerts',desc:'Rule name, severity, description, action taken — upgrade from QD alerts',pri:'high',type:'ext'},
+    {n:23,name:'Computer & device tab',path:'/employee/dashboard → Devices',desc:'Own registered computers — last login, OS, agent version',pri:'low',type:'new'},
+    {n:24,name:'Task tracker tab',path:'/employee/dashboard → Tasks',desc:'Assigned tasks, time tracked, is_trackable flag from Teramind',pri:'med',type:'new'},
+  ]},
+  {id:'admin',title:'Cross-team analytics (new top-level)',color:'#534AB7',pages:[
+    {n:25,name:'QD productivity intelligence',path:'/admin/teramind/intelligence',desc:'AI summary: top performers, at-risk, dept anomalies — Gemini via BigQuery ML',pri:'med',type:'new'},
+    {n:26,name:'Teramind vs QD comparison',path:'/admin/teramind/compare',desc:'Side-by-side: Teramind productivity vs QD work_reports — surface discrepancies',pri:'med',type:'new'},
+  ]},
+];
+let cur='all';
+function render(){
+  let tot=0,hi=0,med=0,lo=0;
+  let html='';
+  const el=document.getElementById('mods');
+  modules.forEach(m=>{
+    let pages=m.pages;
+    if(cur==='admin')pages=pages.filter(()=>m.id==='admin'||m.id==='security');
+    else if(cur==='employee')pages=pages.filter(()=>m.id==='employee');
+    else if(cur==='security')pages=pages.filter(()=>m.id==='security');
+    else if(cur==='high')pages=pages.filter(p=>p.pri==='high');
+    if(!pages.length)return;
+    pages.forEach(p=>{tot++;if(p.pri==='high')hi++;else if(p.pri==='med')med++;else lo++;});
+    const phtml=pages.map(p=>{
+      const pricol=p.pri==='high'?'var(--high)':p.pri==='med'?'var(--med)':'var(--low)';
+      const tagcls=p.type==='new'?'tag-new':'tag-ext';
+      const tagtxt=p.type==='new'?'new page':'extends existing';
+      return`<div class="page-card" data-pri="${p.pri}">
+        <div class="page-top"><span class="pnum">#${p.n}</span><span class="pname">${p.name}</span></div>
+        <div class="ppath">${p.path}</div>
+        <div class="pdesc">${p.desc}</div>
+        <div class="page-footer"><span class="pdot-pri" style="background:${pricol}"></span><span class="tag ${tagcls}">${tagtxt}</span></div>
+      </div>`;
+    }).join('');
+    html+=`<div class="mod"><div class="mod-hdr"><span class="mod-dot" style="background:${m.color}"></span><span class="mod-title">${m.title}</span><span class="mod-count">${pages.length} pages</span></div><div class="pages-grid">${phtml}</div></div>`;
+  });
+  document.getElementById('tot').textContent=tot;
+  document.getElementById('high').textContent=hi;
+  document.getElementById('med').textContent=med;
+  document.getElementById('low').textContent=lo;
+  el.innerHTML=html||'<div class="empty">No pages in this filter</div>';
+}
+document.querySelectorAll('.fb').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');cur=b.dataset.f;render();
+}));
+render();
+</script>
+</body>
+</html>

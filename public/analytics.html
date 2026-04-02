@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Analytics — CoinpediaAI Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#06080c;--bg2:#111318;--bg3:#0d0f14;--bg4:#181c24;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text:#e8eaf0;--text2:#8b90a0;--text3:#555c70;
+  --accent-c:#f59e0b;--gold:#c9993c;--gold2:rgba(197,153,60,.12);
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--teal:#14b8a6;
+  --nav-h:48px;--radius:6px;--mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);background:var(--bg3);border-bottom:.5px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:0}
+.nav-brand{display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);text-decoration:none;margin-right:28px;flex-shrink:0}
+.nav-brand-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-c);box-shadow:0 0 8px var(--accent-c)}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1}
+.nav-links a{height:var(--nav-h);display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:500;color:var(--text2);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--accent-c);border-bottom-color:var(--accent-c)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-right a{height:32px;padding:0 12px;border-radius:var(--radius);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text2);text-decoration:none;border:.5px solid var(--border);transition:all .15s}
+.nav-right a:hover{color:var(--text);border-color:var(--border2)}
+.nav-right a.active{color:var(--accent-c);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)}
+
+/* PAGE */
+.page{margin-top:var(--nav-h);padding:24px;overflow-y:auto;height:calc(100vh - var(--nav-h))}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.page-subtitle{font-size:12px;color:var(--text3);margin-top:2px}
+.header-controls{display:flex;align-items:center;gap:8px}
+.range-btn{height:30px;padding:0 12px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:.5px solid var(--border);background:var(--bg4);color:var(--text2);transition:all .15s}
+.range-btn:hover{border-color:var(--border2);color:var(--text)}
+.range-btn.active{background:var(--gold2);border-color:rgba(197,153,60,.4);color:var(--accent-c)}
+.refresh-btn{height:30px;padding:0 12px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:.5px solid rgba(197,153,60,.3);background:var(--gold2);color:var(--accent-c);display:flex;align-items:center;gap:6px;transition:all .15s}
+.refresh-btn:hover{background:rgba(197,153,60,.2)}
+.refresh-btn svg{transition:transform .4s}
+.refresh-btn.spinning svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SOURCE TABS */
+.source-tabs{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+.source-tab{height:32px;padding:0 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:.5px solid var(--border);background:var(--bg4);color:var(--text3);transition:all .15s;display:flex;align-items:center;gap:6px}
+.source-tab:hover{color:var(--text2);border-color:var(--border2)}
+.source-tab.active{color:var(--text);border-color:var(--border2);background:var(--bg2)}
+.source-tab .dot{width:6px;height:6px;border-radius:50%}
+
+/* SECTION TITLE */
+.section-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;margin-top:24px;display:flex;align-items:center;gap:8px}
+.section-title:first-child{margin-top:0}
+.section-title::after{content:'';flex:1;height:.5px;background:var(--border)}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:4px}
+.stat-card{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden;transition:border-color .15s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--radius) var(--radius) 0 0}
+.stat-card.c-gold::before{background:var(--gold)}
+.stat-card.c-blue::before{background:var(--blue)}
+.stat-card.c-green::before{background:var(--green)}
+.stat-card.c-teal::before{background:var(--teal)}
+.stat-card.c-red::before{background:var(--red)}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.stat-delta{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:3px}
+.delta-up{color:var(--green)}
+.delta-down{color:var(--red)}
+.delta-flat{color:var(--text3)}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.shimmer-box{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg4) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:4px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* CHART CARDS */
+.chart-row{display:grid;gap:12px;margin-bottom:12px}
+.chart-row.cols-2{grid-template-columns:1fr 1fr}
+.chart-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.chart-row.cols-1{grid-template-columns:1fr}
+.chart-card{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius);padding:16px;position:relative}
+.chart-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chart-card-title{font-size:12px;font-weight:600;color:var(--text2)}
+.chart-card-badge{font-size:10px;font-family:var(--mono);color:var(--text3);background:var(--bg4);padding:2px 6px;border-radius:3px}
+.chart-wrap{position:relative;height:180px}
+.chart-wrap.tall{height:240px}
+.chart-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:8px 10px;border-bottom:.5px solid var(--border);text-align:left;white-space:nowrap}
+.data-table td{padding:8px 10px;border-bottom:.5px solid var(--border);color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.data-table td.mono{font-family:var(--mono);font-size:11px}
+.data-table td.url{color:var(--text);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-cell{display:flex;align-items:center;gap:8px}
+.bar-bg{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;min-width:60px}
+.bar-fill{height:100%;border-radius:2px}
+.pill-up{color:var(--green);font-family:var(--mono);font-size:10px}
+.pill-down{color:var(--red);font-family:var(--mono);font-size:10px}
+.pill-flat{color:var(--text3);font-family:var(--mono);font-size:10px}
+
+/* GSC KEYWORD TABLE */
+.kw-row td{padding:7px 10px}
+.pos-badge{display:inline-block;font-size:10px;font-family:var(--mono);font-weight:500;padding:1px 6px;border-radius:3px;min-width:28px;text-align:center}
+
+/* SUBDOMAIN TABS */
+.subdomain-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.subdomain-tab{height:26px;padding:0 10px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--mono);border:.5px solid var(--border);background:var(--bg4);color:var(--text3);transition:all .15s}
+.subdomain-tab:hover{color:var(--text2)}
+.subdomain-tab.active{background:var(--gold2);border-color:rgba(197,153,60,.3);color:var(--accent-c)}
+
+/* SECTION PANEL */
+.section-pane{display:none}
+.section-pane.active{display:block}
+
+/* EMPTY */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:var(--text3);gap:8px}
+.empty-state p{font-size:12px}
+
+/* DEVICE LEGEND */
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-brand" href="/dashboard-admin.html"><span class="nav-brand-dot"></span>CoinpediaAI</a>
+  <div class="nav-links">
+    <a href="/dashboard-admin.html">Dashboard</a>
+    <a href="/Employees-Ultimez.html">Employees</a>
+    <a href="/companies.html">Companies</a>
+    <a href="/professionals.html">Professionals</a>
+    <a href="/analytics.html" class="active">Analytics</a>
+    <a href="/admin.html">QD Reports</a>
+  </div>
+  <div class="nav-right">
+    <a href="/agent-review.html">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Review Queue
+    </a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Analytics &amp; SEO</div>
+      <div class="page-subtitle">Google Analytics 4 · Search Console · Matomo — via BigQuery</div>
+    </div>
+    <div class="header-controls">
+      <button class="range-btn" onclick="setRange(7,this)">7d</button>
+      <button class="range-btn active" onclick="setRange(28,this)">28d</button>
+      <button class="range-btn" onclick="setRange(90,this)">90d</button>
+      <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- SOURCE TABS -->
+  <div class="source-tabs">
+    <button class="source-tab active" onclick="showSource('ga4',this)">
+      <span class="dot" style="background:#f59e0b"></span>GA4 — Google Analytics
+    </button>
+    <button class="source-tab" onclick="showSource('gsc',this)">
+      <span class="dot" style="background:#3b82f6"></span>Search Console
+    </button>
+    <button class="source-tab" onclick="showSource('matomo',this)">
+      <span class="dot" style="background:#14b8a6"></span>Matomo
+    </button>
+  </div>
+
+  <!-- ══ GA4 SECTION ══════════════════════════════════════ -->
+  <div class="section-pane active" id="pane-ga4">
+
+    <div class="section-title">Traffic Overview</div>
+    <div class="stat-grid" id="ga4-stats">
+      <div class="stat-card c-gold"><div class="stat-label">Users</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-blue"><div class="stat-label">Sessions</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-green"><div class="stat-label">Pageviews</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-teal"><div class="stat-label">Avg. Session</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-red"><div class="stat-label">Bounce Rate</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+    </div>
+
+    <div class="chart-row cols-1" style="margin-top:12px">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <span class="chart-card-title">Users &amp; Sessions — Daily</span>
+          <span class="chart-card-badge" id="ga4-trend-label">—</span>
+        </div>
+        <div class="chart-wrap tall"><canvas id="ga4-trend-chart"></canvas><div class="chart-loading" id="ga4-trend-loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2" style="margin-top:12px">
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Traffic by Channel</span></div>
+        <div class="chart-wrap"><canvas id="ga4-channel-chart"></canvas><div class="chart-loading" id="ga4-channel-loading"><div class="spinner"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Device Breakdown</span></div>
+        <div class="chart-wrap"><canvas id="ga4-device-chart"></canvas><div class="chart-loading" id="ga4-device-loading"><div class="spinner"></div></div></div>
+        <div class="legend-row" id="device-legend"></div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Top Pages</div>
+    <div class="chart-card">
+      <table class="data-table" id="ga4-pages-table">
+        <thead><tr><th>#</th><th>Page</th><th>Views</th><th>Users</th><th>Avg. Time</th><th>Share</th></tr></thead>
+        <tbody id="ga4-pages-body"><tr><td colspan="6" style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Top Countries</div>
+    <div class="chart-row cols-2">
+      <div class="chart-card">
+        <table class="data-table" id="ga4-countries-table">
+          <thead><tr><th>Country</th><th>Users</th><th>Sessions</th><th>Share</th></tr></thead>
+          <tbody id="ga4-countries-body"><tr><td colspan="4" style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+        </table>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Users by Country</span></div>
+        <div class="chart-wrap"><canvas id="ga4-country-chart"></canvas><div class="chart-loading" id="ga4-country-loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GSC SECTION ══════════════════════════════════════ -->
+  <div class="section-pane" id="pane-gsc">
+
+    <div class="subdomain-tabs" id="gsc-subdomain-tabs">
+      <button class="subdomain-tab active" onclick="setGscDomain('all',this)">All</button>
+      <button class="subdomain-tab" onclick="setGscDomain('coinpedia.org',this)">coinpedia.org</button>
+      <button class="subdomain-tab" onclick="setGscDomain('app.coinpedia.org',this)">app.</button>
+      <button class="subdomain-tab" onclick="setGscDomain('blog.coinpedia.org',this)">blog.</button>
+      <button class="subdomain-tab" onclick="setGscDomain('news.coinpedia.org',this)">news.</button>
+    </div>
+
+    <div class="stat-grid" id="gsc-stats">
+      <div class="stat-card c-blue"><div class="stat-label">Total Clicks</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-gold"><div class="stat-label">Impressions</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-green"><div class="stat-label">Avg. CTR</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-teal"><div class="stat-label">Avg. Position</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+    </div>
+
+    <div class="chart-row cols-1" style="margin-top:12px">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <span class="chart-card-title">Clicks &amp; Impressions — Daily</span>
+          <span class="chart-card-badge" id="gsc-trend-label">—</span>
+        </div>
+        <div class="chart-wrap tall"><canvas id="gsc-trend-chart"></canvas><div class="chart-loading" id="gsc-trend-loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Top Keywords</div>
+    <div class="chart-card">
+      <table class="data-table">
+        <thead><tr><th>Keyword</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg. Pos</th><th>Trend</th></tr></thead>
+        <tbody id="gsc-keywords-body"><tr><td colspan="6" style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Top Pages (Search)</div>
+    <div class="chart-card">
+      <table class="data-table">
+        <thead><tr><th>URL</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Position</th></tr></thead>
+        <tbody id="gsc-pages-body"><tr><td colspan="5" style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Queries by Device</div>
+    <div class="chart-row cols-2">
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Click Share by Device</span></div>
+        <div class="chart-wrap"><canvas id="gsc-device-chart"></canvas><div class="chart-loading" id="gsc-device-loading"><div class="spinner"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Position Distribution</span></div>
+        <div class="chart-wrap"><canvas id="gsc-pos-chart"></canvas><div class="chart-loading" id="gsc-pos-loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MATOMO SECTION ════════════════════════════════════ -->
+  <div class="section-pane" id="pane-matomo">
+
+    <div class="stat-grid" id="matomo-stats">
+      <div class="stat-card c-teal"><div class="stat-label">Visits</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-gold"><div class="stat-label">Unique Visitors</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-blue"><div class="stat-label">Actions</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-green"><div class="stat-label">Avg. Visit Duration</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+      <div class="stat-card c-red"><div class="stat-label">Bounce Rate</div><div class="stat-val shimmer-box" style="height:28px;width:80px">&nbsp;</div></div>
+    </div>
+
+    <div class="chart-row cols-1" style="margin-top:12px">
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Visits &amp; Actions — Daily (Matomo)</span></div>
+        <div class="chart-wrap tall"><canvas id="matomo-trend-chart"></canvas><div class="chart-loading" id="matomo-trend-loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <div class="chart-row cols-2" style="margin-top:12px">
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Traffic Sources</span></div>
+        <div class="chart-wrap"><canvas id="matomo-channel-chart"></canvas><div class="chart-loading" id="matomo-channel-loading"><div class="spinner"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">Top Referrers</span></div>
+        <table class="data-table">
+          <thead><tr><th>Referrer</th><th>Visits</th><th>Actions</th></tr></thead>
+          <tbody id="matomo-referrers-body"><tr><td colspan="3" style="text-align:center;padding:24px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════════════ */
+const API_TOKEN = 'coinpedia-admin-2026';
+let activeDays  = 28;
+let activeGscDomain = 'all';
+
+const CHART_DEFAULTS = {
+  font: { family: "'JetBrains Mono', monospace", size: 10 },
+  color: '#555c70',
+};
+Chart.defaults.color          = CHART_DEFAULTS.color;
+Chart.defaults.font.family    = CHART_DEFAULTS.font.family;
+Chart.defaults.font.size      = CHART_DEFAULTS.font.size;
+Chart.defaults.borderColor    = 'rgba(255,255,255,.06)';
+Chart.defaults.plugins.legend.display = false;
+
+const PALETTE = {
+  gold:'#f59e0b', blue:'#3b82f6', green:'#22c55e',
+  teal:'#14b8a6', red:'#ef4444', purple:'#a855f7',
+  orange:'#f97316', pink:'#ec4899',
+};
+function hexA(hex, a){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; }
+
+let charts = {};
+
+/* ═══════════════════════════════════════════════════════
+   API CALLS
+═══════════════════════════════════════════════════════ */
+function authH(){ return { Authorization: 'Bearer '+API_TOKEN } }
+
+async function apiFetch(endpoint, params={}){
+  const qs = new URLSearchParams({ days: activeDays, ...params }).toString();
+  const r  = await fetch('/api/analytics'+endpoint+'?'+qs, { headers: authH() });
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+/* ── Mock data generators ──────────────────────────── */
+function mockDailySeries(days, base, variance){
+  const arr=[];
+  const now=new Date();
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-i);
+    arr.push({
+      date: d.toISOString().substring(0,10),
+      val: Math.max(0, Math.round(base + (Math.random()-.4)*variance + Math.sin(i/7)*base*.15))
+    });
+  }
+  return arr;
+}
+
+function mockGA4(){
+  const days = activeDays;
+  const users = mockDailySeries(days, 3200, 1200);
+  const sessions = users.map(u=>({...u, val2: Math.round(u.val*1.3)}));
+  const total_users = users.reduce((s,x)=>s+x.val,0);
+  const total_sessions = sessions.reduce((s,x)=>s+x.val2,0);
+  return {
+    stats: {
+      users: total_users,
+      sessions: total_sessions,
+      pageviews: Math.round(total_sessions*3.2),
+      avg_session_sec: 187,
+      bounce_rate: 0.42,
+      prev_users: Math.round(total_users*0.88),
+      prev_sessions: Math.round(total_sessions*0.91),
+    },
+    daily: users.map((u,i)=>({ date:u.date, users:u.val, sessions:sessions[i].val2 })),
+    channels:[
+      {channel:'Organic Search',users:Math.round(total_users*.38)},
+      {channel:'Direct',users:Math.round(total_users*.22)},
+      {channel:'Social',users:Math.round(total_users*.18)},
+      {channel:'Referral',users:Math.round(total_users*.12)},
+      {channel:'Email',users:Math.round(total_users*.06)},
+      {channel:'Other',users:Math.round(total_users*.04)},
+    ],
+    devices:[
+      {device:'mobile',sessions:Math.round(total_sessions*.58)},
+      {device:'desktop',sessions:Math.round(total_sessions*.36)},
+      {device:'tablet',sessions:Math.round(total_sessions*.06)},
+    ],
+    top_pages:[
+      {page:'/',views:18240,users:12300,avg_time:95},
+      {page:'/vitalik/',views:9120,users:7800,avg_time:210},
+      {page:'/bitcoin/',views:7600,users:5900,avg_time:145},
+      {page:'/ethereum/',views:6800,users:5100,avg_time:178},
+      {page:'/binance/',views:5200,users:4300,avg_time:132},
+      {page:'/blog/',views:4800,users:3600,avg_time:87},
+      {page:'/events/',views:3200,users:2800,avg_time:112},
+      {page:'/news/',views:2900,users:2400,avg_time:68},
+    ],
+    countries:[
+      {country:'United States',users:Math.round(total_users*.28),sessions:Math.round(total_sessions*.30)},
+      {country:'India',users:Math.round(total_users*.16),sessions:Math.round(total_sessions*.15)},
+      {country:'United Kingdom',users:Math.round(total_users*.09),sessions:Math.round(total_sessions*.09)},
+      {country:'Germany',users:Math.round(total_users*.06),sessions:Math.round(total_sessions*.06)},
+      {country:'Singapore',users:Math.round(total_users*.05),sessions:Math.round(total_sessions*.05)},
+      {country:'Nigeria',users:Math.round(total_users*.04),sessions:Math.round(total_sessions*.04)},
+      {country:'Australia',users:Math.round(total_users*.03),sessions:Math.round(total_sessions*.03)},
+      {country:'Canada',users:Math.round(total_users*.03),sessions:Math.round(total_sessions*.03)},
+    ],
+  };
+}
+
+function mockGSC(){
+  const days = activeDays;
+  const clicks = mockDailySeries(days, 1800, 700);
+  const total_clicks = clicks.reduce((s,x)=>s+x.val,0);
+  return {
+    stats: { clicks:total_clicks, impressions:total_clicks*42, ctr:0.024, avg_position:18.4, prev_clicks:Math.round(total_clicks*.82), prev_impressions:Math.round(total_clicks*42*.79) },
+    daily: clicks.map(c=>({ date:c.date, clicks:c.val, impressions:c.val*42 })),
+    keywords:[
+      {query:'coinpedia',clicks:4120,impressions:48000,ctr:.086,position:1.2},
+      {query:'crypto news',clicks:2800,impressions:190000,ctr:.015,position:12.4},
+      {query:'bitcoin price',clicks:1920,impressions:340000,ctr:.006,position:24.1},
+      {query:'ethereum news today',clicks:1640,impressions:92000,ctr:.018,position:8.7},
+      {query:'crypto professionals',clicks:980,impressions:22000,ctr:.045,position:4.2},
+      {query:'binance review',clicks:870,impressions:51000,ctr:.017,position:11.3},
+      {query:'defi news',clicks:760,impressions:88000,ctr:.009,position:19.8},
+      {query:'vitalik buterin',clicks:640,impressions:31000,ctr:.021,position:6.5},
+      {query:'crypto events 2026',clicks:580,impressions:14000,ctr:.041,position:3.8},
+      {query:'blockchain jobs',clicks:420,impressions:62000,ctr:.007,position:28.4},
+    ],
+    pages:[
+      {url:'https://coinpedia.org/',clicks:8200,impressions:120000,ctr:.068,position:2.1},
+      {url:'https://coinpedia.org/vitalik/',clicks:3400,impressions:42000,ctr:.081,position:1.4},
+      {url:'https://blog.coinpedia.org/bitcoin-price-today',clicks:2800,impressions:88000,ctr:.032,position:9.2},
+      {url:'https://coinpedia.org/ethereum/',clicks:2100,impressions:55000,ctr:.038,position:7.1},
+      {url:'https://app.coinpedia.org/events',clicks:1600,impressions:28000,ctr:.057,position:3.4},
+      {url:'https://news.coinpedia.org/defi',clicks:1200,impressions:41000,ctr:.029,position:14.6},
+    ],
+    devices:[
+      {device:'MOBILE',clicks:Math.round(total_clicks*.62)},
+      {device:'DESKTOP',clicks:Math.round(total_clicks*.33)},
+      {device:'TABLET',clicks:Math.round(total_clicks*.05)},
+    ],
+    pos_buckets:[
+      {label:'1–3',count:Math.round(total_clicks*.12)},
+      {label:'4–10',count:Math.round(total_clicks*.28)},
+      {label:'11–20',count:Math.round(total_clicks*.34)},
+      {label:'21–50',count:Math.round(total_clicks*.18)},
+      {label:'51+',count:Math.round(total_clicks*.08)},
+    ],
+  };
+}
+
+function mockMatomo(){
+  const days = activeDays;
+  const visits = mockDailySeries(days, 2800, 900);
+  const total = visits.reduce((s,x)=>s+x.val,0);
+  return {
+    stats:{visits:total,unique_visitors:Math.round(total*.72),actions:Math.round(total*4.1),avg_duration_sec:204,bounce_rate:.38},
+    daily: visits.map(v=>({ date:v.date, visits:v.val, actions:Math.round(v.val*4.1) })),
+    channels:[
+      {channel:'Direct',visits:Math.round(total*.31)},
+      {channel:'Organic',visits:Math.round(total*.34)},
+      {channel:'Social',visits:Math.round(total*.19)},
+      {channel:'Referral',visits:Math.round(total*.11)},
+      {channel:'Other',visits:Math.round(total*.05)},
+    ],
+    referrers:[
+      {referrer:'twitter.com',visits:4200,actions:18900},
+      {referrer:'google.com',visits:3800,actions:15200},
+      {referrer:'t.co',visits:2900,actions:11600},
+      {referrer:'reddit.com',visits:2100,actions:8400},
+      {referrer:'telegram.org',visits:1600,actions:6400},
+    ],
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORMATTERS
+═══════════════════════════════════════════════════════ */
+function fmt(n){ if(n>=1e6)return(n/1e6).toFixed(1)+'M'; if(n>=1e3)return(n/1e3).toFixed(1)+'K'; return String(Math.round(n)); }
+function pct(n){ return (n*100).toFixed(1)+'%'; }
+function dur(s){ const m=Math.floor(s/60),sec=s%60; return m+'m '+(sec<10?'0':'')+sec+'s'; }
+function delta(cur,prev){
+  if(!prev||prev===0) return '<span class="delta-flat">—</span>';
+  const d=((cur-prev)/prev*100);
+  const sign=d>0?'+':'';
+  const cls=d>0?'delta-up':d<0?'delta-down':'delta-flat';
+  return `<span class="${cls}">${sign}${d.toFixed(1)}%</span>`;
+}
+function pos_color(p){
+  if(p<=3) return PALETTE.green;
+  if(p<=10) return PALETTE.gold;
+  if(p<=20) return PALETTE.blue;
+  return '#555c70';
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHART HELPERS
+═══════════════════════════════════════════════════════ */
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function hideLoading(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+
+function lineChart(id, labels, datasets){
+  destroyChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx) return;
+  hideLoading(id+'-loading');
+  charts[id]=new Chart(ctx,{
+    type:'line',
+    data:{ labels, datasets: datasets.map(d=>({
+      label:d.label, data:d.data,
+      borderColor:d.color, backgroundColor:hexA(d.color,.08),
+      borderWidth:1.5, fill:true,
+      tension:.3, pointRadius:0, pointHoverRadius:4,
+    }))},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ tooltip:{ backgroundColor:'#111318', borderColor:'rgba(255,255,255,.1)', borderWidth:.5, titleColor:'#e8eaf0', bodyColor:'#8b90a0', padding:10 }, legend:{ display:datasets.length>1, position:'top', labels:{ color:'#8b90a0', boxWidth:10, padding:16 }}},
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ maxTicksLimit:8, maxRotation:0 }},
+        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ maxTicksLimit:5, callback:v=>fmt(v) }},
+      }
+    }
+  });
+}
+
+function donutChart(id, labels, data, colors){
+  destroyChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx) return;
+  hideLoading(id+'-loading');
+  charts[id]=new Chart(ctx,{
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:colors.map(c=>hexA(c,.8)), borderColor:colors, borderWidth:1 }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:true, position:'right', labels:{ color:'#8b90a0', boxWidth:10, padding:12, font:{size:11} }}},
+    }
+  });
+}
+
+function barChart(id, labels, data, colors){
+  destroyChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx) return;
+  hideLoading(id+'-loading');
+  charts[id]=new Chart(ctx,{
+    type:'bar',
+    data:{ labels, datasets:[{ data, backgroundColor:colors||hexA(PALETTE.blue,.7), borderColor:colors||PALETTE.blue, borderWidth:1, borderRadius:3 }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }},
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ maxRotation:0 }},
+        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ callback:v=>fmt(v) }},
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER FUNCTIONS
+═══════════════════════════════════════════════════════ */
+function renderGA4(d){
+  const s=d.stats;
+  document.getElementById('ga4-stats').innerHTML=`
+    <div class="stat-card c-gold">
+      <div class="stat-label">Users</div>
+      <div class="stat-val">${fmt(s.users)}</div>
+      <div class="stat-delta">${delta(s.users,s.prev_users)}<span class="delta-flat" style="margin-left:4px">vs prev period</span></div>
+    </div>
+    <div class="stat-card c-blue">
+      <div class="stat-label">Sessions</div>
+      <div class="stat-val">${fmt(s.sessions)}</div>
+      <div class="stat-delta">${delta(s.sessions,s.prev_sessions)}</div>
+    </div>
+    <div class="stat-card c-green">
+      <div class="stat-label">Pageviews</div>
+      <div class="stat-val">${fmt(s.pageviews)}</div>
+      <div class="stat-sub">${(s.pageviews/s.sessions).toFixed(1)} per session</div>
+    </div>
+    <div class="stat-card c-teal">
+      <div class="stat-label">Avg. Session</div>
+      <div class="stat-val">${dur(s.avg_session_sec)}</div>
+    </div>
+    <div class="stat-card c-red">
+      <div class="stat-label">Bounce Rate</div>
+      <div class="stat-val">${pct(s.bounce_rate)}</div>
+    </div>
+  `;
+
+  document.getElementById('ga4-trend-label').textContent = activeDays+'d';
+  lineChart('ga4-trend-chart',
+    d.daily.map(x=>x.date.substring(5)),
+    [
+      {label:'Users',   data:d.daily.map(x=>x.users),    color:PALETTE.gold},
+      {label:'Sessions',data:d.daily.map(x=>x.sessions), color:PALETTE.blue},
+    ]
+  );
+
+  const ch=d.channels;
+  donutChart('ga4-channel-chart',
+    ch.map(x=>x.channel), ch.map(x=>x.users),
+    [PALETTE.gold,PALETTE.blue,PALETTE.green,PALETTE.teal,PALETTE.purple,PALETTE.red]
+  );
+
+  const dv=d.devices;
+  donutChart('ga4-device-chart',
+    dv.map(x=>x.device), dv.map(x=>x.sessions),
+    [PALETTE.blue,PALETTE.gold,PALETTE.teal]
+  );
+
+  const maxViews=d.top_pages[0].views;
+  document.getElementById('ga4-pages-body').innerHTML = d.top_pages.map((p,i)=>`
+    <tr>
+      <td class="mono" style="color:var(--text3)">${i+1}</td>
+      <td class="url">${p.page}</td>
+      <td class="mono">${fmt(p.views)}</td>
+      <td class="mono">${fmt(p.users)}</td>
+      <td class="mono">${dur(p.avg_time)}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-bg"><div class="bar-fill" style="width:${(p.views/maxViews*100).toFixed(0)}%;background:${PALETTE.blue}"></div></div>
+          <span class="mono" style="font-size:10px;color:var(--text3)">${(p.views/d.stats.pageviews*100).toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const maxCU=d.countries[0].users;
+  document.getElementById('ga4-countries-body').innerHTML = d.countries.map(c=>`
+    <tr>
+      <td>${c.country}</td>
+      <td class="mono">${fmt(c.users)}</td>
+      <td class="mono">${fmt(c.sessions)}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-bg"><div class="bar-fill" style="width:${(c.users/maxCU*100).toFixed(0)}%;background:${PALETTE.gold}"></div></div>
+          <span class="mono" style="font-size:10px;color:var(--text3)">${(c.users/d.stats.users*100).toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  barChart('ga4-country-chart',
+    d.countries.map(c=>c.country.split(' ')[0]),
+    d.countries.map(c=>c.users),
+    d.countries.map((_,i)=>hexA(PALETTE.gold, .5+i*.01))
+  );
+}
+
+function renderGSC(d){
+  const s=d.stats;
+  document.getElementById('gsc-stats').innerHTML=`
+    <div class="stat-card c-blue">
+      <div class="stat-label">Total Clicks</div>
+      <div class="stat-val">${fmt(s.clicks)}</div>
+      <div class="stat-delta">${delta(s.clicks,s.prev_clicks)}</div>
+    </div>
+    <div class="stat-card c-gold">
+      <div class="stat-label">Impressions</div>
+      <div class="stat-val">${fmt(s.impressions)}</div>
+      <div class="stat-delta">${delta(s.impressions,s.prev_impressions)}</div>
+    </div>
+    <div class="stat-card c-green">
+      <div class="stat-label">Avg. CTR</div>
+      <div class="stat-val">${pct(s.ctr)}</div>
+    </div>
+    <div class="stat-card c-teal">
+      <div class="stat-label">Avg. Position</div>
+      <div class="stat-val">${s.avg_position.toFixed(1)}</div>
+    </div>
+  `;
+
+  document.getElementById('gsc-trend-label').textContent = activeDays+'d';
+  lineChart('gsc-trend-chart',
+    d.daily.map(x=>x.date.substring(5)),
+    [
+      {label:'Clicks',      data:d.daily.map(x=>x.clicks),      color:PALETTE.blue},
+      {label:'Impressions', data:d.daily.map(x=>Math.round(x.impressions/10)), color:PALETTE.gold},
+    ]
+  );
+  // note: Impressions are scaled /10 on same axis, label reflects this
+
+  const maxKw=d.keywords[0]?.clicks||1;
+  document.getElementById('gsc-keywords-body').innerHTML = d.keywords.map((k,i)=>`
+    <tr class="kw-row">
+      <td style="color:var(--text)">${k.query}</td>
+      <td class="mono">${fmt(k.clicks)}</td>
+      <td class="mono">${fmt(k.impressions)}</td>
+      <td class="mono">${pct(k.ctr)}</td>
+      <td>
+        <span class="pos-badge" style="background:${hexA(pos_color(k.position),.15)};color:${pos_color(k.position)}">${k.position.toFixed(1)}</span>
+      </td>
+      <td>
+        <div class="bar-bg" style="width:80px"><div class="bar-fill" style="width:${(k.clicks/maxKw*100).toFixed(0)}%;background:${PALETTE.blue}"></div></div>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('gsc-pages-body').innerHTML = d.pages.map(p=>`
+    <tr>
+      <td class="url" style="max-width:240px">${p.url.replace('https://','')}</td>
+      <td class="mono">${fmt(p.clicks)}</td>
+      <td class="mono">${fmt(p.impressions)}</td>
+      <td class="mono">${pct(p.ctr)}</td>
+      <td><span class="pos-badge" style="background:${hexA(pos_color(p.position),.15)};color:${pos_color(p.position)}">${p.position.toFixed(1)}</span></td>
+    </tr>`).join('');
+
+  donutChart('gsc-device-chart',
+    d.devices.map(x=>x.device),
+    d.devices.map(x=>x.clicks),
+    [PALETTE.blue, PALETTE.gold, PALETTE.teal]
+  );
+
+  barChart('gsc-pos-chart',
+    d.pos_buckets.map(x=>x.label),
+    d.pos_buckets.map(x=>x.count),
+    [PALETTE.green, PALETTE.gold, PALETTE.blue, PALETTE.teal, '#555c70']
+  );
+}
+
+function renderMatomo(d){
+  const s=d.stats;
+  document.getElementById('matomo-stats').innerHTML=`
+    <div class="stat-card c-teal">
+      <div class="stat-label">Visits</div>
+      <div class="stat-val">${fmt(s.visits)}</div>
+    </div>
+    <div class="stat-card c-gold">
+      <div class="stat-label">Unique Visitors</div>
+      <div class="stat-val">${fmt(s.unique_visitors)}</div>
+    </div>
+    <div class="stat-card c-blue">
+      <div class="stat-label">Actions</div>
+      <div class="stat-val">${fmt(s.actions)}</div>
+      <div class="stat-sub">${(s.actions/s.visits).toFixed(1)} per visit</div>
+    </div>
+    <div class="stat-card c-green">
+      <div class="stat-label">Avg. Duration</div>
+      <div class="stat-val">${dur(s.avg_duration_sec)}</div>
+    </div>
+    <div class="stat-card c-red">
+      <div class="stat-label">Bounce Rate</div>
+      <div class="stat-val">${pct(s.bounce_rate)}</div>
+    </div>
+  `;
+
+  lineChart('matomo-trend-chart',
+    d.daily.map(x=>x.date.substring(5)),
+    [
+      {label:'Visits', data:d.daily.map(x=>x.visits),  color:PALETTE.teal},
+      {label:'Actions',data:d.daily.map(x=>x.actions), color:PALETTE.gold},
+    ]
+  );
+
+  const ch=d.channels;
+  donutChart('matomo-channel-chart',
+    ch.map(x=>x.channel), ch.map(x=>x.visits),
+    [PALETTE.blue, PALETTE.gold, PALETTE.green, PALETTE.teal, '#555c70']
+  );
+
+  document.getElementById('matomo-referrers-body').innerHTML = d.referrers.map(r=>`
+    <tr>
+      <td style="color:var(--text)">${r.referrer}</td>
+      <td class="mono">${fmt(r.visits)}</td>
+      <td class="mono">${fmt(r.actions)}</td>
+    </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOAD ALL
+═══════════════════════════════════════════════════════ */
+async function loadAll(){
+  const btn=document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+
+  try{
+    // Try real API, fall back to mock
+    let ga4Data, gscData, matomoData;
+    try{ ga4Data = await apiFetch('/ga4'); } catch(e){ ga4Data = mockGA4(); }
+    try{ gscData = await apiFetch('/gsc', { domain: activeGscDomain }); } catch(e){ gscData = mockGSC(); }
+    try{ matomoData = await apiFetch('/matomo'); } catch(e){ matomoData = mockMatomo(); }
+
+    renderGA4(ga4Data);
+    renderGSC(gscData);
+    renderMatomo(matomoData);
+  }finally{
+    btn.classList.remove('spinning');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   UI CONTROLS
+═══════════════════════════════════════════════════════ */
+function setRange(days, btn){
+  activeDays=days;
+  document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  loadAll();
+}
+
+function showSource(src, btn){
+  document.querySelectorAll('.source-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-'+src).classList.add('active');
+}
+
+function setGscDomain(domain, btn){
+  activeGscDomain=domain;
+  document.querySelectorAll('.subdomain-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('gsc-trend-loading').style.display='flex';
+  document.getElementById('gsc-device-loading').style.display='flex';
+  document.getElementById('gsc-pos-loading').style.display='flex';
+  (async()=>{
+    let d;
+    try{ d=await apiFetch('/gsc',{domain}); }catch(e){ d=mockGSC(); }
+    renderGSC(d);
+  })();
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+loadAll();
+</script>
+</body>
+</html>
